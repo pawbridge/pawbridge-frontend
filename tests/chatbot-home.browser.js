@@ -45,10 +45,15 @@ async page => {
     await page.screenshot({ path: `/tmp/pawbridge-chatbot-home-${viewport.name}-closed.png` });
 
     await button.click();
-    await panel.getByText('입양에 대해 물어보세요').waitFor();
-    assert(await panel.getByText('입양 절차, 준비물과 비용', { exact: false }).isVisible(), `${viewport.name}-general-empty-guide`);
+    await panel.getByText('보호동물 입양 준비부터 적응까지 물어보세요').waitFor();
+    assert(await panel.getByText('포우 AI가 도와드릴 수 있어요').isVisible(), `${viewport.name}-guide-title`);
+    assert(await panel.getByText('입양비 지원', { exact: false }).isVisible(), `${viewport.name}-guide-adoption`);
+    assert(await panel.getByText('포우 AI는 보호소가 아니에요', { exact: false }).isVisible(), `${viewport.name}-not-shelter`);
+    assert(await panel.getByText('보호동물 검색에서 찾을 수 있어요', { exact: false }).isVisible(), `${viewport.name}-search-hint`);
+    assert(!(await panel.getByText('비슷한 아이 찾기', { exact: false }).isVisible()), `${viewport.name}-no-similar-on-home`);
     assert(await panel.getByText(notice).isVisible(), `${viewport.name}-notice`);
     assert(!(await button.isVisible()), `${viewport.name}-button-hidden-while-open`);
+    await page.screenshot({ path: `/tmp/pawbridge-chatbot-home-${viewport.name}-guide.png` });
 
     await panel.getByLabel('질문', { exact: true }).fill('입양하려면 뭘 준비해야 하나요?');
     await panel.getByRole('button', { name: '질문 보내기' }).click();
