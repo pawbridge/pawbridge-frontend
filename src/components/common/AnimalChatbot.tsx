@@ -1,7 +1,7 @@
 import type { FormEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { sendAnimalChatbotMessage } from '../../api/animals.api';
+import { sendAnimalChatbotMessage, sendGeneralChatbotMessage } from '../../api/animals.api';
 import {
   CHATBOT_SLOW_MESSAGE,
   CHATBOT_SLOW_NOTICE_AFTER_MS,
@@ -12,9 +12,10 @@ import ChatIcon from '../../assets/icons/material-symbols/chat.svg?react';
 import CloseIcon from '../../assets/icons/material-symbols/close.svg?react';
 import SendIcon from '../../assets/icons/material-symbols/send.svg?react';
 
+// animalId가 없으면 메인 화면처럼 특정 공고 없이 입양 일반 질문을 받는다.
 interface AnimalChatbotProps {
-  animalId: number;
-  animalName: string;
+  animalId?: number;
+  animalName?: string;
 }
 
 type ChatRole = 'user' | 'assistant';
@@ -105,10 +106,10 @@ export default function AnimalChatbot({ animalId, animalName }: AnimalChatbotPro
     requestIdRef.current = requestId;
 
     try {
-      const response = await sendAnimalChatbotMessage(animalId, {
-        sessionId,
-        question: trimmedQuestion,
-      });
+      const chatRequest = { sessionId, question: trimmedQuestion };
+      const response = animalId === undefined
+        ? await sendGeneralChatbotMessage(chatRequest)
+        : await sendAnimalChatbotMessage(animalId, chatRequest);
 
       if (requestId !== requestIdRef.current || animalId !== animalIdRef.current) {
         return;
@@ -139,19 +140,25 @@ export default function AnimalChatbot({ animalId, animalName }: AnimalChatbotPro
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-40 flex w-[calc(100%-2rem)] max-w-[380px] flex-col items-end sm:bottom-6 sm:right-6">
+    <>
+      {/* 열면 데스크톱은 사이트 헤더(h-16) 아래 오른쪽 전체 높이 패널, 모바일은 전체 화면으로 덮는다. */}
       {isOpen && (
-        <section className="mb-3 flex h-[560px] max-h-[calc(100vh-7rem)] w-full flex-col overflow-hidden rounded-2xl border border-border-light bg-white shadow-2xl dark:border-border-dark dark:bg-card-dark">
+        <section
+          aria-label="포우 AI"
+          className="fixed inset-0 z-[60] flex flex-col overflow-hidden bg-white shadow-2xl dark:bg-card-dark sm:inset-auto sm:bottom-0 sm:right-0 sm:top-16 sm:z-40 sm:w-[440px] sm:border-l sm:border-border-light sm:dark:border-border-dark"
+        >
           <div className="flex items-start justify-between gap-3 bg-brand px-5 py-4 text-brand-contrast">
             <div>
-              <p className="text-sm font-bold">AI 입양 준비 도우미</p>
-              <p className="mt-1 text-xs font-medium text-brand-contrast">{animalName}에 대해 물어보세요</p>
+              <p className="text-sm font-bold">포우 AI</p>
+              <p className="mt-1 text-xs font-medium text-brand-contrast">
+                {animalId === undefined ? '입양에 대해 물어보세요' : `${animalName}에 대해 물어보세요`}
+              </p>
             </div>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
               className="rounded-full p-1 text-brand-contrast hover:bg-white/20"
-              aria-label="AI 입양 준비 도우미 닫기"
+              aria-label="포우 AI 닫기"
             >
               <CloseIcon aria-hidden="true" className="icon text-[20px]" />
             </button>
@@ -162,7 +169,9 @@ export default function AnimalChatbot({ animalId, animalName }: AnimalChatbotPro
               <div className="rounded-2xl border border-brand-focus bg-white p-4 text-sm text-text-light shadow-sm dark:border-brand-focus dark:bg-card-dark dark:text-text-dark">
                 <p className="font-bold">무엇을 도와드릴까요?</p>
                 <p className="mt-2 text-xs leading-5 text-gray-600 dark:text-gray-300">
-                  성격, 보호 상태, 입양 전 확인할 점처럼 상세 페이지를 보며 궁금한 내용을 질문해보세요.
+                  {animalId === undefined
+                    ? '입양 절차, 준비물과 비용, 데려온 뒤 적응처럼 입양을 고민하며 궁금한 내용을 질문해보세요.'
+                    : '성격, 보호 상태, 입양 전 확인할 점처럼 상세 페이지를 보며 궁금한 내용을 질문해보세요.'}
                 </p>
               </div>
             )}
@@ -257,16 +266,17 @@ export default function AnimalChatbot({ animalId, animalName }: AnimalChatbotPro
         </section>
       )}
 
-      <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        className="inline-flex h-14 items-center gap-2 rounded-full bg-brand px-5 font-bold text-brand-contrast shadow-xl transition-transform hover:scale-[1.02] hover:bg-brand-hover"
-        aria-expanded={isOpen}
-        aria-label={isOpen ? 'AI 입양 준비 도우미 닫기' : 'AI 입양 준비 도우미 열기'}
-      >
-        <ChatIcon aria-hidden="true" className="icon" />
-        <span className="text-sm">AI 입양 준비</span>
-      </button>
-    </div>
+      {!isOpen && (
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          className="fixed bottom-5 right-5 z-40 inline-flex h-14 items-center gap-2 rounded-full bg-brand px-5 font-bold text-brand-contrast shadow-xl transition-transform hover:scale-[1.02] hover:bg-brand-hover sm:bottom-6 sm:right-6"
+          aria-expanded={false}
+        >
+          <ChatIcon aria-hidden="true" className="icon" />
+          <span className="text-sm">AI에게 물어보기</span>
+        </button>
+      )}
+    </>
   );
 }

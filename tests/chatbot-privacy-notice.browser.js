@@ -1,4 +1,4 @@
-// 모의 API로 AI 입양 준비 도우미 패널을 열고 대화 저장·외부 AI 전달 안내가 질문 전후로 계속 보이는지,
+// 모의 API로 포우 AI 패널을 열고 대화 저장·외부 AI 전달 안내가 질문 전후로 계속 보이는지,
 // 안내의 링크가 개인정보처리방침의 도우미 항목으로 이어지는지 데스크톱과 모바일 너비에서 본다.
 async page => {
   const origin = 'http://127.0.0.1:5276';
@@ -35,12 +35,14 @@ async page => {
   });
 
   const notice = '대화는 저장되고, 답변을 만들기 위해 외부 AI 서비스로 전달됩니다.';
-  const panel = page.locator('section').filter({ hasText: 'AI 입양 준비 도우미' }).last();
+  const panel = page.locator('section').filter({ hasText: '포우 AI' }).last();
 
   for (const viewport of [{ name: 'desktop', width: 1920, height: 1080 }, { name: 'mobile', width: 390, height: 844 }]) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await page.goto(origin + '/animals/35798');
-    await page.getByRole('button', { name: 'AI 입양 준비 도우미 열기' }).click();
+    await page.getByRole('button', { name: /AI 입양 준비|AI에게 물어보기/ }).waitFor();
+    await page.screenshot({ path: `/tmp/pawbridge-chatbot-notice-${viewport.name}-closed.png` });
+    await page.getByRole('button', { name: 'AI에게 물어보기' }).click();
     await panel.getByText(notice).waitFor();
     assert(await panel.getByText(notice).isVisible(), `${viewport.name}-notice-before-question`);
 
@@ -60,9 +62,9 @@ async page => {
 
     await panel.getByRole('link', { name: '자세히' }).click();
     await page.waitForURL(origin + '/privacy');
-    await page.getByRole('heading', { name: 'AI 입양 준비 도우미' }).waitFor();
+    await page.getByRole('heading', { name: '포우 AI(AI 입양 도우미)' }).waitFor();
     assert(await page.getByText('Anthropic, PBC(미국)').isVisible(), `${viewport.name}-privacy-recipient`);
-    assert(await page.getByText('AI 입양 준비 도우미 기록은 질문일부터 1년간 보관하며', { exact: false }).isVisible(), `${viewport.name}-privacy-retention`);
+    assert(await page.getByText('포우 AI 기록은 질문일부터 1년간 보관하며', { exact: false }).isVisible(), `${viewport.name}-privacy-retention`);
     await page.screenshot({ path: `/tmp/pawbridge-chatbot-notice-${viewport.name}-privacy.png`, fullPage: true });
   }
 
