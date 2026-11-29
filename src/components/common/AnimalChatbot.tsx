@@ -252,7 +252,7 @@ export default function AnimalChatbot({ animalId, animalName }: AnimalChatbotPro
                 type="submit"
                 disabled={isSending || !question.trim()}
                 className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand text-brand-contrast transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
-                aria-label="질문 보내기"
+                aria-label="보내기"
               >
                 <SendIcon aria-hidden="true" className="icon text-[20px]" />
               </button>
