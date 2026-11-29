@@ -65,15 +65,20 @@ export default function Animals() {
         </div>
       </section>}
       <main className="mx-auto w-full max-w-[1504px] px-4 pb-14 pt-10 md:px-6 md:pb-20 md:pt-14">
-        <header className="mb-6">
+        <header className="mb-8 md:mb-10">
           <p className="text-sm font-bold text-brand-accent">동물 검색</p>
           <h1 className="mt-2 text-[28px] font-bold leading-tight tracking-[-0.025em] text-brand-ink dark:text-text-dark md:text-[38px]">{shelterContext ? '이 보호소의 동물을 만나보세요' : '기억나는 특징으로 빠르게 찾아보세요'}</h1>
-          <p className="mt-3 max-w-5xl text-sm leading-6 text-brand-muted dark:text-gray-300 md:text-base">{shelterContext ? '선택한 보호소와 접수일 범위 안에서 동물의 특징으로 더 좁혀보세요.' : '털색, 무늬, 착용 물품, 발견 장소처럼 기억나는 정보를 함께 입력할수록 가까운 결과를 먼저 보여드립니다.'}</p>
+          <p className="mt-3 max-w-5xl text-sm leading-6 text-brand-muted dark:text-gray-300 md:text-base">{shelterContext ? '선택한 보호소와 접수일 범위 안에서 동물의 특징으로 더 좁혀보세요.' : (
+            <>
+              <span className="hidden md:inline">품종, 털색, 무늬, 착용 물품, 발견 장소처럼 기억나는 정보를 함께 입력할수록 가까운 결과를 먼저 보여드립니다.</span>
+              <span className="md:hidden">품종, 털색, 무늬, 착용 물품, 발견 장소를 함께 입력해 보세요.</span>
+            </>
+          )}</p>
         </header>
 
         <AnimalSearchFilters filters={filters} onApply={handleFilterChange} onReset={resetFilters} shelterContext={shelterContext} />
 
-        <section aria-labelledby="animal-search-results" className="mt-10">
+        <section aria-labelledby="animal-search-results" className="mt-4 md:mt-12">
           <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 id="animal-search-results" className="text-xl font-bold text-brand-ink dark:text-text-dark md:text-2xl">검색 결과 {totalElements.toLocaleString()}마리</h2>
@@ -85,7 +90,7 @@ export default function Animals() {
                 {relevanceSearch && <option value={relevanceAnimalSearchSort}>관련도순</option>}
                 {shelterContext && <option value="happenDate,desc">최근 접수순</option>}
                 <option value="createdAt,desc">{shelterContext ? '최근 등록순' : '최근 접수순'}</option>
-                <option value="noticeEndDate,asc">마감 임박순</option>
+                <option value="noticeEndDate,asc">오래 기다린 순</option>
                 <option value="age,asc">나이 어린순</option>
               </select>
             </label>
@@ -104,7 +109,7 @@ export default function Animals() {
           ) : animals.length === 0 ? (
             <div className="rounded-2xl border border-brand-border bg-stone-50 dark:bg-stone-900 px-6 py-14 text-center">
               <h3 className="text-lg font-bold text-brand-ink dark:text-text-dark">조건에 맞는 동물을 찾지 못했습니다</h3>
-              <p className="mt-2 text-sm text-brand-muted dark:text-gray-300">검색어를 줄이거나 지역과 품종 조건을 바꿔 보세요.</p>
+              <p className="mt-2 text-sm text-brand-muted dark:text-gray-300">검색어를 줄이거나 조건을 바꿔 보세요.</p>
               <button type="button" onClick={resetFilters} className="mt-5 h-11 rounded-xl border border-brand-border bg-white dark:bg-card-dark px-6 text-sm font-bold text-brand-accent">조건 초기화</button>
             </div>
           ) : (
@@ -115,6 +120,7 @@ export default function Animals() {
 
           {totalElements > maxAnimalSearchResults && <p className="mt-6 text-center text-xs leading-5 text-brand-muted dark:text-gray-300">공고 정보를 안정적으로 제공하기 위해 앞의 {maxAnimalSearchResults.toLocaleString()}마리까지 볼 수 있습니다. 조건을 좁히면 원하는 동물을 더 빠르게 찾을 수 있어요.</p>}
           {animals.length > 0 && <AnimalSearchPagination currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />}
+          {!shelterContext && <p className="mt-6 text-center text-xs text-brand-muted dark:text-gray-300 md:hidden">공고번호를 알고 있다면 검색칸에 그대로 넣어 보세요.</p>}
         </section>
       </main>
     </>
