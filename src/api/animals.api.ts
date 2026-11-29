@@ -263,3 +263,19 @@ export const sendAnimalChatbotMessage = async (
 
   return unwrapResponse(response.data);
 };
+
+// 메인 화면처럼 특정 공고 없이 묻는 포우 AI. 공고 있는 질문과 같은 요청·응답이고 시간 제한도 같다.
+export const sendGeneralChatbotMessage = async (
+  request: ChatbotMessageRequest
+): Promise<ChatbotMessageResponse> => {
+  const response = await apiClient.post<ChatbotMessageResponse | WrappedResponse<ChatbotMessageResponse>>(
+    '/api/v1/chat/messages',
+    request,
+    {
+      withCredentials: true,
+      timeout: CHATBOT_REQUEST_TIMEOUT_MS,
+    }
+  );
+
+  return unwrapResponse(response.data);
+};
