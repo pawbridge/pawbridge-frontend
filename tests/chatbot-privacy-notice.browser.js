@@ -45,6 +45,10 @@ async page => {
     await page.getByRole('button', { name: 'AI에게 물어보기' }).click();
     await panel.getByText(notice).waitFor();
     assert(await panel.getByText(notice).isVisible(), `${viewport.name}-notice-before-question`);
+    // 처음 열면 할 수 있는 일을 안내한다. 상세에서만 이 아이 설명과 비슷한 아이 찾기가 더해진다.
+    assert(await panel.getByText('포우 AI가 도와드릴 수 있어요').isVisible(), `${viewport.name}-guide-title`);
+    assert(await panel.getByText('생김새가 비슷한 아이 찾기', { exact: false }).isVisible(), `${viewport.name}-guide-similar-on-detail`);
+    assert(!(await panel.getByText('보호동물 검색에서 찾을 수 있어요', { exact: false }).isVisible()), `${viewport.name}-no-search-hint-on-detail`);
 
     // 안내가 입력창 아래 글자 수와 겹치지 않고 패널 안에 들어가는지 본다.
     const noticeBox = await panel.getByText(notice).boundingBox();
