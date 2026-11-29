@@ -1,7 +1,7 @@
 import type { FormEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { sendAnimalChatbotMessage } from '../../api/animals.api';
+import { sendAnimalChatbotMessage, sendGeneralChatbotMessage } from '../../api/animals.api';
 import {
   CHATBOT_SLOW_MESSAGE,
   CHATBOT_SLOW_NOTICE_AFTER_MS,
@@ -12,9 +12,10 @@ import ChatIcon from '../../assets/icons/material-symbols/chat.svg?react';
 import CloseIcon from '../../assets/icons/material-symbols/close.svg?react';
 import SendIcon from '../../assets/icons/material-symbols/send.svg?react';
 
+// animalId가 없으면 메인 화면처럼 특정 공고 없이 입양 일반 질문을 받는다.
 interface AnimalChatbotProps {
-  animalId: number;
-  animalName: string;
+  animalId?: number;
+  animalName?: string;
 }
 
 type ChatRole = 'user' | 'assistant';
@@ -105,10 +106,10 @@ export default function AnimalChatbot({ animalId, animalName }: AnimalChatbotPro
     requestIdRef.current = requestId;
 
     try {
-      const response = await sendAnimalChatbotMessage(animalId, {
-        sessionId,
-        question: trimmedQuestion,
-      });
+      const chatRequest = { sessionId, question: trimmedQuestion };
+      const response = animalId === undefined
+        ? await sendGeneralChatbotMessage(chatRequest)
+        : await sendAnimalChatbotMessage(animalId, chatRequest);
 
       if (requestId !== requestIdRef.current || animalId !== animalIdRef.current) {
         return;
@@ -149,7 +150,9 @@ export default function AnimalChatbot({ animalId, animalName }: AnimalChatbotPro
           <div className="flex items-start justify-between gap-3 bg-brand px-5 py-4 text-brand-contrast">
             <div>
               <p className="text-sm font-bold">포우 AI</p>
-              <p className="mt-1 text-xs font-medium text-brand-contrast">{animalName}에 대해 물어보세요</p>
+              <p className="mt-1 text-xs font-medium text-brand-contrast">
+                {animalId === undefined ? '입양에 대해 물어보세요' : `${animalName}에 대해 물어보세요`}
+              </p>
             </div>
             <button
               type="button"
@@ -166,7 +169,9 @@ export default function AnimalChatbot({ animalId, animalName }: AnimalChatbotPro
               <div className="rounded-2xl border border-brand-focus bg-white p-4 text-sm text-text-light shadow-sm dark:border-brand-focus dark:bg-card-dark dark:text-text-dark">
                 <p className="font-bold">무엇을 도와드릴까요?</p>
                 <p className="mt-2 text-xs leading-5 text-gray-600 dark:text-gray-300">
-                  성격, 보호 상태, 입양 전 확인할 점처럼 상세 페이지를 보며 궁금한 내용을 질문해보세요.
+                  {animalId === undefined
+                    ? '입양 절차, 준비물과 비용, 데려온 뒤 적응처럼 입양을 고민하며 궁금한 내용을 질문해보세요.'
+                    : '성격, 보호 상태, 입양 전 확인할 점처럼 상세 페이지를 보며 궁금한 내용을 질문해보세요.'}
                 </p>
               </div>
             )}
