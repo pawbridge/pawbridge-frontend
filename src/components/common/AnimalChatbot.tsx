@@ -1,8 +1,13 @@
-import axios from 'axios';
 import type { FormEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { sendAnimalChatbotMessage } from '../../api/animals.api';
+import {
+  CHATBOT_SLOW_MESSAGE,
+  CHATBOT_SLOW_NOTICE_AFTER_MS,
+  CHATBOT_WAITING_MESSAGE,
+  getChatbotErrorMessage,
+} from '../../lib/animalChatbotWait';
 import ChatIcon from '../../assets/icons/material-symbols/chat.svg?react';
 import CloseIcon from '../../assets/icons/material-symbols/close.svg?react';
 import SendIcon from '../../assets/icons/material-symbols/send.svg?react';
@@ -31,22 +36,6 @@ const createMessageId = () => {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 };
 
-const getErrorMessage = (error: unknown) => {
-  if (axios.isAxiosError(error)) {
-    const status = error.response?.status;
-    const responseData = error.response?.data as { message?: string; data?: { message?: string } } | undefined;
-    const serverMessage = responseData?.message || responseData?.data?.message;
-
-    if (status === 400) return serverMessage || '질문 내용을 다시 확인해주세요.';
-    if (status === 429) return serverMessage || '질문이 잠시 많습니다. 잠시 후 다시 시도해주세요.';
-    if (status && status >= 500) return '서버 응답이 원활하지 않습니다. 잠시 후 다시 시도해주세요.';
-
-    return serverMessage || '답변 요청 중 오류가 발생했습니다.';
-  }
-
-  return '답변 요청 중 오류가 발생했습니다.';
-};
-
 export default function AnimalChatbot({ animalId, animalName }: AnimalChatbotProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [sessionId, setSessionId] = useState<string | undefined>();
@@ -55,6 +44,7 @@ export default function AnimalChatbot({ animalId, animalName }: AnimalChatbotPro
   const [safetyNotice, setSafetyNotice] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [isSending, setIsSending] = useState(false);
+  const [isSlow, setIsSlow] = useState(false);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const animalIdRef = useRef(animalId);
   const requestIdRef = useRef(0);
@@ -70,6 +60,17 @@ export default function AnimalChatbot({ animalId, animalName }: AnimalChatbotPro
     setErrorMessage('');
     setIsSending(false);
   }, [animalId]);
+
+  // 답이 오래 걸리면 기다림 문구를 바꾼다. 답이 오거나 실패하면(isSending=false) 처음 문구로 돌린다.
+  useEffect(() => {
+    if (!isSending) {
+      setIsSlow(false);
+      return undefined;
+    }
+
+    const timer = setTimeout(() => setIsSlow(true), CHATBOT_SLOW_NOTICE_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [isSending]);
 
   useEffect(() => {
     if (isOpen) {
@@ -129,7 +130,7 @@ export default function AnimalChatbot({ animalId, animalName }: AnimalChatbotPro
         return;
       }
 
-      setErrorMessage(getErrorMessage(error));
+      setErrorMessage(getChatbotErrorMessage(error));
     } finally {
       if (requestId === requestIdRef.current && animalId === animalIdRef.current) {
         setIsSending(false);
@@ -185,8 +186,21 @@ export default function AnimalChatbot({ animalId, animalName }: AnimalChatbotPro
 
             {isSending && (
               <div className="flex justify-start">
-                <div className="rounded-2xl border border-border-light bg-white px-4 py-3 text-sm text-gray-600 shadow-sm dark:border-border-dark dark:bg-stone-900 dark:text-gray-300">
-                  답변을 준비하고 있습니다...
+                <div
+                  role="status"
+                  className="max-w-[82%] rounded-2xl border border-border-light bg-white px-4 py-3 text-sm leading-6 text-gray-600 shadow-sm dark:border-border-dark dark:bg-stone-900 dark:text-gray-300"
+                >
+                  {/* 점 세 개가 차례로 진해졌다 흐려진다. 움직임 줄이기 설정이면 멈춘 점으로 보인다. */}
+                  <span aria-hidden="true" className="mb-1 flex gap-1 py-1">
+                    {[0, 200, 400].map((delay) => (
+                      <span
+                        key={delay}
+                        className="h-1.5 w-1.5 rounded-full bg-current motion-safe:animate-pulse"
+                        style={{ animationDelay: `${delay}ms` }}
+                      />
+                    ))}
+                  </span>
+                  <p>{isSlow ? CHATBOT_SLOW_MESSAGE : CHATBOT_WAITING_MESSAGE}</p>
                 </div>
               </div>
             )}
