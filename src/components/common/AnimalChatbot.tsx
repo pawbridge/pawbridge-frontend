@@ -151,7 +151,7 @@ export default function AnimalChatbot({ animalId, animalName }: AnimalChatbotPro
             <div>
               <p className="text-sm font-bold">포우 AI</p>
               <p className="mt-1 text-xs font-medium text-brand-contrast">
-                {animalId === undefined ? '입양에 대해 물어보세요' : `${animalName}에 대해 물어보세요`}
+                {animalId === undefined ? '보호동물 입양 준비부터 적응까지 물어보세요' : `${animalName}에 대해 물어보세요`}
               </p>
             </div>
             <button
@@ -167,11 +167,17 @@ export default function AnimalChatbot({ animalId, animalName }: AnimalChatbotPro
           <div className="flex-1 space-y-3 overflow-y-auto bg-stone-50 px-4 py-4 dark:bg-brand-ink">
             {messages.length === 0 && (
               <div className="rounded-2xl border border-brand-focus bg-white p-4 text-sm text-text-light shadow-sm dark:border-brand-focus dark:bg-card-dark dark:text-text-dark">
-                <p className="font-bold">무엇을 도와드릴까요?</p>
-                <p className="mt-2 text-xs leading-5 text-gray-600 dark:text-gray-300">
-                  {animalId === undefined
-                    ? '입양 절차, 준비물과 비용, 데려온 뒤 적응처럼 입양을 고민하며 궁금한 내용을 질문해보세요.'
-                    : '성격, 보호 상태, 입양 전 확인할 점처럼 상세 페이지를 보며 궁금한 내용을 질문해보세요.'}
+                {/* 메인과 상세는 같은 포우 AI다. 상세에서만 공고가 있어 이 아이 설명과 비슷한 아이 찾기가 더해진다. */}
+                <p className="font-bold">포우 AI가 도와드릴 수 있어요</p>
+                <ul className="mt-2 list-disc space-y-1 pl-4 text-xs leading-5 text-gray-600 dark:text-gray-300">
+                  <li>보호동물 입양 절차와 자격, 입양비 지원</li>
+                  <li>데려오기 전 준비와 데려온 뒤 적응</li>
+                  <li>검수된 자료로 보는 건강 정보</li>
+                  {animalId !== undefined && <li>이 아이의 공고 내용 설명과 생김새가 비슷한 아이 찾기</li>}
+                </ul>
+                <p className="mt-3 text-xs leading-5 text-gray-600 dark:text-gray-300">
+                  포우 AI는 보호소가 아니에요. 입양 신청과 방문 예약은 공고를 올린 보호소에 직접 해 주세요.
+                  {animalId === undefined && ' 마음에 드는 아이는 보호동물 검색에서 찾을 수 있어요.'}
                 </p>
               </div>
             )}
