@@ -1,4 +1,5 @@
 import apiClient from './client';
+import { CHATBOT_REQUEST_TIMEOUT_MS } from '../lib/animalChatbotWait';
 import type { Animal, PageResponse, AnimalSearchParams } from '../types/api.types';
 
 export interface ChatbotMessageRequest {
@@ -256,6 +257,7 @@ export const sendAnimalChatbotMessage = async (
     request,
     {
       withCredentials: true,
+      timeout: CHATBOT_REQUEST_TIMEOUT_MS,
     }
   );
 
