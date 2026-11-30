@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { contactButton } from './ContactLayout';
+import Button from '../common/Button';
 import type { useBlockedAuthors } from './useBlockedAuthors';
 
 type BlockState = ReturnType<typeof useBlockedAuthors>;
@@ -26,10 +26,10 @@ function AuthorVisibility({ state, blocked, children, tableColumns }: {
   let notice: ReactNode;
   if (state.pending) notice = <p role="status">차단 여부를 확인하는 중입니다…</p>;
   else if (state.failed) notice = <div role="alert"><p>차단 여부를 확인하지 못했어요.</p>
-    <button type="button" className={`${contactButton} mt-3`} onClick={state.retry}>다시 시도</button></div>;
+    <Button variant="secondary" className="mt-3" onClick={state.retry}>다시 시도</Button></div>;
   else if (blocked && !expanded) notice = <div><p>차단한 회원의 글입니다.</p>
-    <button type="button" className={`${contactButton} mt-3`} aria-expanded={false}
-      onClick={() => setExpanded(true)}>이 글 보기</button></div>;
+    <Button variant="secondary" className="mt-3" aria-expanded={false}
+      onClick={() => setExpanded(true)}>이 글 보기</Button></div>;
   else return <>{children}</>;
 
   // 안내 영역 클릭이 바깥 행(커뮤니티 목록 행 이동)으로 올라가지 않게 막을 뿐, 이 div는 조작 요소가 아니다.

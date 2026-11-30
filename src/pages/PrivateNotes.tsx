@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { useAuthStore } from '../store/authStore';
 import { favoriteNote, getNotes } from '../api/privateNotes.api';
 import ContactLayout, { contactButton } from '../components/contact/ContactLayout';
+import Button from '../components/common/Button';
 import Pagination from '../components/common/Pagination';
 
 export default function PrivateNotes() {
@@ -90,9 +91,9 @@ export default function PrivateNotes() {
       {query.isError && (
         <div role="alert" className="rounded-xl border border-brand-border p-8 text-center">
           <p>쪽지를 불러오지 못했어요.</p>
-          <button className={`${contactButton} mt-4`} onClick={() => void query.refetch()}>
+          <Button variant="secondary" className="mt-4" onClick={() => void query.refetch()}>
             다시 시도
-          </button>
+          </Button>
         </div>
       )}
       {query.data && !query.data.content.length && (
@@ -104,9 +105,9 @@ export default function PrivateNotes() {
             글 작성자의 닉네임에서 쪽지를 보낼 수 있습니다.
           </p>
           {page > 0 && (
-            <button className={`${contactButton} mt-4`} onClick={() => navigate(box, favorites)}>
+            <Button variant="secondary" className="mt-4" onClick={() => navigate(box, favorites)}>
               첫 페이지로
-            </button>
+            </Button>
           )}
         </div>
       )}
