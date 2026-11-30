@@ -33,12 +33,13 @@ npm run test:browser -- lint-regression
 npm run test:browser                                  # 모의 테스트 전체
 npm run test:browser -- auth-refresh visits             # 선택 실행
 npm run test:browser -- --repeat 3 lost-search        # 반복 실행
+npm run test:browser -- --jobs 1                      # 한 번에 하나씩(기본은 4개 동시)
 ```
 
 - Playwright: 저장소에서 `playwright-core`를 찾고, 없으면 `PAWBRIDGE_PLAYWRIGHT_MODULE`(설치된 playwright 또는 playwright-core 폴더)를 쓴다. 둘 다 없으면 설치하지 않고 종료한다. 브라우저는 시스템 Chrome(`channel: 'chrome'`)이며, `PAWBRIDGE_CHROMIUM_PATH`를 지정하면 그 실행 파일을 쓴다.
 - 시작 전 검사: 프로필마다 `.env` 파일(`loadEnv('browser-test')`)과 프로필 값을 합친 실제 값을 확인한다. `VITE_API_BASE_URL`은 비어 있거나 `http(s)://localhost|127.0.0.1[:port]`, `VITE_TOSS_CLIENT_KEY`는 없거나 `test_`로 시작해야 하고, 채팅·방문자 기능 플래그는 그 프로필이 켠 경우에만 `true`일 수 있다. 같은 포트를 쓰는 테스트는 서버 종류와 프로필이 같아야 하고, 반대로 서버 종류, 프로필, 호스트 이름이 같은 테스트는 주소 하나(서버 하나)를 같이 써야 한다. 테스트마다 새 브라우저 창(context)을 열어 저장값이 섞이지 않으므로 서버를 따로 띄울 이유가 없다. 테스트 파일은 주소를 직접 적지 않고 실행기가 넘겨주는 `origin`을 쓴다. 매니페스트의 모든 포트와 28080·28089에 이미 무언가 열려 있으면(127.0.0.1과 ::1 모두 확인) 빌드·서버 기동 전에 중단한다. 셸에서 내보낸 `VITE_*` 변수는 무시한다.
 - 빌드·서버: preview 테스트는 `vite build --mode browser-test --outDir .browser-test-build/<profile>`로 만든 빌드를, dev 테스트는 `vite --mode browser-test` 개발 서버를 쓴다. 둘 다 `scripts/environment-policy.mjs`를 의도적으로 거치지 않으며 `dist`나 운영 빌드를 쓰지 않는다. 개발 서버는 의존성 캐시를 `.browser-test-build/vite-cache`에 따로 두고, 로그인하지 않은 별도 컨텍스트로 `/`를 한 번 열어 예열한다. 예열 뒤 Vite 로그에 `optimized dependencies changed`나 `page reload`가 나오면 실행 전체를 실패로 표시한다.
-- 실행: 테스트는 순서대로 하나씩, 테스트마다 새 브라우저 컨텍스트(1440×1000, 기본 제한 15초, 테스트당 최대 5분)에서 실행한다. 표에 PASS/FAIL과 첫 오류 줄을 출력하고, 선택한 테스트가 하나라도 실패하면 exit 1이다. 로그는 `.browser-test-build/logs`, 반환값은 `results`, 실패 화면은 `failures`에 남는다. 실행기가 띄운 서버는 정상 종료·오류·Ctrl+C 모두에서 중지한다.
+- 실행: 실행기(본부)가 서버를 띄운 뒤 같은 파일을 `--worker`로 띄운 일꾼 프로세스(기본 4개, `--jobs N`)에게 테스트를 하나씩 넘긴다. 먼저 끝난 일꾼이 다음 테스트를 가져간다. 일꾼 하나는 한 번에 테스트 하나만 돌리므로, 모의 응답 처리 함수 안에서 난 오류처럼 테스트 본문 밖으로 새는 오류도 그 테스트의 실패가 된다. 같은 테스트는 두 일꾼에서 동시에 돌지 않는다(`/tmp`에 고정 이름으로 캡처를 남기는 테스트가 있음). 일꾼마다 크롬을 따로 띄우고, 테스트마다 새 브라우저 컨텍스트(1440×1000, 기본 제한 15초, 테스트당 최대 5분)에서 실행한다. 결과 표는 매니페스트 순서로 정렬한다. 표에 PASS/FAIL과 첫 오류 줄을 출력하고, 선택한 테스트가 하나라도 실패하면 exit 1이다. 로그는 `.browser-test-build/logs`, 반환값은 `results`, 실패 화면은 `failures`에 남는다. 실행기가 띄운 서버와 일꾼은 정상 종료·오류·Ctrl+C 모두에서 중지한다.
 - `visits`는 같은 출처 API·`VITE_DAILY_VISITORS_ENABLED=true`·`VITE_VISITOR_TEST_MODE=true` 개발 서버(5192)에서 `(browser, { origin, evidence })`로, `home-videos`는 5214 개발 서버와 합성 API 주소 `http://127.0.0.1:28089`에서 모의 모드로 실행한다. 실행기가 합성 HS512 토큰을 만들어 넘긴다. 기존 `connected` 모드(실제 Gateway·Community 연결)는 이 실행기에서 지원하지 않는다.
 - `map-security`는 `after` 단계로 새 임시 증거 폴더에서 실행한다. 이전 단계 `before.json`과의 자동 비교는 하지 않으며 비교 성공으로 표시하지 않는다.
 
