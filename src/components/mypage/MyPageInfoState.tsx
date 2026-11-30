@@ -1,3 +1,5 @@
+import Button from '../common/Button';
+
 type MyPageInfoStateProps =
   | { variant: 'loading' }
   | { variant: 'error'; isRetrying: boolean; onRetry: () => void };
@@ -62,14 +64,14 @@ export default function MyPageInfoState(props: MyPageInfoStateProps) {
             <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-gray-600 dark:text-gray-300 sm:text-base">
               연결 상태를 확인한 뒤 다시 시도해 주세요.
             </p>
-            <button
-              type="button"
+            <Button
               onClick={props.onRetry}
               disabled={props.isRetrying}
-              className="mt-7 min-h-12 rounded-lg bg-brand px-7 text-sm font-bold text-brand-contrast transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-focus disabled:cursor-wait disabled:opacity-60"
+              size="medium"
+              className="mt-7"
             >
               {props.isRetrying ? '다시 불러오는 중...' : '다시 시도'}
-            </button>
+            </Button>
           </div>
         </section>
       )}
