@@ -1,8 +1,7 @@
 // 모의 API로 상세 화면이 "없는 자원"일 때만 robots를 noindex로 바꾸는지 본다.
 // Worker는 주소만 보고 index를 주므로, 없는 동물이나 글 상세가 구글에서 Soft 404로 잡히던 문제를 막는다.
 // 일시적인 오류(503)에는 noindex를 넣지 않아야 살아 있는 페이지가 색인에서 빠지지 않는다.
-async page => {
-  const origin = 'http://127.0.0.1:5275';
+async (page, origin) => {
   const checks = [], pageErrors = [];
   const assert = (condition, name) => { if (!condition) throw new Error(name); checks.push(name); };
   page.on('pageerror', error => pageErrors.push(error.message));

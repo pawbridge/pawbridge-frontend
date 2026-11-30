@@ -1,7 +1,7 @@
 // 사진으로 찾기 v1.1(Figma 페이지 86): 검색 범위 체크박스 2개와 "보호 중 사망한 기록" 구역.
 // 상태 B(사망 꺼짐, 끝 안내), C(사망 켬, 결과), D(살아 있는 후보 0건), E(사망 기록 0건)를 확인하고
 // PR 캡처용으로 1920, 390px 화면을 /tmp/lost-search-deceased-*.png 에 남긴다. C는 다크 모드도 남긴다. 모의 응답만 쓴다.
-async (page) => {
+async (page, origin) => {
   await page.unrouteAll({ behavior: 'ignoreErrors' });
   const check = (ok, message) => { if (!ok) throw new Error(message); };
   const card = (id, status, breed, gender, happenDate, happenPlace, shelterName) => ({
@@ -44,7 +44,7 @@ async (page) => {
   const section = page.locator('section[aria-labelledby="deceased-heading"]');
   const hint = page.getByText('찾는 동물이 없나요?', { exact: true });
 
-  await page.goto('http://127.0.0.1:5187/animals/lost');
+  await page.goto(`${origin}/animals/lost`);
   await page.getByRole('heading', { level: 1 }).waitFor();
   await page.getByLabel('실종동물 사진', { exact: true }).setInputFiles('tests/fixtures/lost-search.png');
   await page.getByAltText('선택한 실종동물 사진').waitFor();

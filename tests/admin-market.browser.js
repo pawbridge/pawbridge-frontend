@@ -1,6 +1,5 @@
 // All HTTP APIs are mocked. This script never mutates production data.
-async page => {
-  const origin = 'http://127.0.0.1:5199';
+async (page, origin) => {
   await page.unroute('**/api/v1/**');
   const check = (condition, label) => { if (!condition) throw new Error(label); };
   const errors = [], writes = [], results = [];

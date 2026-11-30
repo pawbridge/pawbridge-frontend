@@ -1,6 +1,6 @@
 // Frontend-only image rendering contract. API and image responses are synthetic.
 // No TourAPI key, real API, Java server or remote photo download is used.
-async page => {
+async (page, origin) => {
   const checks = [];
   const check = (value, name) => { if (!value) throw new Error(name); checks.push(name); };
   const imageUrl = 'https://tong.visitkorea.or.kr/cms/resource/1/fixture.jpg';
@@ -25,7 +25,7 @@ async page => {
     return route.abort();
   });
   await page.setViewportSize({width:1440,height:1000});
-  await page.goto('http://127.0.0.1:5197/travel?areaCode=11');
+  await page.goto(`${origin}/travel?areaCode=11`);
   const photo = page.getByAltText('이미지 검증용 가상 장소 장소 사진');
   await photo.waitFor();
   await photo.evaluate(img => img.decode());
@@ -52,7 +52,7 @@ async page => {
   await checkFooter('detail after photo failure');
   check(await page.locator('figcaption').count() === 0, 'detail does not repeat photo captions');
   check(await page.getByRole('heading',{name:place.title,exact:true}).count() === 1, 'image failure keeps place detail');
-  await page.goto('http://127.0.0.1:5197/');
+  await page.goto(`${origin}/`);
   await page.locator('footer').waitFor();
   await checkFooter('home');
   return {count:checks.length,checks,apiMock:true,imageMock:true,productionDeployment:false};

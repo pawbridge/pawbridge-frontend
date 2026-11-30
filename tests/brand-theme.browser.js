@@ -1,6 +1,6 @@
-// Vite on 127.0.0.1:5195. Public API contracts are mocked; no live writes.
+// Preview server address comes from the shared runner. Public API contracts are mocked; no live writes.
 // Checks rendered brand text contrast and overflow in 9 routes, 2 sizes, 2 themes.
-async page => {
+async (page, origin) => {
  await page.unroute('**/api/v1/**');
  const errors=[]; const onError=e=>errors.push(e.message); page.on('pageerror',onError);
  const seen=[];
@@ -18,12 +18,12 @@ async page => {
   else if(u.pathname.endsWith('/stats/regional'))data=['서울특별시','경기도','대전광역시','세종특별자치시','부산광역시','경상남도'].map((region,i)=>({region,count:[100,3000,33,5,500,1000][i]}));
   seen.push([u.pathname,'fixture']);await route.fulfill({status:200,json:data});
  });
- await page.goto('http://127.0.0.1:5195/login');
+ await page.goto(`${origin}/login`);
  await page.evaluate(()=>{localStorage.clear();sessionStorage.clear();});
  const reports=[];
  try {
  for(const path of ['/','/animals','/animals/stats','/shelters','/login','/signup','/reset-password','/privacy','/animals/lost']){
-  await page.goto('http://127.0.0.1:5195'+path);
+  await page.goto(origin+path);
   await page.locator('h1,h2').first().waitFor();
   await page.waitForTimeout(1800);
   for(const width of [1920,390])for(const dark of [false,true]){

@@ -1,6 +1,5 @@
-// Vite preview on 5207. All API calls, including mutations, are intercepted.
-async page => {
-  const origin = 'http://127.0.0.1:5207';
+// Vite preview (address from the shared runner). All API calls, including mutations, are intercepted.
+async (page, origin) => {
   const layouts = [], checks = [], errors = [], unexpected = [], requests = [], writes = [];
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   let role = 'ROLE_ADMIN', wishlist = [], cart = [], orders = [], failMutation = false;

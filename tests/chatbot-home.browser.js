@@ -1,7 +1,6 @@
 // 모의 API로 메인 화면의 포우 AI를 열고, 질문이 공고 없는 경로(/api/v1/chat/messages)로 가는지,
 // 메인용 부제목과 빈 화면 안내, 대화 저장 안내가 보이는지 데스크톱과 모바일 너비에서 본다.
-async page => {
-  const origin = 'http://127.0.0.1:5276';
+async (page, origin) => {
   const checks = [], pageErrors = [];
   const assert = (condition, name) => { if (!condition) throw new Error(name); checks.push(name); };
   page.on('pageerror', error => pageErrors.push(error.message));

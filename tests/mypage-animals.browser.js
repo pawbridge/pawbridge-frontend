@@ -1,6 +1,5 @@
-// Vite preview at 127.0.0.1:5205. All API traffic is mocked; no live account is used.
-async page => {
-  const origin = 'http://127.0.0.1:5205';
+// The shared runner starts the preview server and passes its address. All API traffic is mocked; no live account is used.
+async (page, origin) => {
   const checks = [], errors = [], unexpected = [], requests = [];
   let favoriteCount = 25, registeredCount = 41, role = 'ROLE_SHELTER';
   const assert = (ok, message) => { if (!ok) throw new Error(message); };

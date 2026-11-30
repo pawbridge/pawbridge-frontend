@@ -33,12 +33,13 @@ npm run test:browser -- lint-regression
 npm run test:browser                                  # 모의 테스트 전체
 npm run test:browser -- auth-refresh visits             # 선택 실행
 npm run test:browser -- --repeat 3 lost-search        # 반복 실행
+npm run test:browser -- --jobs 1                      # 한 번에 하나씩(기본은 4개 동시)
 ```
 
 - Playwright: 저장소에서 `playwright-core`를 찾고, 없으면 `PAWBRIDGE_PLAYWRIGHT_MODULE`(설치된 playwright 또는 playwright-core 폴더)를 쓴다. 둘 다 없으면 설치하지 않고 종료한다. 브라우저는 시스템 Chrome(`channel: 'chrome'`)이며, `PAWBRIDGE_CHROMIUM_PATH`를 지정하면 그 실행 파일을 쓴다.
-- 시작 전 검사: 프로필마다 `.env` 파일(`loadEnv('browser-test')`)과 프로필 값을 합친 실제 값을 확인한다. `VITE_API_BASE_URL`은 비어 있거나 `http(s)://localhost|127.0.0.1[:port]`, `VITE_TOSS_CLIENT_KEY`는 없거나 `test_`로 시작해야 하고, 채팅·방문자 기능 플래그는 그 프로필이 켠 경우에만 `true`일 수 있다. 같은 포트를 쓰는 테스트는 서버 종류와 프로필이 같아야 한다. 매니페스트의 모든 포트와 28080·28089에 이미 무언가 열려 있으면(127.0.0.1과 ::1 모두 확인) 빌드·서버 기동 전에 중단한다. 셸에서 내보낸 `VITE_*` 변수는 무시한다.
+- 시작 전 검사: 프로필마다 `.env` 파일(`loadEnv('browser-test')`)과 프로필 값을 합친 실제 값을 확인한다. `VITE_API_BASE_URL`은 비어 있거나 `http(s)://localhost|127.0.0.1[:port]`, `VITE_TOSS_CLIENT_KEY`는 없거나 `test_`로 시작해야 하고, 채팅·방문자 기능 플래그는 그 프로필이 켠 경우에만 `true`일 수 있다. 같은 포트를 쓰는 테스트는 서버 종류와 프로필이 같아야 하고, 반대로 서버 종류, 프로필, 호스트 이름이 같은 테스트는 주소 하나(서버 하나)를 같이 써야 한다. 테스트마다 새 브라우저 창(context)을 열어 저장값이 섞이지 않으므로 서버를 따로 띄울 이유가 없다. 테스트 파일은 주소를 직접 적지 않고 실행기가 넘겨주는 `origin`을 쓴다. 매니페스트의 모든 포트와 28080·28089에 이미 무언가 열려 있으면(127.0.0.1과 ::1 모두 확인) 빌드·서버 기동 전에 중단한다. 셸에서 내보낸 `VITE_*` 변수는 무시한다.
 - 빌드·서버: preview 테스트는 `vite build --mode browser-test --outDir .browser-test-build/<profile>`로 만든 빌드를, dev 테스트는 `vite --mode browser-test` 개발 서버를 쓴다. 둘 다 `scripts/environment-policy.mjs`를 의도적으로 거치지 않으며 `dist`나 운영 빌드를 쓰지 않는다. 개발 서버는 의존성 캐시를 `.browser-test-build/vite-cache`에 따로 두고, 로그인하지 않은 별도 컨텍스트로 `/`를 한 번 열어 예열한다. 예열 뒤 Vite 로그에 `optimized dependencies changed`나 `page reload`가 나오면 실행 전체를 실패로 표시한다.
-- 실행: 테스트는 순서대로 하나씩, 테스트마다 새 브라우저 컨텍스트(1440×1000, 기본 제한 15초, 테스트당 최대 5분)에서 실행한다. 표에 PASS/FAIL과 첫 오류 줄을 출력하고, 선택한 테스트가 하나라도 실패하면 exit 1이다. 로그는 `.browser-test-build/logs`, 반환값은 `results`, 실패 화면은 `failures`에 남는다. 실행기가 띄운 서버는 정상 종료·오류·Ctrl+C 모두에서 중지한다.
+- 실행: 실행기(본부)가 서버를 띄운 뒤 같은 파일을 `--worker`로 띄운 일꾼 프로세스(기본 4개, `--jobs N`)에게 테스트를 하나씩 넘긴다. 먼저 끝난 일꾼이 다음 테스트를 가져간다. 일꾼 하나는 한 번에 테스트 하나만 돌리므로, 모의 응답 처리 함수 안에서 난 오류처럼 테스트 본문 밖으로 새는 오류도 그 테스트의 실패가 된다. 같은 테스트는 두 일꾼에서 동시에 돌지 않는다(`/tmp`에 고정 이름으로 캡처를 남기는 테스트가 있음). 일꾼마다 크롬을 따로 띄우고, 테스트마다 새 브라우저 컨텍스트(1440×1000, 기본 제한 15초, 테스트당 최대 5분)에서 실행한다. 결과 표는 매니페스트 순서로 정렬한다. 표에 PASS/FAIL과 첫 오류 줄을 출력하고, 선택한 테스트가 하나라도 실패하면 exit 1이다. 로그는 `.browser-test-build/logs`, 반환값은 `results`, 실패 화면은 `failures`에 남는다. 실행기가 띄운 서버와 일꾼은 정상 종료·오류·Ctrl+C 모두에서 중지한다.
 - `visits`는 같은 출처 API·`VITE_DAILY_VISITORS_ENABLED=true`·`VITE_VISITOR_TEST_MODE=true` 개발 서버(5192)에서 `(browser, { origin, evidence })`로, `home-videos`는 5214 개발 서버와 합성 API 주소 `http://127.0.0.1:28089`에서 모의 모드로 실행한다. 실행기가 합성 HS512 토큰을 만들어 넘긴다. 기존 `connected` 모드(실제 Gateway·Community 연결)는 이 실행기에서 지원하지 않는다.
 - `map-security`는 `after` 단계로 새 임시 증거 폴더에서 실행한다. 이전 단계 `before.json`과의 자동 비교는 하지 않으며 비교 성공으로 표시하지 않는다.
 
@@ -54,7 +55,7 @@ Node 쪽 요청(`route.fetch`, `page.request` 등 Playwright가 Node에서 보�
 
 `private-note-notifications.browser.js`는 합성 로그인 상태와 모의 API만 사용한다. 실제 User·Community·DB·인증·SSE 연동을 검증하지 않는다. 단위 검사(`noteNotificationWindow`, `privateNoteStream`)와 별개로 초기 20개→더 보기 40개, 늦은 갱신 응답의 덮어쓰기 방지, 화면 복귀 갱신, 이전 페이지 삭제·읽음 반영, 부분 실패 후 기존 목록 보존·재시도, 1440/375px 화면·Escape·가로 넘침, 페이지 오류 없음의 7개 검사 묶음을 실행한다.
 
-공용 실행기가 `127.0.0.1:5184` 개발 서버와 브라우저를 띄운다.
+공용 실행기가 `dev-local` 개발 서버와 브라우저를 띄운다.
 
 ```sh
 npm run test:browser -- private-note-notifications
@@ -75,7 +76,7 @@ node --experimental-strip-types --test-isolation=none --test tests/adminStatisti
 npm run test:browser -- admin-renewal admin-market
 ```
 
-공용 실행기가 5199 서버와 브라우저를 띄우고 두 스크립트를 순서대로 실행한다.
+공용 실행기가 `preview-local` 서버와 브라우저를 띄우고 두 스크립트를 순서대로 실행한다.
 
 
 API 가로채기는 fetch/XHR에만 적용한다. Vite의 `/src/api/` 모듈을 가로채면 정상 소스까지 모의 501 응답으로 바뀌어 화면이 비게 된다. 결과의 개별 테스트 이름과 실제 실행 개수를 확인한다. 파일 하나의 성공 표시를 파일 안의 모든 테스트 실행으로 해석하지 않는다. 스크린샷은 `/tmp/admin-renewal-*.png`, `/tmp/admin-market-*.png`에 남긴다.
@@ -94,7 +95,7 @@ API 가로채기는 fetch/XHR에만 적용한다. Vite의 `/src/api/` 모듈을 
 
 ## 보호소 신청·관리 UI
 
-공용 실행기가 5194 서버를 띄운다. 테스트는 `/api/v1/` 요청을 모두 가로채므로 운영 데이터에 쓰지 않는다.
+공용 실행기가 `preview-local` 서버를 띄운다. 테스트는 `/api/v1/` 요청을 모두 가로채므로 운영 데이터에 쓰지 않는다.
 
 ```sh
 npm run test:browser -- shelter-flow shelter-errors
@@ -105,7 +106,7 @@ npm run test:browser -- shelter-flow shelter-errors
 
 ## 공통 브랜드 색상 검증
 
-`tests/brand-theme.browser.js`는 포트 5195의 Vite 화면을 대상으로 공개 API 응답을 격리한다.
+`tests/brand-theme.browser.js`는 공용 실행기가 띄운 `preview-local` 화면을 대상으로 공개 API 응답을 격리한다.
 메인·검색·통계·보호소·로그인·회원가입·비밀번호 재설정·개인정보·실종동물 검색의
 1920px/390px 및 밝은 모드/다크 모드에서 브랜드 클래스가 붙은 텍스트 대비와 가로 넘침을 확인한다.
 일반 텍스트 4.5:1, 큰 글자 3:1을 기준으로 하며, 이미지·아이콘·비활성 컨트롤은 이 자동 검사 대상이 아니다.
@@ -131,8 +132,8 @@ npm run test:browser -- mypage-list-feedback
 모든 API 요청과 장바구니 비우기는 모의 처리한다. 실제 계정·운영 데이터는 사용하지 않으며,
 실제 인증 백엔드와의 통합 검증을 대체하지 않는다. 의도한 500 응답의 콘솔 로그는 발생한다.
 스크린샷은 `/tmp/mypage-list-*.png`에 저장한다. 원래 Firefox로 확인하던 시험이며 공용 실행기는 Chrome만 쓴다.
-기존 역할 제한·정렬·선택·탭 전환·상세 복귀는 `mypage-animals.browser.js`(5205),
-`mypage-market.browser.js`(5207)로 회귀 검증한다.
+기존 역할 제한·정렬·선택·탭 전환·상세 복귀는 `mypage-animals.browser.js`,
+`mypage-market.browser.js`로 회귀 검증한다.
 
 ## 보호동물 내비게이션
 
@@ -174,8 +175,7 @@ node --test tests/dependency-security.test.mjs
 
 브라우저 검사는 공용 브라우저 실행기로 실행한다. 기존 실행기가 묶어 돌리던 네 파일은
 각자의 서버·프로필로 따로 실행된다(`dependency-security`: 채팅 플래그 개발 서버 5260,
-`chat-existing-room-cache`: 채팅 플래그 preview 5186, `blocked-author-cache`: 개발 서버 5187,
-`api-response-boundary`: 개발 서버 5211).
+`chat-existing-room-cache`: 채팅 플래그 preview 5186, `blocked-author-cache`와 `api-response-boundary`: `dev-local` 개발 서버 5187).
 
 ```sh
 npm run test:browser -- dependency-security chat-existing-room-cache blocked-author-cache api-response-boundary
