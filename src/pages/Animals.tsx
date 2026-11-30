@@ -69,7 +69,7 @@ export default function Animals() {
       <main className="mx-auto w-full max-w-[1504px] px-4 pb-14 pt-10 md:px-6 md:pb-20 md:pt-14">
         <header className="mb-8 md:mb-10">
           <p className="text-sm font-bold text-brand-accent">동물 검색</p>
-          <h1 className="mt-2 text-[28px] font-bold leading-tight tracking-[-0.025em] text-brand-ink dark:text-text-dark md:text-[38px]">{shelterContext ? '이 보호소의 동물을 만나보세요' : '기억나는 특징으로 빠르게 찾아보세요'}</h1>
+          <h1 className="mt-2 break-keep text-[28px] font-bold leading-tight tracking-[-0.025em] text-brand-ink dark:text-text-dark md:text-[38px]">{shelterContext ? '이 보호소의 동물을 만나보세요' : '기억나는 특징으로 빠르게 찾아보세요'}</h1>
           <p className="mt-3 max-w-5xl text-sm leading-6 text-brand-muted dark:text-gray-300 md:text-base">{shelterContext ? '선택한 보호소와 접수일 범위 안에서 동물의 특징으로 더 좁혀보세요.' : (
             <>
               <span className="hidden md:inline">품종, 털색, 무늬, 착용 물품, 발견 장소처럼 기억나는 정보를 함께 입력할수록 가까운 결과를 먼저 보여드립니다.</span>
@@ -78,7 +78,7 @@ export default function Animals() {
           )}</p>
         </header>
 
-        <AnimalSearchFilters filters={filters} onApply={handleFilterChange} onReset={resetFilters} shelterContext={shelterContext} />
+        <AnimalSearchFilters filters={filters} onApply={handleFilterChange} onReset={resetFilters} />
 
         <section aria-labelledby="animal-search-results" className="mt-4 md:mt-12">
           <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">

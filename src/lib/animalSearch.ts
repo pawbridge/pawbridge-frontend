@@ -5,7 +5,8 @@ import { validIntakeRange } from './shelterDiscovery.ts';
 export const defaultAnimalSearch = { page: 0, size: 20, sort: 'createdAt,desc', status: 'PROTECT' as const };
 export const maxAnimalSearchResults = 10_000;
 export const relevanceAnimalSearchSort = 'relevance,desc';
-const textKeys = ['keyword', 'noticeNo', 'species', 'breed', 'gender', 'neuterStatus', 'status', 'region', 'city'] as const;
+// status는 주소에서 읽지도 쓰지도 않는다. 공공데이터가 공고 기간 중에도 "보호중"으로 보내 상태로 나눌 수 없어 늘 보호중으로 찾는다.
+const textKeys = ['keyword', 'noticeNo', 'species', 'breed', 'gender', 'neuterStatus', 'region', 'city'] as const;
 const numberKeys = ['page', 'size', 'minAge', 'maxAge', 'shelterId'] as const;
 const sorts = [relevanceAnimalSearchSort, 'createdAt,desc', 'happenDate,desc', 'noticeEndDate,asc', 'age,asc'];
 // API가 받는 값만 주소에서 읽는다. 모르는 값을 보내면 400이 나고, 화면은 다시 시도해도 풀리지 않는 오류 안내를 보인다.
@@ -23,8 +24,6 @@ export const animalAgeGroups: { value: AnimalAgeGroup; label: string }[] = [
 // "공고 7일 안에 끝남" 체크가 보내는 값
 export const animalNoticeEndSoonDays = 7;
 const maxNoticeEndWithinDays = 30;
-// "보호중인 동물만"을 끈 상태를 주소에 남기는 값. API에는 status를 보내지 않는다.
-const allStatusesParam = 'ALL';
 // 공고번호 모양: 시도-시군구(숫자 붙을 수 있음)-연도-일련번호 (예: 경남-사천-2026-00027, 경남-창원1-2026-00260)
 const noticeNoPattern = /^[가-힣]+-[가-힣]+\d*-\d{4}-\d+$/;
 
@@ -38,12 +37,10 @@ export function readAnimalSearch(params: URLSearchParams): AnimalSearchParams {
   const fields: Record<string, string | number> = {};
   for (const key of textKeys) {
     const value = params.get(key);
-    if (key === 'status' && value === allStatusesParam) continue;
     const allowed = allowedTextValues[key];
     if (value && allowed && !allowed.includes(value)) continue;
     if (value) fields[key] = key === 'region' ? normalizeAnimalRegion(value) : value;
   }
-  const allStatuses = params.get('status') === allStatusesParam;
   for (const key of numberKeys) {
     const raw = params.get(key);
     if (!raw || !/^\d+$/.test(raw)) continue;
@@ -76,7 +73,6 @@ export function readAnimalSearch(params: URLSearchParams): AnimalSearchParams {
     fields.sort = relevanceAnimalSearchSort;
   }
   return { ...defaultAnimalSearch, ...fields,
-    ...(allStatuses ? { status: undefined } : {}),
     ...(ageGroup.length ? { ageGroup } : {}),
     ...(/^\d+$/.test(noticeEndWithinDays) && noticeEndDays >= 1 && noticeEndDays <= maxNoticeEndWithinDays
       ? { noticeEndWithinDays: noticeEndDays } : {}),
@@ -184,7 +180,6 @@ export function activeAnimalFilterLabels(filters: AnimalSearchParams): string[] 
   const legacyAge = legacyAnimalAgeLabel(filters);
   if (legacyAge) labels.push(legacyAge);
   if (filters.breed) labels.push(`품종 ${filters.breed}`);
-  if (filters.status === 'PROTECT') labels.push('보호중');
   if (filters.noticeEndWithinDays) labels.push(`공고 ${filters.noticeEndWithinDays}일`);
   return labels;
 }
@@ -194,7 +189,7 @@ export function hasAnimalSearchConditions(filters: AnimalSearchParams): boolean 
   return Boolean(
     filters.keyword || filters.noticeNo || filters.species || filters.breed || filters.region || filters.city
     || filters.gender || filters.ageGroup?.length || filters.minAge !== undefined || filters.maxAge !== undefined
-    || filters.noticeEndWithinDays || filters.status !== defaultAnimalSearch.status,
+    || filters.noticeEndWithinDays,
   );
 }
 
@@ -210,7 +205,6 @@ export function writeAnimalSearch(filters: AnimalSearchParams): URLSearchParams 
     if (key in defaultAnimalSearch && value === defaultAnimalSearch[key as keyof typeof defaultAnimalSearch]) continue;
     params.set(key, key === 'region' ? normalizeAnimalRegion(String(value)) : String(value));
   }
-  if (!filters.status && !filters.noticeNo) params.set('status', allStatusesParam);
   // 나이 구간은 API와 같이 ageGroup=UNDER_ONE&ageGroup=SEVEN_PLUS처럼 이름을 반복한다.
   for (const group of normalizeAgeGroups(filters.ageGroup)) params.append('ageGroup', group);
   if (filters.noticeEndWithinDays) params.set('noticeEndWithinDays', String(filters.noticeEndWithinDays));

@@ -53,8 +53,10 @@ async page => {
     assert(await page.getByText('선택된 조건').count() === 0, '선택된 조건 줄이 남음');
     assert(await page.getByRole('button', { name: '초기화', exact: true }).count() === 0, '기본 조건에서 초기화가 보임');
     assert(await page.getByRole('radio', { name: '전체', exact: true }).isChecked(), '동물 종류 처음 값이 전체가 아님');
-    assert(await page.getByRole('checkbox', { name: '보호중인 동물만' }).isChecked(), '보호중 기본값이 꺼짐');
-    checks.push('desktop: 옛 탭, 칩, 상세 필터 없음, 기본값');
+    // 공공데이터가 공고 기간 중에도 "보호중"으로 보내 켜든 끄든 결과가 같던 체크는 없앴다. 요청은 늘 보호중이다.
+    assert(await page.getByRole('checkbox', { name: '보호중인 동물만' }).count() === 0, '보호중 체크가 남음');
+    assert(requests.at(-1)?.searchParams.get('status') === 'PROTECT', `기본 요청에 보호중이 없음: ${requests.at(-1)?.search}`);
+    checks.push('desktop: 옛 탭, 칩, 상세 필터, 보호중 체크 없음, 기본값');
 
     let request = listRequest(params => params.get('species') === 'DOG');
     // 주소가 바뀐 뒤에 선택 표시가 따라오므로 check 대신 누르고 요청을 기다린다.
@@ -116,13 +118,8 @@ async page => {
     request = listRequest(params => params.get('noticeEndWithinDays') === '7');
     await page.getByRole('checkbox', { name: '공고 7일 안에 끝남' }).click();
     await request;
-    request = listRequest(params => !params.has('status'));
-    await page.getByRole('checkbox', { name: '보호중인 동물만' }).click();
-    await request;
-    assert(urlParams().get('status') === 'ALL', '보호중을 끈 상태가 주소에 없음');
     await page.getByRole('checkbox', { name: '공고 7일 안에 끝남', checked: true }).waitFor();
-    await page.getByRole('checkbox', { name: '보호중인 동물만', checked: false }).waitFor();
-    checks.push('desktop: 성별, 지역, 공고 7일, 보호중 끄기');
+    checks.push('desktop: 성별, 지역, 공고 7일');
     await page.screenshot({ path: '/tmp/pawbridge-animal-search-conditions-1440.png', fullPage: false });
 
     // 처음 조건의 결과는 이미 받아 둔 것을 다시 쓰므로 요청 대신 주소를 기다린다.
@@ -207,7 +204,7 @@ async page => {
       await page.getByRole('heading', { name: /검색 결과 3마리/ }).waitFor();
       assert(await page.getByRole('button', { name: '나이', exact: true }).count() === 0, `모바일에 PC 나이 버튼이 보임 / ${width}`);
       const filterButton = page.getByRole('button', { name: /^필터/ });
-      assert((await filterButton.textContent()).trim() === '필터 1개 적용', `필터 버튼 글자: ${await filterButton.textContent()} / ${width}`);
+      assert((await filterButton.textContent()).trim() === '필터', `아무것도 고르지 않았는데 필터 버튼 글자: ${await filterButton.textContent()} / ${width}`);
       await filterButton.click();
       const sheet = page.getByRole('dialog', { name: '필터' });
       await sheet.waitFor();
@@ -236,9 +233,9 @@ async page => {
       await sheet.getByRole('button', { name: '결과 1,284마리 보기' }).click();
       await request;
       await sheet.waitFor({ state: 'hidden' });
-      assert((await filterButton.textContent()).trim() === '필터 3개 적용', `적용 뒤 필터 버튼 글자: ${await filterButton.textContent()} / ${width}`);
-      assert(await focusedName() === '필터 3개 적용', `시트를 닫은 뒤 포커스가 필터 버튼이 아님 / ${width}`);
-      await page.getByText('수컷, 1살 미만, 보호중', { exact: true }).waitFor();
+      assert((await filterButton.textContent()).trim() === '필터 2개 적용', `적용 뒤 필터 버튼 글자: ${await filterButton.textContent()} / ${width}`);
+      assert(await focusedName() === '필터 2개 적용', `시트를 닫은 뒤 포커스가 필터 버튼이 아님 / ${width}`);
+      await page.getByText('수컷, 1살 미만', { exact: true }).waitFor();
 
       // 결과 수를 못 읽어도 시트는 "결과 보기"로 적용할 수 있다.
       mode = 'count-error';
@@ -270,18 +267,18 @@ async page => {
       await sheet.getByRole('button', { name: /^결과/ }).click();
       await sheet.waitFor({ state: 'hidden' });
       assert(!urlParams().has('gender') && !urlParams().has('ageGroup') && urlParams().get('status') !== 'ALL', `시트 초기화 뒤에도 조건이 주소에 남음 / ${width}: ${new URL(page.url()).search}`);
-      await page.getByRole('button', { name: '필터 1개 적용', exact: true }).waitFor({ timeout: 5000 })
+      await page.getByRole('button', { name: '필터', exact: true }).waitFor({ timeout: 5000 })
         .catch(async () => { throw new Error(`시트 초기화 뒤 필터 버튼 글자: ${await filterButton.textContent()} / ${width}`); });
       checks.push(`mobile ${width}: 시트 초안, 결과 수와 그 오류, 버튼 화면 안, 닫기는 버림, 초기화는 조건을 모두 풂`);
     }
 
-    // 공고번호 조회 뒤 시트에서 조건을 고르면 PC처럼 기본 조건(보호중 켜짐) 위에서 일반 검색으로 돌아간다.
+    // 공고번호 조회 뒤 시트에서 조건을 고르면 PC처럼 기본 조건(보호중) 위에서 일반 검색으로 돌아간다.
     await page.goto(`${origin}/animals?noticeNo=${encodeURIComponent('경남-사천-2026-00027')}`);
     await page.getByRole('heading', { name: /검색 결과 3마리/ }).waitFor();
     await page.getByRole('button', { name: /^필터/ }).click();
     const noticeSheet = page.getByRole('dialog', { name: '필터' });
     await noticeSheet.waitFor();
-    assert(await noticeSheet.getByRole('checkbox', { name: '보호중인 동물만' }).isChecked(), '공고번호 조회 뒤 시트에서 보호중이 꺼져 있음');
+    assert(await noticeSheet.getByRole('checkbox', { name: '보호중인 동물만' }).count() === 0, '시트에 보호중 체크가 남음');
     await noticeSheet.getByRole('radio', { name: '암컷' }).check();
     request = listRequest(params => params.get('gender') === 'FEMALE');
     await noticeSheet.getByRole('button', { name: /^결과/ }).click();

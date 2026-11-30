@@ -1,3 +1,5 @@
+import type { TravelRegion } from '../types/travel.types';
+
 // Provider legal-district codes include five-digit Sejong; membership comes from the regions API.
 export function travelConditionsNotice(status: string, available: boolean): string | null {
   if (status === 'PREPARING') return '동반 조건 확인 중입니다. 기본 장소 정보를 먼저 제공하고 있어요.';
@@ -46,4 +48,27 @@ export function travelImageUrl(value: string | null): string | null {
 // TourAPI descriptions may contain line breaks encoded as markup. Never render HTML.
 export function travelText(value: string | null): string {
   return (value ?? '').replace(/<br\s*\/?\s*>/gi, '\n').trim();
+}
+
+// Customary administrative order (서울, 부산 … 제주). Former and merged codes sit where people look for them;
+// codes the list does not know keep the API order after the known ones.
+const TRAVEL_REGION_ORDER = ['11', '26', '27', '28', '29', '30', '31', '36110', '41', '51', '42', '43', '44', '52', '45', '12', '46', '47', '48', '50'];
+
+export function sortTravelRegions<T extends { code: string }>(items: T[]): T[] {
+  const rank = (code: string) => {
+    const index = TRAVEL_REGION_ORDER.indexOf(code);
+    return index < 0 ? TRAVEL_REGION_ORDER.length : index;
+  };
+  return [...items].sort((first, second) => rank(first.code) - rank(second.code));
+}
+
+const isPlaceCount = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0;
+
+export function travelPlaceCountLabel(value: number | null | undefined): string | null {
+  return isPlaceCount(value) ? `장소 ${value.toLocaleString('ko-KR')}곳` : null;
+}
+
+export function travelTotalPlaceCount(items: TravelRegion[]): number | null {
+  if (!items.length || !items.every(item => isPlaceCount(item.placeCount))) return null;
+  return items.reduce((total, item) => total + (item.placeCount ?? 0), 0);
 }
