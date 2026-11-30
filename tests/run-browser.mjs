@@ -3,12 +3,18 @@
 //   node tests/run-browser.mjs                 run every mock test
 //   node tests/run-browser.mjs name1 name2     run the selected tests
 //   node tests/run-browser.mjs --repeat 3 name run the selection three times
+//   node tests/run-browser.mjs --jobs 1        run one test at a time (default 4)
+//
+// Parallel runs: this process starts the servers and hands tests one at a time to worker
+// processes (this same file with --worker). A worker runs one test at a time, so a rejection
+// that surfaces while it runs still belongs to that test. The same test never runs in two
+// workers at once, because some tests write fixed screenshot paths under /tmp.
 //
 // Network guarantee: Chromium resolves only localhost and 127.0.0.1, the Google font hosts the
 // production page loads (so screenshots look like production) and a test's allowHosts, so browser
 // requests to other hosts cannot leave the machine. Requests made on the Node side
 // (route.fetch, page.request) are not covered by this guard.
-import { spawn } from 'node:child_process';
+import { fork, spawn } from 'node:child_process';
 import { createHmac } from 'node:crypto';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -40,7 +46,9 @@ const featureFlags = ['VITE_MEMBER_CHAT_ENABLED', 'VITE_DAILY_VISITORS_ENABLED',
 const reloadLogPattern = /optimized dependencies changed|page reload/i;
 const callKinds = new Set(['page', 'page-origin', 'page-fixture', 'browser-fixture', 'page-origin-evidence-phase']);
 
+const defaultJobs = 4;
 const startedServers = [];
+const startedWorkers = [];
 const launchedBrowsers = [];
 const reloadEvents = [];
 const lateRejections = [];
@@ -78,6 +86,7 @@ function abort(message) {
 function parseArguments(argv) {
   const names = [];
   let repeat = 1;
+  let jobs = defaultJobs;
   for (let index = 0; index < argv.length; index++) {
     const argument = argv[index];
     if (argument === '--repeat') {
@@ -89,12 +98,21 @@ function parseArguments(argv) {
       index++;
       continue;
     }
+    if (argument === '--jobs') {
+      const value = Number(argv[index + 1]);
+      if (!Number.isInteger(value) || value < 1) {
+        abort('--jobs needs a positive integer');
+      }
+      jobs = value;
+      index++;
+      continue;
+    }
     if (argument.startsWith('--')) {
       abort(`Unknown option ${argument}`);
     }
     names.push(argument.replace(/\.browser\.js$/, ''));
   }
-  return { names, repeat };
+  return { names, repeat, jobs };
 }
 
 function loadManifest() {
@@ -390,6 +408,7 @@ function cleanup() {
 }
 
 async function stopEverything() {
+  await Promise.all(startedWorkers.splice(0).map(stopWorker));
   for (const browser of launchedBrowsers.splice(0)) {
     await browser.close().catch(() => {});
   }
@@ -740,9 +759,184 @@ function selectTests(manifest, names) {
   return [...new Set(names)].map(name => byName.get(name));
 }
 
+// 일꾼 프로세스: 본부가 보낸 시험을 하나씩 돌려 결과를 돌려준다. 서버는 띄우지 않고 본부가 띄운 서버를 쓴다.
+async function runWorker() {
+  process.chdir(repoRoot);
+  const manifest = loadManifest();
+  removeShellViteVariables();
+  const byName = new Map(manifest.tests.map(test => [test.name, test]));
+  const { playwright } = loadPlaywright();
+  const browserFor = createBrowserPool(playwright);
+  await new Promise(resolve => {
+    // 본부가 사라지면(강제 종료 등) 크롬을 남기지 않고 끝낸다.
+    process.once('disconnect', resolve);
+    process.on('message', async message => {
+      if (message.type === 'stop') {
+        process.send({ type: 'late', lateRejections });
+        resolve();
+        return;
+      }
+      if (message.type !== 'run') {
+        return;
+      }
+      const test = byName.get(message.name);
+      currentTestLabel = message.label;
+      let row;
+      try {
+        row = await runOneTest(test, message.iteration, browserFor);
+      } catch (error) {
+        // 크롬을 못 띄우는 등 시험 밖에서 실패해도 본부가 결과를 기다리며 멈추지 않게 실패로 돌려준다.
+        row = { name: test.name, iteration: message.iteration, status: 'FAIL', seconds: '0.0', detail: `runner error: ${firstErrorLine(error)}` };
+      }
+      currentTestLabel = 'idle';
+      process.send({ type: 'row', row });
+    });
+    process.send({ type: 'ready' });
+  });
+  return 0;
+}
+
+function startWorker() {
+  const child = fork(fileURLToPath(import.meta.url), ['--worker'], {
+    cwd: repoRoot,
+    env: process.env,
+    stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
+  });
+  const worker = { child, exited: false, current: null };
+  child.once('exit', () => {
+    worker.exited = true;
+  });
+  startedWorkers.push(worker);
+  return worker;
+}
+
+function stopWorker(worker) {
+  if (worker.exited) {
+    return Promise.resolve();
+  }
+  return new Promise(resolve => {
+    const forceTimer = setTimeout(() => {
+      worker.child.kill('SIGKILL');
+    }, 10_000);
+    worker.child.once('exit', () => {
+      clearTimeout(forceTimer);
+      resolve();
+    });
+    worker.child.kill('SIGTERM');
+  });
+}
+
+// 시험 줄에서 하나씩 꺼내 놀고 있는 일꾼에게 준다. 먼저 끝난 일꾼이 다음 시험을 가져가므로
+// 오래 걸리는 시험이 한쪽에 몰려도 다른 일꾼이 놀지 않는다.
+function runQueue(queue, jobs, rows) {
+  const running = new Map();
+  const workers = [];
+  const describeRunning = () => (running.size > 0 ? [...running.values()].map(item => item.label).join(', ') : 'between tests');
+  return new Promise(resolve => {
+    let finished = false;
+    const finish = () => {
+      if (finished) {
+        return;
+      }
+      finished = true;
+      currentTestLabel = 'shutdown';
+      Promise.all(workers.map(worker => new Promise(done => {
+        if (worker.exited) {
+          done();
+          return;
+        }
+        const timer = setTimeout(done, 5000);
+        worker.child.once('message', message => {
+          if (message.type === 'late') {
+            lateRejections.push(...message.lateRejections);
+            clearTimeout(timer);
+            done();
+          }
+        });
+        worker.child.send({ type: 'stop' });
+      }))).then(resolve);
+    };
+    const dispatch = worker => {
+      if (finished || worker.exited) {
+        return;
+      }
+      if (interruptedBy) {
+        if (running.size === 0) {
+          finish();
+        }
+        return;
+      }
+      const runningNames = new Set([...running.values()].map(item => item.test.name));
+      const index = queue.findIndex(item => !runningNames.has(item.test.name));
+      if (index === -1) {
+        if (queue.length === 0 && running.size === 0) {
+          finish();
+        }
+        return;
+      }
+      const [item] = queue.splice(index, 1);
+      worker.current = item;
+      running.set(worker, item);
+      currentTestLabel = describeRunning();
+      worker.child.send({ type: 'run', name: item.test.name, iteration: item.iteration, label: item.label });
+    };
+    const record = (item, row) => {
+      rows.push({ ...row, order: item.order });
+      console.log(`${row.status} ${item.label} ${row.seconds}s${row.status === 'FAIL' ? ': ' + row.detail : ''}`);
+    };
+    const count = Math.min(jobs, queue.length);
+    if (count === 0) {
+      finish();
+      return;
+    }
+    for (let index = 0; index < count; index++) {
+      const worker = startWorker();
+      workers.push(worker);
+      worker.child.on('message', message => {
+        if (message.type === 'ready') {
+          dispatch(worker);
+          return;
+        }
+        if (message.type === 'row') {
+          const item = running.get(worker);
+          running.delete(worker);
+          worker.current = null;
+          currentTestLabel = describeRunning();
+          record(item, message.row);
+          // 다른 일꾼이 같은 이름의 시험을 기다리고 있을 수 있어 모두 다시 깨운다.
+          for (const other of workers) {
+            if (!running.has(other)) {
+              dispatch(other);
+            }
+          }
+        }
+      });
+      worker.child.once('exit', code => {
+        const item = running.get(worker);
+        if (item) {
+          running.delete(worker);
+          record(item, { name: item.test.name, iteration: item.iteration, status: 'FAIL', seconds: '0.0', detail: `worker exited (code ${code}) during the test` });
+        }
+        if (workers.every(other => other.exited)) {
+          for (const left of queue.splice(0)) {
+            record(left, { name: left.test.name, iteration: left.iteration, status: 'FAIL', seconds: '0.0', detail: 'not run: every worker exited' });
+          }
+          finish();
+          return;
+        }
+        for (const other of workers) {
+          if (!running.has(other)) {
+            dispatch(other);
+          }
+        }
+      });
+    }
+  });
+}
+
 async function main() {
   process.chdir(repoRoot);
-  const { names, repeat } = parseArguments(process.argv.slice(2));
+  const { names, repeat, jobs } = parseArguments(process.argv.slice(2));
   const manifest = loadManifest();
   const ignoredVariables = removeShellViteVariables();
   if (ignoredVariables.length > 0) {
@@ -790,19 +984,26 @@ async function main() {
     }
   }
 
+  // 예열에 쓴 크롬은 더 쓰지 않는다. 시험은 일꾼이 각자 띄운 크롬에서 돈다.
+  for (const browser of launchedBrowsers.splice(0)) {
+    await browser.close().catch(() => {});
+  }
+
+  const queue = [];
   for (let iteration = 1; iteration <= repeat; iteration++) {
     for (const test of selected) {
-      if (interruptedBy) {
-        break;
-      }
-      currentTestLabel = repeat > 1 ? `${test.name} (run ${iteration})` : test.name;
-      const row = await runOneTest(test, iteration, browserFor);
-      console.log(`${row.status} ${currentTestLabel} ${row.seconds}s${row.status === 'FAIL' ? ': ' + row.detail : ''}`);
-      rows.push(row);
+      const label = repeat > 1 ? `${test.name} (run ${iteration})` : test.name;
+      queue.push({ test, iteration, label, order: queue.length });
     }
   }
-  currentTestLabel = 'shutdown';
+  // 같은 시험은 동시에 돌지 않으므로 시험 이름 수보다 일꾼을 많이 띄우지 않는다.
+  const workerCount = Math.min(jobs, new Set(queue.map(item => item.test.name)).size);
+  console.log(`Running ${queue.length} test run(s) with ${workerCount} worker(s) ...`);
+  const runStartedAt = Date.now();
+  await runQueue(queue, workerCount, rows);
+  rows.sort((left, right) => left.order - right.order);
   printTable(rows);
+  console.log(`\nTests took ${((Date.now() - runStartedAt) / 1000).toFixed(1)}s with ${workerCount} worker(s).`);
   if (reloadEvents.length > 0) {
     console.log('\nRun marked failed: Vite reloaded pages during the run, so results may mix module versions.');
     for (const event of reloadEvents) {
@@ -835,15 +1036,18 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
       return;
     }
     interruptedBy = signal;
-    console.error(`\nReceived ${signal}; stopping servers ...`);
+    if (!process.argv.includes('--worker')) {
+      console.error(`\nReceived ${signal}; stopping servers and workers ...`);
+    }
     await cleanup();
     process.exit(130);
   });
 }
 
 let exitCode = 1;
+const isWorker = process.argv.includes('--worker');
 try {
-  exitCode = await main();
+  exitCode = isWorker ? await runWorker() : await main();
 } catch (error) {
   if (error instanceof RunnerAbort) {
     console.error(error.message);
