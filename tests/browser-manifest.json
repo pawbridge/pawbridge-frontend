@@ -119,6 +119,15 @@
       "group": "mock"
     },
     {
+      "name": "animal-search-conditions",
+      "origin": "http://127.0.0.1:5216",
+      "server": "preview",
+      "profile": "preview-local",
+      "call": "page",
+      "preNavigate": true,
+      "group": "mock"
+    },
+    {
       "name": "animal-weight",
       "origin": "http://127.0.0.1:5216",
       "server": "preview",

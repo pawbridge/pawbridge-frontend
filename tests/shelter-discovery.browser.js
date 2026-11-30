@@ -83,11 +83,16 @@ async page => {
   for (const [key, value] of [['shelterId', '1'], ['intakeFrom', from], ['intakeTo', today], ['status', 'PROTECT']]) {
     if (searchParams[key] !== value) throw Error(`Lost search API context: ${key}`);
   }
+  if (!await page.getByRole('checkbox', { name: '보호중인 동물만' }).isDisabled()) throw Error('Protection scope can be changed');
   await page.screenshot({ path: '/tmp/pawbridge-shelter-search-desktop.png', fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw Error('Mobile search overflow');
-  if (!await page.getByRole('button', { name: '보호중', exact: true }).isDisabled()) throw Error('Protection scope can be changed');
   await page.screenshot({ path: '/tmp/pawbridge-shelter-search-mobile.png', fullPage: true });
+  await page.getByRole('button', { name: /^필터/ }).click();
+  const filterSheet = page.getByRole('dialog', { name: '필터' });
+  if (!await filterSheet.getByRole('checkbox', { name: '보호중인 동물만' }).isDisabled()) throw Error('Protection scope can be changed in the filter sheet');
+  await page.keyboard.press('Escape');
+  await filterSheet.waitFor({ state: 'hidden' });
   await page.getByRole('link', { name: '← 보호소 목록으로' }).click();
   if (!page.url().includes('page=1')) throw Error('Lost shelter page on return from search');
   await page.getByRole('heading', { name: sample.name, exact: true }).waitFor();
