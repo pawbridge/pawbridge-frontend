@@ -1,7 +1,6 @@
 // Form fields on mocked data: every field is named by its visible label (clicking the label focuses the field),
 // fields without a visible label carry a name, and personal-data fields tell the browser what to autofill.
-async page => {
-  const origin = 'http://127.0.0.1:5267';
+async (page, origin) => {
   const checks = [], pageErrors = [];
   const assert = (condition, name) => { if (!condition) throw new Error(name); checks.push(name); };
   const product = { productId: 1, name: '검수 상품', description: '검수용 상품', imageUrl: '', status: 'ACTIVE', skus: [

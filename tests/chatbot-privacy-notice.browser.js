@@ -1,7 +1,6 @@
 // 모의 API로 포우 AI 패널을 열고 대화 저장·외부 AI 전달 안내가 질문 전후로 계속 보이는지,
 // 안내의 링크가 개인정보처리방침의 도우미 항목으로 이어지는지 데스크톱과 모바일 너비에서 본다.
-async page => {
-  const origin = 'http://127.0.0.1:5276';
+async (page, origin) => {
   const checks = [], pageErrors = [];
   const assert = (condition, name) => { if (!condition) throw new Error(name); checks.push(name); };
   page.on('pageerror', error => pageErrors.push(error.message));

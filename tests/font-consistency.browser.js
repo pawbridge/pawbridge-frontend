@@ -1,7 +1,6 @@
-// Local Vite preview on 5198. API responses are mocked; no live login or writes.
+// Local Vite preview (address from the shared runner). API responses are mocked; no live login or writes.
 // Google Fonts are real: this checks rendered fonts, not just CSS declarations.
-async page => {
-  const origin = 'http://127.0.0.1:5198';
+async (page, origin) => {
   const checks = [];
   const errors = [];
   const check = (condition, label) => {

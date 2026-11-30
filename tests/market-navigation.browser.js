@@ -1,8 +1,7 @@
-// Run with Playwright CLI against a local Vite server on port 5198.
+// Runs against the local preview server the shared runner starts.
 // All API requests are intercepted; no live authentication or writes are used.
-async page => {
+async (page, origin) => {
   await page.unroute('**/api/v1/**');
-  const origin = 'http://127.0.0.1:5198';
   const errors = [];
   const requests = [];
   const emptyPage = { content: [], totalElements: 0, totalPages: 0, number: 0, size: 20, first: true, last: true, empty: true };

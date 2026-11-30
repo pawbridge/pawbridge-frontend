@@ -66,8 +66,8 @@ function draftFrom(filters: AnimalSearchParams): ConditionDraft {
   };
 }
 
-// 시트의 초기화: 처음 화면과 같은 조건(보호중만 켜짐)
-const defaultDraft: ConditionDraft = { status: 'PROTECT' };
+// 시트의 초기화: 처음 화면과 같은 조건(보호중만 켜짐). 적용은 초안에 든 칸만 덮어쓰므로 모든 칸을 빈 값으로 채워 둔다.
+const defaultDraft: ConditionDraft = draftFrom(defaultAnimalSearch);
 
 function toggleAgeGroup(current: AnimalAgeGroup[] | undefined, value: AnimalAgeGroup, checked: boolean): AnimalAgeGroup[] {
   const others = (current || []).filter((group) => group !== value);

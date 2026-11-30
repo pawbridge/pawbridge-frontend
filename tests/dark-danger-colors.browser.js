@@ -1,7 +1,6 @@
 // 모의 데이터로 위험색(필수 표시, 관리자 삭제 버튼)이 SHYU text/danger 값을 따르는지 본다.
 // 라이트는 기존 빨강 그대로, 다크는 red/300(#FCA5A5)이어야 한다. 관리자 버튼은 공통 class의 dark:text-white에 지지 않아야 한다.
-async page => {
-  const origin = 'http://127.0.0.1:5274';
+async (page, origin) => {
   const checks = [], pageErrors = [];
   const assert = (condition, name) => { if (!condition) throw new Error(name); checks.push(name); };
   const shelter = { id: 98, userId: 98, name: '검수보호소', nickname: '검수보호소', email: 'shelter@example.invalid', provider: 'LOCAL', role: 'ROLE_SHELTER', careRegNo: '311000000001', createdAt: '2026-09-01T00:00:00' };

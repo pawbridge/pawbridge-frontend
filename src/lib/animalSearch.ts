@@ -8,6 +8,12 @@ export const relevanceAnimalSearchSort = 'relevance,desc';
 const textKeys = ['keyword', 'noticeNo', 'species', 'breed', 'gender', 'neuterStatus', 'status', 'region', 'city'] as const;
 const numberKeys = ['page', 'size', 'minAge', 'maxAge', 'shelterId'] as const;
 const sorts = [relevanceAnimalSearchSort, 'createdAt,desc', 'happenDate,desc', 'noticeEndDate,asc', 'age,asc'];
+// API가 받는 값만 주소에서 읽는다. 모르는 값을 보내면 400이 나고, 화면은 다시 시도해도 풀리지 않는 오류 안내를 보인다.
+const allowedTextValues: Partial<Record<(typeof textKeys)[number], readonly string[]>> = {
+  species: ['DOG', 'CAT', 'ETC'],
+  gender: ['MALE', 'FEMALE', 'UNKNOWN'],
+  neuterStatus: ['YES', 'NO', 'UNKNOWN'],
+};
 
 export const animalAgeGroups: { value: AnimalAgeGroup; label: string }[] = [
   { value: 'UNDER_ONE', label: '1살 미만' },
@@ -33,6 +39,8 @@ export function readAnimalSearch(params: URLSearchParams): AnimalSearchParams {
   for (const key of textKeys) {
     const value = params.get(key);
     if (key === 'status' && value === allStatusesParam) continue;
+    const allowed = allowedTextValues[key];
+    if (value && allowed && !allowed.includes(value)) continue;
     if (value) fields[key] = key === 'region' ? normalizeAnimalRegion(value) : value;
   }
   const allStatuses = params.get('status') === allStatusesParam;

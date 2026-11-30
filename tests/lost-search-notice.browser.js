@@ -1,7 +1,7 @@
 // 실종동물 검색의 대기·0건 화면과 공고 상세의 비슷한 동물 오류 화면에
 // "막 등록된 공고는 반영까지 시간이 걸릴 수 있다"는 안내가 보이는지 확인하고
 // PR 캡처용으로 1920·390px 화면을 /tmp/lost-search-notice-*.png 에 남긴다. 모의 응답만 쓴다.
-async (page) => {
+async (page, origin) => {
   await page.unrouteAll({ behavior: 'ignoreErrors' });
   const check = (ok, message) => { if (!ok) throw new Error(message); };
   const animal = { id: 77, species: 'DOG', breed: '믹스견', gender: 'MALE', status: 'PROTECT', happenDate: '2026-11-03', happenPlace: '상주시 동문동', shelterName: '테스트 동물보호센터', imageUrl: '', age: '2025', weight: '4', images: [] };
@@ -22,7 +22,7 @@ async (page) => {
     await page.screenshot({ path: `/tmp/lost-search-notice-${label}-${width}.png`, fullPage: true });
   };
 
-  await page.goto('http://127.0.0.1:5187/animals/lost');
+  await page.goto(`${origin}/animals/lost`);
   await page.getByRole('heading', { level: 1 }).waitFor();
   const idle = page.getByText('사진을 선택하고 후보를 찾아보세요').locator('..');
   for (const width of widths) await shot('idle', width);
@@ -40,7 +40,7 @@ async (page) => {
   const alert = page.locator('section[aria-labelledby="similar-animals-title"] [role="alert"]');
   for (const width of widths) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 1080 });
-    await page.goto('http://127.0.0.1:5187/animals/77');
+    await page.goto(`${origin}/animals/77`);
     await alert.waitFor({ timeout: 10_000 });
     await page.getByRole('button', { name: '다시 시도' }).waitFor();
     await shot('similar', width);

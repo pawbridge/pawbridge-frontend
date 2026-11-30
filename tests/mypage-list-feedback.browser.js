@@ -1,6 +1,5 @@
-// Vite preview on 5210. Every API request is intercepted; no live account or data is used.
-async page => {
-  const origin = 'http://127.0.0.1:5210';
+// Vite preview (address from the shared runner). Every API request is intercepted; no live account or data is used.
+async (page, origin) => {
   const checks = [], errors = [], unexpected = [], requests = [];
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
   const definitions = [

@@ -1,8 +1,7 @@
 // Page headings on mocked data: each screen has exactly one visible h1 that names it, so screen reader users can
 // tell where they are and jump to the title. Covers pages that had none or two, and the shared notice cards
 // (login required, screen error) that stand in for a whole page.
-async page => {
-  const origin = 'http://127.0.0.1:5268';
+async (page, origin) => {
   const checks = [], pageErrors = [];
   const assert = (condition, name) => { if (!condition) throw new Error(name); checks.push(name); };
   const post = id => ({ id, title: `검수 후기 ${id}`, content: '검수 본문', boardType: 'ADOPTION', authorId: 70 + id, authorName: `작성자${id}`, imageUrls: [], createdAt: '2026-10-30T01:00:00Z' });
