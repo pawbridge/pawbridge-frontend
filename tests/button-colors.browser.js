@@ -1,7 +1,6 @@
 // 모의 데이터로 공통 Button의 비활성 모양과 위험 모양을 라이트, 다크에서 실제로 그려 색을 읽는다.
 // 다크 바탕 클래스가 disabled보다 뒤에 생성되므로, dark:disabled가 빠지면 비활성 버튼이 다크 바탕색으로 보인다.
-async page => {
-  const origin = 'http://127.0.0.1:5278';
+async (page, origin) => {
   const checks = [], pageErrors = [];
   const assert = (condition, name) => { if (!condition) throw new Error(name); checks.push(name); };
   const user = { id: 10, userId: 10, name: '검수회원', nickname: '검수회원', email: 'button@example.invalid', provider: 'LOCAL', role: 'ROLE_ADMIN', createdAt: '2026-09-01T00:00:00' };

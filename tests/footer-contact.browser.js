@@ -1,7 +1,7 @@
 // No login, email send, mocked API or production writes. Run against the local candidate.
-async (page) => {
+async (page, origin) => {
   const checks = [];
-  await page.goto('http://127.0.0.1:5184/privacy');
+  await page.goto(`${origin}/privacy`);
   const footer = page.locator('footer');
   const link = footer.getByRole('link', { name: 'shyu6370@pawbridge.kr', exact: true });
   await link.waitFor();

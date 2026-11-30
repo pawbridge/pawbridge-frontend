@@ -1,7 +1,6 @@
 // Common layout (SiteLayout) rules on mocked data: one site header and footer per screen,
 // the header stays mounted while moving between screens, and the mobile menu closes after a move.
-async page => {
-  const origin = 'http://127.0.0.1:5241';
+async (page, origin) => {
   const checks = [], pageErrors = [];
   const assert = (condition, name) => { if (!condition) throw new Error(name); checks.push(name); };
   const noteId = '00000000-0000-4000-8000-000000000001';

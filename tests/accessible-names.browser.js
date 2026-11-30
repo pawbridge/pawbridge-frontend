@@ -1,7 +1,6 @@
 // Accessible names on mocked data. Icons are SVG components hidden from screen readers (aria-hidden), so a button
 // with an icon and text is named by its text, and buttons that show only an icon carry their own name.
-async page => {
-  const origin = 'http://127.0.0.1:5266';
+async (page, origin) => {
   const checks = [], pageErrors = [];
   const assert = (condition, name) => { if (!condition) throw new Error(name); checks.push(name); };
   const post = id => ({ id, title: `검수 글 ${id}`, content: '검수 본문', boardType: 'COMMUNICATION', authorId: 70 + id, authorName: `작성자${id}`, imageUrls: [], createdAt: '2026-10-30T01:00:00Z' });

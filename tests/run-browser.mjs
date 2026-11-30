@@ -180,6 +180,25 @@ function validatePortSharing(tests) {
   return problems;
 }
 
+// 같은 서버 종류, 설정, 호스트 이름을 쓰는 시험은 서버 하나를 같이 쓴다. 시험마다 새 창(context)을 열어
+// 저장값이 섞이지 않으므로 서버를 따로 띄울 이유가 없고, 따로 띄우면 쓰지 않는 서버가 내내 켜져 있다.
+function validateServerSharing(tests) {
+  const problems = [];
+  const firstBySetting = new Map();
+  for (const test of tests) {
+    const setting = `${test.server} ${test.profile} ${new URL(test.origin).hostname}`;
+    const first = firstBySetting.get(setting);
+    if (!first) {
+      firstBySetting.set(setting, test);
+      continue;
+    }
+    if (first.origin !== test.origin) {
+      problems.push(`${setting}: ${first.name} uses ${first.origin} but ${test.name} uses ${test.origin}; tests with the same server, profile and host share one origin`);
+    }
+  }
+  return problems;
+}
+
 function isPortListening(host, port) {
   return new Promise(resolve => {
     const socket = net.connect({ host, port });
@@ -730,7 +749,7 @@ async function main() {
     console.log(`Ignoring shell variables (profiles and .env files decide): ${ignoredVariables.join(', ')}`);
   }
   const { loadEnv } = await import('vite');
-  const problems = [...validateProfiles(manifest, loadEnv), ...validatePortSharing(manifest.tests)];
+  const problems = [...validateProfiles(manifest, loadEnv), ...validatePortSharing(manifest.tests), ...validateServerSharing(manifest.tests)];
   if (problems.length > 0) {
     abort(`Refusing to run:\n  ${problems.join('\n  ')}`);
   }

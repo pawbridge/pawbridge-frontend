@@ -1,5 +1,5 @@
 // Synthetic API/auth only. Exercise warm-cache behavior through rendered SPA transitions.
-async (page, origin = 'http://127.0.0.1:5187') => {
+async (page, origin) => {
   if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin)) throw new Error('Loopback test origin required');
   let blocked = false;
   let held = false;

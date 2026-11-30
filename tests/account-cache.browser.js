@@ -1,6 +1,5 @@
-// Production preview on 5209. All API requests are intercepted; no real accounts.
-async page => {
-  const origin = 'http://127.0.0.1:5209';
+// Production preview (address from the shared runner). All API requests are intercepted; no real accounts.
+async (page, origin) => {
   const results = [], requests = [], unexpected = [], errors = [];
   let role = 'ROLE_USER', signingIn = null;
   // Social sign-in ends on /oauth/callback, which asks the refresh endpoint for the account's access token.
