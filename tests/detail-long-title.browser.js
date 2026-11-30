@@ -1,5 +1,5 @@
 // 커뮤니티와 입양후기 상세를 작성자로 열고, 띄어쓰기 없는 긴 제목이 수정, 삭제 버튼과 겹치거나
-// 화면 밖으로 넘치지 않는지 본다. 머리 줄에 간격과 min-w-0이 없으면 제목이 버튼 밑으로 들어갔다.
+// 화면 밖으로 넘치지 않는지 본다. md 이상은 버튼이 제목 오른쪽, 모바일은 배지 줄로 올라가 제목이 전체 폭을 쓴다.
 async (page, origin) => {
   const checks = [], pageErrors = [];
   const assert = (condition, name) => { if (!condition) throw new Error(name); checks.push(name); };
@@ -36,12 +36,29 @@ async (page, origin) => {
       const remove = page.getByRole('button', { name: '삭제', exact: true });
       const [title, editBox, removeBox] = await Promise.all([heading.boundingBox(), edit.boundingBox(), remove.boundingBox()]);
       const name = `${route}-${width}`;
-      assert(title.x + title.width <= editBox.x, `title-left-of-buttons-${name}`);
+      if (width >= 768) assert(title.x + title.width <= editBox.x, `title-left-of-buttons-${name}`);
+      else {
+        assert(removeBox.y + removeBox.height <= title.y, `buttons-above-title-${name}`);
+        assert(title.x + title.width > editBox.x, `title-uses-full-width-${name}`);
+      }
       assert(removeBox.x + removeBox.width <= width, `buttons-inside-viewport-${name}`);
       assert(editBox.width >= 44 && removeBox.width >= 44, `buttons-not-squeezed-${name}`);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `no-horizontal-overflow-${name}`);
       await page.screenshot({ path: `/tmp/detail-long-title${route.replace(/\//g, '-')}-${width}.png`, animations: 'disabled' });
     }
+  }
+  // 작성자가 아니면(여기서는 비로그인) 버튼 칸이 없어도 제목은 배지 아래 줄에 와야 한다.
+  await page.evaluate(() => localStorage.removeItem('auth-storage'));
+  current = { ...post('COMMUNICATION'), authorId: 99 };
+  for (const width of [1920, 390]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto(origin + '/community/1');
+    const heading = page.getByRole('heading', { level: 1, name: longTitle });
+    await heading.waitFor();
+    const badge = page.locator('h1').locator('xpath=preceding-sibling::span[1]');
+    const [title, badgeBox] = await Promise.all([heading.boundingBox(), badge.boundingBox()]);
+    assert(await page.getByRole('link', { name: '수정', exact: true }).count() === 0, `no-owner-actions-${width}`);
+    assert(badgeBox.y + badgeBox.height <= title.y, `title-below-badge-${width}`);
   }
   assert(pageErrors.length === 0, 'no-page-errors: ' + pageErrors.join(' | '));
   return checks;

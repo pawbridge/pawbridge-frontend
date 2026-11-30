@@ -162,21 +162,14 @@ export default function CommunityDetail() {
         {/* 게시글 카드 */}
         <BlockedAuthorContent key={postId} state={blocks} authorId={post.authorId}>
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 md:p-8 mb-6">
-          {/* 헤더 */}
-          <div className="flex justify-between items-start gap-4 mb-4">
-            <div className="min-w-0">
-              <span className="inline-block px-3 py-1 bg-brand-selected text-brand-accent text-sm font-semibold rounded-full mb-3">
-                {boardLabel[post.boardType] || post.boardType}
-              </span>
-              <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mb-2 break-words">
-                {post.title}
-              </h1>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                <AuthorContact memberId={post.authorId} nickname={post.authorName || `작성자 ${post.authorId}`} contextType="POST" contextId={postId} /> <time>{new Date(post.createdAt).toLocaleDateString('ko-KR')}</time>
-              </p>
-            </div>
+          {/* 헤더: 모바일은 배지 줄 오른쪽에 수정, 삭제를 두고 제목이 전체 폭을 쓴다. md 이상은 버튼이 제목 오른쪽 위에 남는다.
+              보이는 순서와 Tab 순서를 맞추려고 버튼을 제목보다 앞에 둔다. */}
+          <div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4">
+            <span className="mb-3 self-center justify-self-start px-3 py-1 bg-brand-selected text-brand-accent text-sm font-semibold rounded-full">
+              {boardLabel[post.boardType] || post.boardType}
+            </span>
             {isAuthor && (
-              <div className="flex shrink-0 gap-2">
+              <div className="mb-3 flex gap-2 md:row-span-3 md:mb-0">
                 <Link
                   to={`/community/${postId}/edit`}
                   className={buttonClass({ variant: 'secondary' })}
@@ -192,6 +185,12 @@ export default function CommunityDetail() {
                 </Button>
               </div>
             )}
+            <h1 className="col-span-2 md:col-start-1 md:col-end-2 text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mb-2 break-words">
+              {post.title}
+            </h1>
+            <p className="col-span-2 md:col-start-1 md:col-end-2 text-sm text-gray-600 dark:text-gray-400">
+              <AuthorContact memberId={post.authorId} nickname={post.authorName || `작성자 ${post.authorId}`} contextType="POST" contextId={postId} /> <time>{new Date(post.createdAt).toLocaleDateString('ko-KR')}</time>
+            </p>
           </div>
 
           {/* 이미지 */}
