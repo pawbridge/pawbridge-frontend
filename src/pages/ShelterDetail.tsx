@@ -10,6 +10,8 @@ import { shelterDetailReturnTo } from '../lib/shelterDetail';
 import { isMissingResponse, useNotFoundNoindex } from '../components/seo/useNotFoundNoindex';
 import { usePageText } from '../components/seo/usePageText';
 import { shelterPageText } from '../lib/seoDetail';
+import Button from '../components/common/Button';
+import { buttonClass } from '../lib/button';
 
 function AddressActions({ name, address }: { name: string; address?: string }) {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
@@ -23,11 +25,10 @@ function AddressActions({ name, address }: { name: string; address?: string }) {
   return <div className="space-y-2">
     <div className="flex flex-wrap gap-2">
       <a href={shelterMapUrl(name, address)} target="_blank" rel="noopener noreferrer"
-        className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border-light px-4 text-sm font-semibold hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-focus dark:border-border-dark dark:hover:bg-gray-800">
+        className={buttonClass({ variant: 'secondary' })}>
         네이버 지도에서 보기 ↗<span className="sr-only"> (새 창)</span>
       </a>
-      {address && <button type="button" onClick={() => void copyAddress()}
-        className="min-h-11 rounded-lg border border-border-light px-4 text-sm font-semibold hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-focus dark:border-border-dark dark:hover:bg-gray-800">주소 복사</button>}
+      {address && <Button variant="secondary" onClick={() => void copyAddress()}>주소 복사</Button>}
     </div>
     <p role="status" className="text-sm leading-6 text-gray-600 dark:text-gray-400">
       {copyState === 'copied' ? '주소를 복사했어요.' : copyState === 'failed' ? '자동으로 복사하지 못했어요. 위 주소를 선택해 복사해 주세요.' : null}
@@ -53,7 +54,7 @@ export default function ShelterDetail() {
     <Link to={returnTo} state={{ ...location.state?.shelterReturnState, shelterRestoreKey: location.state?.shelterReturnKey }} className="mb-6 inline-flex min-h-11 items-center text-sm font-semibold text-brand-accent">← {/^\/animals\/\d+/.test(returnTo) ? '동물 상세로 돌아가기' : returnTo.startsWith('/animals') ? '동물 검색으로 돌아가기' : '보호소 목록으로 돌아가기'}</Link>
     {!/^\d{15}$/.test(registration) ? <h1 className="text-2xl font-bold">보호소 주소를 확인해 주세요</h1>
       : result.isPending ? <p role="status" className="py-16 text-center">보호소 정보를 불러오고 있어요.</p>
-      : result.isError || !shelter ? <div role="alert"><h1 className="text-2xl font-bold">보호소 정보를 불러오지 못했어요</h1><button onClick={() => void result.refetch()} className="mt-5 min-h-12 rounded-lg bg-brand px-6 font-bold text-brand-contrast">다시 시도</button></div>
+      : result.isError || !shelter ? <div role="alert"><h1 className="text-2xl font-bold">보호소 정보를 불러오지 못했어요</h1><Button size="medium" onClick={() => void result.refetch()} className="mt-5">다시 시도</Button></div>
       : <>
         <p className="text-sm text-gray-600 dark:text-gray-400">{shelter.organizationName}</p>
         <h1 className="mt-2 break-words text-[28px] font-bold leading-[42px] tracking-tight [overflow-wrap:anywhere] sm:text-[34px]">{shelter.name}</h1>
@@ -78,7 +79,7 @@ export default function ShelterDetail() {
                 <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><dt className="text-gray-600 dark:text-gray-400">전화</dt><dd className="break-words">{telephone ? <a href={telephone} className="underline-offset-4 hover:underline">{phone}</a> : phone || '등록된 정보가 없어요'}</dd></div>
                 <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><dt className="text-gray-600 dark:text-gray-400">관할기관</dt><dd className="break-words">{shelter.organizationName || '등록된 정보가 없어요'}</dd></div>
               </dl>
-              {telephone && <a href={telephone} className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-border-light px-5 text-sm font-semibold hover:bg-gray-50 dark:border-border-dark dark:hover:bg-gray-800 sm:w-auto">전화로 문의하기</a>}
+              {telephone && <a href={telephone} className={buttonClass({ variant: 'secondary', className: 'mt-6 w-full sm:w-auto' })}>전화로 문의하기</a>}
             </section>
             <section aria-labelledby="shelter-hours" className="min-w-0 rounded-xl border border-border-light p-5 dark:border-border-dark sm:p-6">
               <h3 id="shelter-hours" className="mb-6 text-xl font-bold leading-7">운영시간</h3>

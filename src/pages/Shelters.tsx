@@ -6,6 +6,7 @@ import ShelterLayout from '../components/shelters/ShelterLayout';
 import ShelterDiscoveryCard from '../components/shelters/ShelterDiscoveryCard';
 import AnimalSearchPagination from '../components/animals/AnimalSearchPagination';
 import useShelterScroll from '../hooks/useShelterScroll';
+import Button from '../components/common/Button';
 import { koreaToday, readShelterDiscovery, shiftDate, validIntakeRange, writeShelterDiscovery, type ShelterDiscoveryFilters } from '../lib/shelterDiscovery';
 
 const inputClass = 'mt-2 block h-11 w-full rounded-lg border-brand-border bg-white text-base text-brand-ink dark:bg-gray-800 dark:text-gray-200 focus:border-brand-focus focus:ring-brand-focus';
@@ -17,7 +18,7 @@ function SearchForm({ filters, onSearch }: { filters: ShelterDiscoveryFilters; o
     <div className="grid items-end gap-4 sm:grid-cols-[1fr_2fr_auto]">
       <label className="text-sm font-semibold">지역<input className={inputClass} value={draft.address} onChange={e => setDraft({ ...draft, address: e.target.value })} maxLength={100} placeholder="시·도 또는 시·군·구" /></label>
       <label className="text-sm font-semibold">보호소 이름 또는 주소<input className={inputClass} value={draft.keyword} onChange={e => setDraft({ ...draft, keyword: e.target.value })} maxLength={100} placeholder="보호소 이름을 입력하세요" /></label>
-      <button className="min-h-11 rounded-lg bg-brand text-brand-contrast px-8 font-bold hover:bg-brand-hover">검색</button>
+      <Button type="submit">검색</Button>
     </div>
     <fieldset><legend className="text-sm font-semibold">동물 접수일</legend><div className="mt-3 flex flex-wrap gap-2">
       {[7, 30, 90].map(days => { const selected = !custom && draft.intakeTo === koreaToday() && draft.intakeFrom === shiftDate(draft.intakeTo, 1 - days); return <button key={days} type="button" aria-pressed={selected} onClick={() => { setCustom(false); setDraft({ ...draft, intakeFrom: shiftDate(koreaToday(), 1 - days), intakeTo: koreaToday() }); }} className={`min-h-11 rounded-lg border border-brand-border px-5 text-sm font-medium ${selected ? 'bg-brand-selected text-brand-selected-ink ' : 'bg-white dark:bg-gray-800'}`}>{days}일</button>; })}
@@ -43,7 +44,7 @@ export default function Shelters() {
     <SearchForm key={JSON.stringify(filters)} filters={filters} onSearch={next => setParams(writeShelterDiscovery(next))} />
     <p className="mb-5 text-xs leading-5 text-brand-muted dark:text-gray-300">APMS 수집 정보 기준입니다. 실제 보호 상태와 다를 수 있으니 방문·입양 전 보호소에 확인해 주세요.</p>
     {result.isPending ? <p role="status" className="py-16 text-center">보호소를 불러오고 있어요.</p>
-      : result.isError ? <div role="alert" className="rounded-xl border border-brand-border p-10 text-center"><h2 className="text-xl font-bold">보호소를 불러오지 못했어요</h2><button onClick={() => void result.refetch()} className="mt-5 min-h-11 rounded-lg bg-brand px-6 font-bold text-brand-contrast">다시 시도</button></div>
+      : result.isError ? <div role="alert" className="rounded-xl border border-brand-border p-10 text-center"><h2 className="text-xl font-bold">보호소를 불러오지 못했어요</h2><Button onClick={() => void result.refetch()} className="mt-5">다시 시도</Button></div>
       : <section aria-label="보호소 검색 결과"><div className="mb-5 flex flex-wrap items-center justify-between gap-3"><p role="status" className="text-lg font-bold">조건에 맞는 보호소 {result.data.totalElements.toLocaleString()}곳</p><button onClick={reset} className="min-h-11 text-sm underline-offset-4 hover:underline">검색 조건 초기화</button></div>
         <p className="mb-4 text-xs text-brand-muted dark:text-gray-300">접수일 {filters.intakeFrom} – {filters.intakeTo} · 보호중 동물 많은 순</p>
         {!result.data.content.length ? <div className="rounded-xl border border-brand-border px-6 py-16 text-center"><h2 className="text-xl font-bold">조건에 맞는 보호소가 없어요</h2><p className="mt-3 text-sm text-brand-muted dark:text-gray-300">접수일 기간을 넓히거나 검색어·지역을 바꿔 보세요.</p><button onClick={reset} className="mt-5 min-h-11 px-5 underline-offset-4 hover:underline">최근 30일 조건으로 돌아가기</button></div>

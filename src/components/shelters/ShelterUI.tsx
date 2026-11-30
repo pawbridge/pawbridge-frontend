@@ -2,11 +2,12 @@ import { panel, control, labels, errorMessage } from './shelterApplicationDispla
 import { useLocation } from 'react-router-dom';
 import { AdminPageHeader } from '../layout/AdminLayout';
 import ManagementBreadcrumb from '../common/ManagementBreadcrumb';
+import Button from '../common/Button';
 import type { ApplicationStatus } from '../../api/shelter.api';
 export function Status({ status }: { status: ApplicationStatus; }) { return <span className="inline-flex rounded-md bg-gray-100 px-3 py-1 text-sm font-medium text-gray-800 dark:bg-gray-800 dark:text-gray-100">{labels[status]}</span>; }
 export function Feedback({ error, retry }: { error: unknown; retry?: () => void; }) {
   return <div role="alert" className={panel}>
-    <p>{errorMessage(error)}</p>{retry && <button className={`${control} mt-3`} onClick={retry}>다시 불러오기</button>}</div>;
+    <p>{errorMessage(error)}</p>{retry && <Button variant="secondary" className="mt-3" onClick={retry}>다시 불러오기</Button>}</div>;
 }
 export function Pagination({ page, total, change }: { page: number; total: number; change: (page: number) => void; }) {
   return <nav aria-label="페이지 이동" className="flex items-center justify-center gap-4 pt-4">
