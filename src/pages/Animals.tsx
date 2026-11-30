@@ -76,7 +76,7 @@ export default function Animals() {
           )}</p>
         </header>
 
-        <AnimalSearchFilters filters={filters} onApply={handleFilterChange} onReset={resetFilters} shelterContext={shelterContext} />
+        <AnimalSearchFilters filters={filters} onApply={handleFilterChange} onReset={resetFilters} />
 
         <section aria-labelledby="animal-search-results" className="mt-4 md:mt-12">
           <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">

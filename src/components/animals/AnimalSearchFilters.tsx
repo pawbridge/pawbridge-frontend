@@ -11,7 +11,6 @@ import {
   animalRegionLabel,
   applyAnimalSearchFilters,
   changeAnimalConditions,
-  defaultAnimalSearch,
   hasAnimalSearchConditions,
   legacyAnimalAgeLabel,
   searchAnimalText,
@@ -27,20 +26,18 @@ type Gender = NonNullable<AnimalSearchParams['gender']>;
 // 모바일 필터 시트와 PC 선택창이 함께 고치는 조건. 동물 종류와 검색어는 늘 보이는 칸에서 바로 바꾼다.
 type ConditionDraft = Pick<
   AnimalSearchParams,
-  'region' | 'city' | 'gender' | 'ageGroup' | 'minAge' | 'maxAge' | 'breed' | 'status' | 'noticeEndWithinDays'
+  'region' | 'city' | 'gender' | 'ageGroup' | 'minAge' | 'maxAge' | 'breed' | 'noticeEndWithinDays'
 >;
 
 interface AnimalSearchFiltersProps {
   filters: AnimalSearchParams;
   onApply: (filters: AnimalSearchParams) => void;
   onReset: () => void;
-  shelterContext?: boolean;
 }
 
 const speciesOptions: [string, string][] = [['', '전체'], ['DOG', '개'], ['CAT', '고양이'], ['ETC', '기타']];
 const genderOptions: [string, string][] = [['', '전체'], ['MALE', '수컷'], ['FEMALE', '암컷'], ['UNKNOWN', '모름']];
 const ageHelp = '여러 개 고를 수 있어요. 나이는 출생연도로 계산한 대략값이에요.';
-const protectDisabledTitle = '보호소 목록에서 선택한 보호중 조건입니다.';
 
 const searchPlaceholder = {
   desktop: '품종, 털색, 무늬, 발견 장소 또는 공고번호 (예: 푸들, 검은 털 흰 가슴 무늬, 경남-사천-2026-00027)',
@@ -60,14 +57,12 @@ function draftFrom(filters: AnimalSearchParams): ConditionDraft {
     minAge: filters.minAge,
     maxAge: filters.maxAge,
     breed: filters.breed,
-    // 공고번호 조회는 보호중 조건을 비워 둔다. 시트에서 조건을 고르면 조회를 끝내고 기본 조건으로 돌아가므로 보호중을 켠 채 시작한다.
-    status: filters.noticeNo ? defaultAnimalSearch.status : filters.status,
     noticeEndWithinDays: filters.noticeEndWithinDays,
   };
 }
 
-// 시트의 초기화: 처음 화면과 같은 조건(보호중만 켜짐)
-const defaultDraft: ConditionDraft = { status: 'PROTECT' };
+// 시트의 초기화: 처음 화면과 같은 조건(고른 것 없음)
+const defaultDraft: ConditionDraft = {};
 
 function toggleAgeGroup(current: AnimalAgeGroup[] | undefined, value: AnimalAgeGroup, checked: boolean): AnimalAgeGroup[] {
   const others = (current || []).filter((group) => group !== value);
@@ -87,7 +82,7 @@ function useDesktopLayout(): boolean {
   return desktop;
 }
 
-export default function AnimalSearchFilters({ filters, onApply, onReset, shelterContext = false }: AnimalSearchFiltersProps) {
+export default function AnimalSearchFilters({ filters, onApply, onReset }: AnimalSearchFiltersProps) {
   const desktop = useDesktopLayout();
   const [searchText, setSearchText] = useState(filters.noticeNo || filters.keyword || '');
   const [openPicker, setOpenPicker] = useState<Picker | null>(null);
@@ -211,13 +206,6 @@ export default function AnimalSearchFilters({ filters, onApply, onReset, shelter
           </ConditionDropdown>
 
           <ConditionCheckbox
-            label="보호중인 동물만"
-            checked={filters.status === 'PROTECT'}
-            disabled={shelterContext}
-            title={shelterContext ? protectDisabledTitle : undefined}
-            onChange={(checked) => applyConditions({ status: checked ? 'PROTECT' : undefined })}
-          />
-          <ConditionCheckbox
             label="공고 7일 안에 끝남"
             checked={Boolean(filters.noticeEndWithinDays)}
             onChange={(checked) => applyConditions({ noticeEndWithinDays: checked ? animalNoticeEndSoonDays : undefined })}
@@ -268,7 +256,6 @@ export default function AnimalSearchFilters({ filters, onApply, onReset, shelter
       {sheetOpen && (
         <FilterSheet
           filters={filters}
-          shelterContext={shelterContext}
           onClose={closeSheet}
           onApply={(draft) => {
             applyConditions(draft);
@@ -587,9 +574,8 @@ function PickerOption({ children, selected, onClick }: { children: ReactNode; se
 }
 
 // 모바일 필터 시트. 안에서 바꾼 값은 초안이고 "결과 N마리 보기"를 눌러야 적용된다.
-function FilterSheet({ filters, shelterContext, onClose, onApply }: {
+function FilterSheet({ filters, onClose, onApply }: {
   filters: AnimalSearchParams;
-  shelterContext: boolean;
   onClose: () => void;
   onApply: (draft: ConditionDraft) => void;
 }) {
@@ -647,7 +633,7 @@ function FilterSheet({ filters, shelterContext, onClose, onApply }: {
   }, []);
 
   const resetDraft = () => {
-    setDraft(shelterContext ? { ...defaultDraft, status: filters.status } : defaultDraft);
+    setDraft(defaultDraft);
     setRegionOpen(false);
   };
 
@@ -719,13 +705,6 @@ function FilterSheet({ filters, shelterContext, onClose, onApply }: {
           </div>
 
           <div className="flex flex-col">
-            <ConditionCheckbox
-              label="보호중인 동물만"
-              checked={draft.status === 'PROTECT'}
-              disabled={shelterContext}
-              title={shelterContext ? protectDisabledTitle : undefined}
-              onChange={(checked) => update({ status: checked ? 'PROTECT' : undefined })}
-            />
             <ConditionCheckbox
               label="공고 7일 안에 끝남"
               checked={Boolean(draft.noticeEndWithinDays)}

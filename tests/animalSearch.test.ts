@@ -7,9 +7,10 @@ test('검색어·필터·정렬·페이지를 URL로 왕복 복원한다', () =>
   assert.deepEqual(readAnimalSearch(writeAnimalSearch(filters)), filters);
   const grouped = { ...defaultAnimalSearch, ageGroup: ['UNDER_ONE' as const, 'SEVEN_PLUS' as const], noticeEndWithinDays: 7 };
   assert.deepEqual(readAnimalSearch(writeAnimalSearch(grouped)), grouped);
-  // "보호중인 동물만"을 끄면 주소를 다시 읽어도 꺼진 채로 남는다.
-  const allStatuses = { ...defaultAnimalSearch, status: undefined, species: 'CAT' };
-  assert.deepEqual(readAnimalSearch(writeAnimalSearch(allStatuses)), allStatuses);
+  // "보호중인 동물만" 체크가 없어져 늘 보호중으로 찾는다. 예전에 공유된 status=ALL 주소나 다른 상태 값도 보호중으로 읽는다.
+  assert.deepEqual(readAnimalSearch(new URLSearchParams('status=ALL&species=CAT')), { ...defaultAnimalSearch, species: 'CAT' });
+  assert.deepEqual(readAnimalSearch(new URLSearchParams('status=ADOPTED')), defaultAnimalSearch);
+  assert.equal(writeAnimalSearch({ ...defaultAnimalSearch, status: undefined, species: 'CAT' }).toString(), 'species=CAT');
 });
 
 test('나이 구간은 같은 이름을 반복하는 주소로 쓰고, 순서와 중복에 관계없이 같은 조건으로 읽는다', () => {
@@ -176,11 +177,11 @@ test('나이 구간을 고르면 예전 주소의 최소, 최대 나이를 지�
 });
 
 test('켜진 조건은 동물 종류를 빼고 하나씩 세며, 나이는 고른 구간 수와 관계없이 한 조건이다', () => {
-  assert.deepEqual(activeAnimalFilterLabels({ ...defaultAnimalSearch, species: 'DOG' }), ['보호중']);
+  assert.deepEqual(activeAnimalFilterLabels({ ...defaultAnimalSearch, species: 'DOG' }), []);
   assert.deepEqual(activeAnimalFilterLabels({ ...defaultAnimalSearch, status: undefined }), []);
   assert.deepEqual(
     activeAnimalFilterLabels({ ...defaultAnimalSearch, region: '경기도', city: '수원시', gender: 'MALE', ageGroup: ['UNDER_ONE'], noticeEndWithinDays: 7 }),
-    ['경기 수원시', '수컷', '1살 미만', '보호중', '공고 7일'],
+    ['경기 수원시', '수컷', '1살 미만', '공고 7일'],
   );
   assert.deepEqual(activeAnimalFilterLabels({ ...defaultAnimalSearch, status: undefined, region: '세종특별자치시', ageGroup: ['UNDER_ONE', 'SEVEN_PLUS'] }), ['세종', '나이 2개']);
   assert.deepEqual(activeAnimalFilterLabels({ ...defaultAnimalSearch, status: undefined, breed: '푸들', minAge: 2, maxAge: 5, gender: 'UNKNOWN' }), ['성별 모름', '2~5살', '품종 푸들']);
@@ -194,6 +195,6 @@ test('초기화는 검색어나 조건이 기본값과 다를 때만 필요하�
   for (const changed of [
     { keyword: '말티즈' }, { noticeNo: '경남-사천-2026-00027', status: undefined }, { species: 'ETC' }, { breed: '푸들' },
     { region: '경기도' }, { gender: 'FEMALE' as const }, { ageGroup: ['SEVEN_PLUS' as const] }, { minAge: 1 }, { maxAge: 3 },
-    { noticeEndWithinDays: 7 }, { status: undefined },
+    { noticeEndWithinDays: 7 },
   ]) assert.equal(hasAnimalSearchConditions({ ...defaultAnimalSearch, ...changed }), true, JSON.stringify(changed));
 });
