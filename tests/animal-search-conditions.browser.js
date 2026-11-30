@@ -249,6 +249,21 @@ async page => {
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `가로 넘침 / ${width}`);
       checks.push(`mobile ${width}: 시트 초안, 결과 수와 그 오류, 버튼 화면 안, 닫기는 버림`);
     }
+
+    // 공고번호 조회 뒤 시트에서 조건을 고르면 PC처럼 기본 조건(보호중 켜짐) 위에서 일반 검색으로 돌아간다.
+    await page.goto(`${origin}/animals?noticeNo=${encodeURIComponent('경남-사천-2026-00027')}`);
+    await page.getByRole('heading', { name: /검색 결과 3마리/ }).waitFor();
+    await page.getByRole('button', { name: /^필터/ }).click();
+    const noticeSheet = page.getByRole('dialog', { name: '필터' });
+    await noticeSheet.waitFor();
+    assert(await noticeSheet.getByRole('checkbox', { name: '보호중인 동물만' }).isChecked(), '공고번호 조회 뒤 시트에서 보호중이 꺼져 있음');
+    await noticeSheet.getByRole('radio', { name: '암컷' }).check();
+    request = listRequest(params => params.get('gender') === 'FEMALE');
+    await noticeSheet.getByRole('button', { name: /^결과/ }).click();
+    const afterNotice = await request;
+    assert(new URL(afterNotice.url()).searchParams.get('status') === 'PROTECT', `공고번호 조회 뒤 시트 적용에 보호중이 빠짐: ${new URL(afterNotice.url()).search}`);
+    assert(!urlParams().has('noticeNo') && urlParams().get('status') !== 'ALL', `공고번호 조회 뒤 시트 적용 주소: ${new URL(page.url()).search}`);
+    checks.push('mobile: 공고번호 조회 뒤 시트 적용은 보호중 유지');
     assert(errors.length === 0, `Page errors: ${errors.join('; ')}`);
     return { checks, total: checks.length, apiRequests: requests.length };
   } finally {

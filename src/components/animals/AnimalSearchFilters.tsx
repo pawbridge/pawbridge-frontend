@@ -11,6 +11,7 @@ import {
   animalRegionLabel,
   applyAnimalSearchFilters,
   changeAnimalConditions,
+  defaultAnimalSearch,
   hasAnimalSearchConditions,
   legacyAnimalAgeLabel,
   searchAnimalText,
@@ -59,7 +60,8 @@ function draftFrom(filters: AnimalSearchParams): ConditionDraft {
     minAge: filters.minAge,
     maxAge: filters.maxAge,
     breed: filters.breed,
-    status: filters.status,
+    // 공고번호 조회는 보호중 조건을 비워 둔다. 시트에서 조건을 고르면 조회를 끝내고 기본 조건으로 돌아가므로 보호중을 켠 채 시작한다.
+    status: filters.noticeNo ? defaultAnimalSearch.status : filters.status,
     noticeEndWithinDays: filters.noticeEndWithinDays,
   };
 }
