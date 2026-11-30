@@ -5,7 +5,8 @@ import { getMyApplications, submitApplication } from '../../api/shelter.api';
 import { useAuthStore } from '../../store/authStore';
 import { logoutWithoutWaiting } from '../../api/auth.api';
 import { Status, Pagination, Feedback } from './ShelterUI';
-import { control, input, panel, date } from './shelterApplicationDisplay';
+import Button from '../common/Button';
+import { input, panel, date } from './shelterApplicationDisplay';
 export default function MyShelterApplications({ role }: { role: string; }) {
   const userId = useAuthStore(s => s.user?.id);
   const navigate = useNavigate();
@@ -29,17 +30,17 @@ export default function MyShelterApplications({ role }: { role: string; }) {
       </div>
       <p className="mt-3 text-sm">신청일 {date(current.requestedAt)}</p>{current.status === 'PENDING' && <p className="mt-4">신청을 검토하고 있습니다. 검토 중에는 새 신청을 보낼 수 없습니다.</p>}{current.status === 'REJECTED' && <>
         <h4 className="mt-4 font-bold">반려 사유</h4>
-        <p className="mt-2 whitespace-pre-wrap break-words">{current.reason}</p>{role === 'ROLE_USER' && <button className={`${control} mt-4`} onClick={() => { setName(current.shelterName); setResubmit(true); }}>내용 보완하고 다시 신청</button>}</>}{current.status === 'APPROVED' && <>
+        <p className="mt-2 whitespace-pre-wrap break-words">{current.reason}</p>{role === 'ROLE_USER' && <Button variant="secondary" className="mt-4" onClick={() => { setName(current.shelterName); setResubmit(true); }}>내용 보완하고 다시 신청</Button>}</>}{current.status === 'APPROVED' && <>
           <p className="mt-4">승인되었습니다. 권한이 반영되지 않았다면 다시 로그인해 주세요.</p>
-          <button className={`${control} mt-4`} onClick={() => { client.removeQueries({ queryKey: ['shelter'] }); logoutWithoutWaiting(); navigate('/login'); }}>다시 로그인하기</button>
-        </>}<button className={`${control} mt-4 ml-2`} disabled={latest.isFetching} onClick={() => void client.invalidateQueries({ queryKey: ['shelter', 'mine', userId] })}>상태 새로고침</button>
+          <Button variant="secondary" className="mt-4" onClick={() => { client.removeQueries({ queryKey: ['shelter'] }); logoutWithoutWaiting(); navigate('/login'); }}>다시 로그인하기</Button>
+        </>}<Button variant="secondary" className="mt-4 ml-2" disabled={latest.isFetching} onClick={() => void client.invalidateQueries({ queryKey: ['shelter', 'mine', userId] })}>상태 새로고침</Button>
     </div>}
     {!current && role !== 'ROLE_USER' && latest.data && <p>보호소 담당자 권한이 있거나 신청 대상이 아닌 계정입니다.</p>}
     {canSubmit && <form className={panel} onSubmit={e => { e.preventDefault(); if(name.trim()) mutation.mutate(name.trim()); }}>
       <label htmlFor="shelter-name" className="font-medium">소속 보호소 이름</label>
       <input id="shelter-name" className={input} required maxLength={100} value={name} onChange={e => setName(e.target.value)} placeholder="소속 보호소 이름을 입력하세요" />
       <p className="mt-2 text-sm">등록번호는 관리자가 확인합니다. 이름을 정확히 입력해 주세요.</p>
-      <button className={`${control} mt-4 bg-brand text-brand-contrast`} disabled={mutation.isPending || !name.trim()}>{mutation.isPending ? '신청 중…' : '담당자 신청하기'}</button>
+      <Button type="submit" className="mt-4" disabled={mutation.isPending || !name.trim()}>{mutation.isPending ? '신청 중…' : '담당자 신청하기'}</Button>
     </form>}
     {mutation.isError && <Feedback error={mutation.error} />}
     <div className={panel}>
