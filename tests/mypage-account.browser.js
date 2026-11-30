@@ -1,7 +1,6 @@
 // Run via playwright-cli run-code --filename=tests/mypage-account.browser.js.
-// Start Vite on 127.0.0.1:5201. All API traffic is mocked, including mutations.
-async page => {
-  const origin = 'http://127.0.0.1:5201';
+// The shared runner starts the preview server and passes its address. All API traffic is mocked, including mutations.
+async (page, origin) => {
   const checks = [];
   const errors = [];
   const unexpected = [];

@@ -1,8 +1,7 @@
 // 모의 데이터로 주문 상태 칩과 등록 동물 상태, 속성 칩이 무채색 배지인지 본다.
 // 색은 오류, 마감 임박, 주 동작에만 쓰고 상태와 속성은 글자로 구분한다.
 // 무채색 배지는 PawBridge Blue v1의 badge/info 값(라이트 #F5F5F5 바탕에 #30302E, 다크 #262626 바탕에 #E7E5E4)이다.
-async page => {
-  const origin = 'http://127.0.0.1:5274';
+async (page, origin) => {
   const checks = [], pageErrors = [];
   const assert = (condition, name) => { if (!condition) throw new Error(name); checks.push(name); };
   const user = { id: 98, userId: 98, name: '검수보호소', nickname: '검수보호소', email: 'shelter@example.invalid', provider: 'LOCAL', role: 'ROLE_SHELTER', careRegNo: '311000000001', createdAt: '2026-09-01T00:00:00' };

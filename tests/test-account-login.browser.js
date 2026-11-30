@@ -1,7 +1,6 @@
 // Existing email test accounts sign in at /login/test (no screen links here); /login stays Naver and Google only.
 // A failed login keeps the inputs and shows the server message; a successful one stores the account and goes home.
-async page => {
-  const origin = 'http://127.0.0.1:5272';
+async (page, origin) => {
   const checks = [], pageErrors = [], logins = [];
   const assert = (condition, name) => { if (!condition) throw new Error(name); checks.push(name); };
   page.on('pageerror', error => pageErrors.push(error.message));

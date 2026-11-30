@@ -1,10 +1,7 @@
 // playwright-cli run-code --filename=tests/api-response-boundary.browser.js
-// 실행 중인 로컬 Vite 페이지를 사용한다. 기본 주소는 127.0.0.1:5211이다.
+// 공용 실행기가 띄운 로컬 Vite 개발 서버 주소를 받아 쓴다.
 // 실제 API 클라이언트·QueryClient를 사용하고 요청별 adapter만 모의한다.
-async page => {
-  const current = new URL(page.url());
-  const origin = ['127.0.0.1', 'localhost'].includes(current.hostname)
-    ? current.origin : 'http://127.0.0.1:5211';
+async (page, origin) => {
   await page.goto(`${origin}/login`);
   const result = await page.evaluate(async () => {
     const { default: client } = await import('/src/api/client.ts');

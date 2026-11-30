@@ -1,5 +1,5 @@
 // Playwright CLI run-code file. Uses isolated mock API responses; never sends live mutations.
-async page => {
+async (page, origin) => {
  await page.unroute('**/api/v1/**');
  const errors=[]; page.on('pageerror', e=>errors.push(e.message));
  const user={id:10,userId:10,createdAt:'2026-09-01T10:00:00',nickname:'담당자',provider:'LOCAL',email:'member@example.invalid',name:'예시 담당자',role:'ROLE_USER'};
@@ -22,15 +22,15 @@ async page => {
   else data=[];
   await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(enveloped?{code:200,data}:data)});
  });
- await page.goto('http://127.0.0.1:5194/login');
+ await page.goto(`${origin}/login`);
  await page.evaluate(user=>{localStorage.setItem('auth-storage',JSON.stringify({state:{user,accessToken:'test-only-token',refreshToken:'test-only-refresh'},version:0}));sessionStorage.setItem('mypageActiveTab','shelter');},user);
- await page.goto('http://127.0.0.1:5194/mypage');
+ await page.goto(`${origin}/mypage`);
  await page.getByLabel('소속 보호소 이름').fill('포우 동물보호센터');
  await page.getByRole('button',{name:'담당자 신청하기',exact:true}).click();
  await page.getByText('신청을 검토하고 있습니다.',{exact:false}).waitFor();
  if(await page.getByRole('button',{name:'담당자 신청하기',exact:true}).count())throw Error('Pending application form still visible');
  await page.evaluate(()=>{const auth=JSON.parse(localStorage.getItem('auth-storage'));auth.state.user.role='ROLE_ADMIN';localStorage.setItem('auth-storage',JSON.stringify(auth));});
- await page.goto('http://127.0.0.1:5194/admin/shelter-applications');
+ await page.goto(`${origin}/admin/shelter-applications`);
  await page.getByRole('link',{name:'신청 상세 보기'}).click();
  await page.getByLabel('연결할 보호소 등록번호').fill('123');await page.getByLabel('확인 메모 (필수)',{exact:true}).fill('공식 연락처로 확인');
  await page.getByRole('button',{name:'확인 후 승인하기'}).click();
@@ -43,9 +43,9 @@ async page => {
  await page.setViewportSize({width:390,height:844});await page.screenshot({path:'/tmp/shelter-detail-mobile.png',fullPage:true});
  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error('Mobile horizontal overflow');
  await page.getByRole('link',{name:'보호소 목록으로'}).click();await page.getByLabel('보호소 검색').fill('포우');await page.getByRole('button',{name:'검색',exact:true}).click();await page.getByRole('link',{name:'상세 보기',exact:true}).click();await page.getByRole('link',{name:'보호소 목록으로'}).click();if(!page.url().includes('keyword='))throw Error('Search state lost');
- status='PENDING';await page.goto('http://127.0.0.1:5194/admin/shelter-applications/5');await page.getByRole('button',{name:'반려 사유 작성하기'}).click();await page.getByLabel('반려 사유 (필수)',{exact:true}).fill('소속을 확인해 주세요.');await page.getByRole('button',{name:'사유 전달하고 반려'}).click();await page.getByRole('heading',{name:'처리 결과'}).waitFor();
+ status='PENDING';await page.goto(`${origin}/admin/shelter-applications/5`);await page.getByRole('button',{name:'반려 사유 작성하기'}).click();await page.getByLabel('반려 사유 (필수)',{exact:true}).fill('소속을 확인해 주세요.');await page.getByRole('button',{name:'사유 전달하고 반려'}).click();await page.getByRole('heading',{name:'처리 결과'}).waitFor();
  await page.evaluate(user=>localStorage.setItem('auth-storage',JSON.stringify({state:{user,accessToken:'test-only-token'},version:0})),user);
- await page.goto('http://127.0.0.1:5194/mypage');await page.getByRole('button',{name:'내용 보완하고 다시 신청'}).click();if(await page.getByLabel('소속 보호소 이름').inputValue()!=='포우 동물보호센터')throw Error('Resubmit name not preserved');
+ await page.goto(`${origin}/mypage`);await page.getByRole('button',{name:'내용 보완하고 다시 신청'}).click();if(await page.getByLabel('소속 보호소 이름').inputValue()!=='포우 동물보호센터')throw Error('Resubmit name not preserved');
  await page.getByRole('button',{name:'담당자 신청하기',exact:true}).click();await page.getByText('신청을 검토하고 있습니다.',{exact:false}).waitFor();
  if(errors.length)throw Error(errors.join('\n'));
  return {passed:['신청 및 중복 폼 차단','승인 확인 후 단일 요청','보호소 상세와 연결 담당자','390px 가로 넘침 없음','검색 상태 복귀','반려 후 이름 유지 재신청'],decisionCount,pageErrors:errors};

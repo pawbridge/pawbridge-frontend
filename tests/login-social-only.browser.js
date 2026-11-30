@@ -1,7 +1,6 @@
 // Login offers only Naver and Google sign-in, even against a local backend (the build with a local API address).
 // Email login, password reset and password change were removed; their old addresses go to the login page.
-async page => {
-  const origin = 'http://127.0.0.1:5271';
+async (page, origin) => {
   const checks = [], pageErrors = [];
   const assert = (condition, name) => { if (!condition) throw new Error(name); checks.push(name); };
   page.on('pageerror', error => pageErrors.push(error.message));

@@ -1,7 +1,6 @@
 // 커뮤니티와 입양후기 상세를 작성자로 열고, 띄어쓰기 없는 긴 제목이 수정, 삭제 버튼과 겹치거나
 // 화면 밖으로 넘치지 않는지 본다. 머리 줄에 간격과 min-w-0이 없으면 제목이 버튼 밑으로 들어갔다.
-async page => {
-  const origin = 'http://127.0.0.1:5277';
+async (page, origin) => {
   const checks = [], pageErrors = [];
   const assert = (condition, name) => { if (!condition) throw new Error(name); checks.push(name); };
   const user = { id: 10, userId: 10, name: '검수회원', nickname: '검수회원', email: 'detail@example.invalid', provider: 'LOCAL', role: 'ROLE_USER', createdAt: '2026-09-01T00:00:00' };

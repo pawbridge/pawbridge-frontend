@@ -1,7 +1,6 @@
-// Run against an npm run preview server on 127.0.0.1:5203 with playwright-cli.
+// Runs against the preview server the shared runner starts (npm run test:browser).
 // All API requests are intercepted; no real account or animal data is changed.
-async page => {
-  const origin = 'http://127.0.0.1:5203';
+async (page, origin) => {
   const checks = [];
   const errors = [];
   const unexpected = [];
