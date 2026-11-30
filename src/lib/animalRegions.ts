@@ -34,3 +34,15 @@ const legacyRegionNames: Record<string, string> = {
 export function normalizeAnimalRegion(value: string): string {
   return legacyRegionNames[value] || value;
 }
+
+// 버튼과 요약에 쓰는 짧은 시도 이름(예: 경기도 → 경기)
+const shortRegionNames: Record<string, string> = Object.fromEntries(
+  Object.entries(legacyRegionNames)
+    .filter(([short]) => short !== '전라북도')
+    .map(([short, full]) => [full, short]),
+);
+
+export function shortAnimalRegionName(value: string): string {
+  const normalized = normalizeAnimalRegion(value);
+  return shortRegionNames[normalized] || normalized;
+}

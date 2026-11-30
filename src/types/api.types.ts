@@ -39,6 +39,9 @@ export interface Animal {
 }
 
 // 동물 검색 파라미터
+// 출생연도로 계산한 대략 나이 구간
+export type AnimalAgeGroup = 'UNDER_ONE' | 'ONE_TO_SIX' | 'SEVEN_PLUS';
+
 export interface AnimalSearchParams {
   intakeFrom?: string;
   intakeTo?: string;
@@ -49,8 +52,10 @@ export interface AnimalSearchParams {
   status?: 'AVAILABLE' | 'ADOPTED' | 'RESERVED' | 'UNAVAILABLE' | 'PROTECT';
   shelterId?: number;           // 보호소 ID
   careRegNo?: string;            // 보호소 등록번호
-  minAge?: number;               // 최소 나이
-  maxAge?: number;               // 최대 나이
+  minAge?: number;               // 최소 나이 (예전 주소 호환)
+  maxAge?: number;               // 최대 나이 (예전 주소 호환)
+  ageGroup?: AnimalAgeGroup[];   // 나이 구간 (반복 파라미터)
+  noticeEndWithinDays?: number;  // 공고가 이 일수 안에 끝나는 동물만 (1~30)
   page?: number;                 // 페이지 번호 (기본 0)
   size?: number;                 // 페이지 크기 (기본 20)
   sortBy?: 'createdAt' | 'name' | 'age';  // 정렬 기준
