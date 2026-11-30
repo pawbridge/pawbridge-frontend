@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import Button from '../common/Button';
 
 export interface MyPageListFeedback {
   isLoading: boolean;
@@ -39,14 +40,14 @@ export default function MyPageListState({
         <p className="mt-3 text-sm leading-6 text-gray-600 dark:text-gray-300">
           연결 상태를 확인한 뒤 다시 시도해 주세요.
         </p>
-        <button
-          type="button"
+        <Button
           onClick={onRetry}
           disabled={isFetching}
-          className="mt-6 min-h-12 rounded-lg bg-brand px-7 text-sm font-bold text-brand-contrast hover:bg-brand-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-focus disabled:cursor-wait disabled:opacity-60"
+          size="medium"
+          className="mt-6"
         >
           {isFetching ? '다시 불러오는 중...' : '다시 시도'}
-        </button>
+        </Button>
       </div>
     );
   }

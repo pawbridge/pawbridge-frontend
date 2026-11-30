@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { emptyReportSearch, koreaToday, reportPeriodRange, reportSearchError, type ReportSearch } from '../../lib/reportSearch';
 import ReportClassificationFields from './ReportClassificationFields';
 import { reportFieldClass } from '../../lib/reportFields';
+import Button from '../common/Button';
 
 export default function ReportSearchFilters({ filters, onSearch }: { filters: ReportSearch; onSearch: (filters: ReportSearch) => void }) {
   const [draft, setDraft] = useState(filters);
@@ -45,9 +46,9 @@ export default function ReportSearchFilters({ filters, onSearch }: { filters: Re
           onChange={event => { setDraft({ ...draft, keyword: event.target.value }); setError(''); }} />
       </label>
       <div className="flex gap-3">
-        <button type="button" className="min-h-12 rounded-lg border border-brand-border bg-white px-5 text-sm font-bold dark:bg-gray-900"
-          onClick={() => { setDraft(emptyReportSearch); setError(''); onSearch(emptyReportSearch); }}>초기화</button>
-        <button type="submit" className="min-h-12 flex-1 rounded-lg bg-brand px-8 text-sm font-bold text-brand-contrast hover:bg-brand-hover">검색</button>
+        <Button variant="secondary" size="medium"
+          onClick={() => { setDraft(emptyReportSearch); setError(''); onSearch(emptyReportSearch); }}>초기화</Button>
+        <Button type="submit" size="medium" className="flex-1">검색</Button>
       </div>
     </div>
     {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}

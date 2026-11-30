@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import type { FavoriteListResponse } from '../../types/api.types';
 import FavoriteAnimalCard from '../animals/FavoriteAnimalCard';
 import MyPageListState, { type MyPageListFeedback } from './MyPageListState';
+import { buttonClass } from '../../lib/button';
 
 interface MyFavoriteAnimalsPanelProps {
   feedback: MyPageListFeedback;
@@ -44,7 +45,7 @@ export default function MyFavoriteAnimalsPanel({ feedback, favoriteAnimals, curr
         ) : (
           <div className="mt-8 rounded-2xl border border-border-light px-5 py-12 text-center dark:border-border-dark">
             <p className="font-semibold">아직 관심 동물이 없습니다</p>
-            <Link to="/animals" className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-brand px-6 font-semibold text-brand-contrast">동물 찾아보기</Link>
+            <Link to="/animals" className={buttonClass({ className: 'mt-5' })}>동물 찾아보기</Link>
           </div>
         )}
       </MyPageListState>

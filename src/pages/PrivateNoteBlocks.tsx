@@ -2,7 +2,8 @@ import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getNoteBlocks, unblockNoteMember } from '../api/privateNotes.api';
-import ContactLayout, { contactButton } from '../components/contact/ContactLayout';
+import ContactLayout from '../components/contact/ContactLayout';
+import Button from '../components/common/Button';
 import Pagination from '../components/common/Pagination';
 import { getAuthSessionVersion, useAuthStore } from '../store/authStore';
 
@@ -51,17 +52,17 @@ export default function PrivateNoteBlocks() {
       ) : data.isError ? (
         <div role="alert" className="mt-6">
           <p>목록을 불러오지 못했습니다.</p>
-          <button className={`${contactButton} mt-4`} onClick={() => void data.refetch()}>
+          <Button variant="secondary" className="mt-4" onClick={() => void data.refetch()}>
             다시 시도
-          </button>
+          </Button>
         </div>
       ) : !data.data.content.length ? (
         <p className="mt-8 rounded-xl border border-brand-border p-6">
           {page ? '이 페이지에 차단한 회원이 없습니다.' : '차단한 회원이 없습니다.'}
           {page > 0 && (
-            <button className={`${contactButton} ml-3`} onClick={() => setParams({ page: '1' })}>
+            <Button variant="secondary" className="ml-3" onClick={() => setParams({ page: '1' })}>
               첫 페이지
-            </button>
+            </Button>
           )}
         </p>
       ) : (
@@ -77,13 +78,14 @@ export default function PrivateNoteBlocks() {
                   {new Date(member.createdAt).toLocaleDateString('ko-KR')}에 차단
                 </p>
               </div>
-              <button
+              <Button
+                variant="secondary"
                 disabled={busy}
                 onClick={() => void unblock(member.memberId)}
-                className={`${contactButton} shrink-0`}
+                className="shrink-0"
               >
                 차단 해제
-              </button>
+              </Button>
             </li>
           ))}
         </ul>

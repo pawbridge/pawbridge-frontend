@@ -2,7 +2,9 @@ import { useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { getNoteRecipient, sendNote } from '../api/privateNotes.api';
-import ContactLayout, { contactButton } from '../components/contact/ContactLayout';
+import ContactLayout from '../components/contact/ContactLayout';
+import Button from '../components/common/Button';
+import { buttonClass } from '../lib/button';
 import { getAuthSessionVersion, useAuthStore } from '../store/authStore';
 import type { SendNote } from '../types/privateNotes';
 
@@ -128,14 +130,10 @@ export default function PrivateNoteCompose() {
             </p>
           )}
           <div className="flex flex-wrap gap-3">
-            <button
-              type="submit"
-              disabled={sending || !body.trim() || count > 5000}
-              className={`${contactButton} border-brand bg-brand text-brand-contrast`}
-            >
+            <Button type="submit" disabled={sending || !body.trim() || count > 5000}>
               {sending ? '전송 중…' : pending.current ? '같은 쪽지 전송 확인' : '쪽지 보내기'}
-            </button>
-            <Link to="/notes?box=SENT" className={contactButton}>
+            </Button>
+            <Link to="/notes?box=SENT" className={buttonClass({ variant: 'secondary' })}>
               보낸 쪽지 확인
             </Link>
           </div>

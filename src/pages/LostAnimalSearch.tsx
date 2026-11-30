@@ -6,6 +6,8 @@ import { findLostCandidates } from '../api/lostSearch.api';
 import type { LostCandidate } from '../api/lostSearch.api';
 import placeholder from '../assets/image-placeholder.svg';
 import uploadIcon from '../assets/lost-search-upload.svg';
+import Button from '../components/common/Button';
+import { buttonClass } from '../lib/button';
 
 const statusLabels: Record<string, string> = {
   NOTICE: '공고 중', PROTECT: '보호 중', ADOPTION_PENDING: '입양 대기', ADOPTED: '입양 완료',
@@ -17,7 +19,6 @@ const evidenceLabels: Record<string, string> = {
   REGISTERED_DESCRIPTION_TEXT_MATCH: '등록된 특징에 일치하는 표현',
 };
 const fieldClass = 'w-full rounded-xl border border-border-light bg-white p-3 text-sm text-text-light focus:outline-none focus:ring-2 focus:ring-brand-focus dark:border-border-dark dark:bg-card-dark dark:text-text-dark';
-const secondary = 'inline-flex min-h-11 items-center justify-center rounded-xl border border-border-light px-4 py-2 text-sm font-bold hover:bg-brand-soft focus-visible:outline-brand-focus dark:border-border-dark';
 
 export default function LostAnimalSearch() {
   const routeLocation = useLocation();
@@ -143,7 +144,7 @@ export default function LostAnimalSearch() {
         <Title className="break-words text-lg font-bold">{animal.breed || (animal.species === 'CAT' ? '고양이' : '강아지')} · {animal.gender === 'MALE' ? '수컷' : animal.gender === 'FEMALE' ? '암컷' : '성별 미상'}</Title>
         <dl className="space-y-2 break-words text-sm leading-5 text-gray-600 dark:text-gray-300"><div><dt className="inline">발견일 </dt><dd className="inline">{animal.happenDate || '미상'}</dd></div><div><dt>발견 장소</dt><dd>{animal.happenPlace || '미상'}</dd></div><div><dt className="sr-only">보호소</dt><dd>{animal.shelterName || '보호소 정보 확인 필요'}</dd></div></dl>
         {matchedEvidence.filter(e => evidenceLabels[e]).length > 0 && <ul className="flex flex-wrap gap-1.5">{[...new Set(matchedEvidence)].filter(e => evidenceLabels[e]).map(e => <li key={e} className="rounded-lg bg-brand-soft px-2 py-1 text-xs leading-5">{evidenceLabels[e]}</li>)}</ul>}
-        <Link to={`/animals/${animal.id}`} onClick={rememberSearch} state={{ from: 'lost-search', lostSearchEntryKey: routeLocation.key }} className={`${secondary} w-full`}>공고 상세 보기</Link>
+        <Link to={`/animals/${animal.id}`} onClick={rememberSearch} state={{ from: 'lost-search', lostSearchEntryKey: routeLocation.key }} className={buttonClass({ variant: 'secondary', className: 'w-full' })}>공고 상세 보기</Link>
         {shelterPhone && /^\+?[0-9 ()-]{5,30}$/.test(shelterPhone) && <a href={`tel:${shelterPhone.replace(/[^+0-9]/g, '')}`} className="block py-2 text-center text-sm font-medium text-brand-accent underline-offset-4 hover:underline">보호소 문의: {shelterPhone}</a>}
       </div>
     </article>;
@@ -172,8 +173,8 @@ export default function LostAnimalSearch() {
               <p className="font-bold">아이의 사진을 올려주세요</p><p className="mb-4 mt-2 text-xs leading-5 text-gray-600 dark:text-gray-300">얼굴과 몸의 무늬가 잘 보이는<br />사진 한 장을 선택해 주세요.</p>
             </>}
             <input ref={fileInput} type="file" accept="image/jpeg,image/png" aria-label="실종동물 사진" className="sr-only" tabIndex={-1} onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; void selectPhoto(file); }} />
-            <div className="flex gap-2"><button type="button" onClick={() => fileInput.current?.click()} className={`${secondary} flex-1 bg-white dark:bg-card-dark`}>{photo ? '사진 변경하기' : '사진 선택하기'}</button>
-              {photo && <button type="button" className={secondary} onClick={removePhoto}>삭제</button>}</div>
+            <div className="flex gap-2"><Button variant="secondary" onClick={() => fileInput.current?.click()} className="flex-1">{photo ? '사진 변경하기' : '사진 선택하기'}</Button>
+              {photo && <Button variant="secondary" onClick={removePhoto}>삭제</Button>}</div>
             <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">JPG 또는 PNG, 최대 5MiB, 1600만 픽셀</p>
             {validating && <p role="status" className="mt-2 text-sm">사진을 확인하고 있어요…</p>}
           </div>
@@ -188,7 +189,7 @@ export default function LostAnimalSearch() {
             {searchOption('보호 중 사망한 기록도 확인', '보호소에서 자연사하거나 안락사된 동물의 기록을 살아 있는 후보와 섞지 않고 아래에 따로 보여드려요.', includeDeceased, setIncludeDeceased)}
           </fieldset>
           {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm leading-6 text-red-700 dark:bg-red-950/30 dark:text-red-300">{error}</p>}
-          {phase === 'loading' ? <button key="cancel" type="button" onClick={event => { event.preventDefault(); invalidate(); }} className={`${secondary} w-full`}>검색 취소</button> : <button key="submit" type="submit" disabled={!photo || validating} className="min-h-12 w-full rounded-xl bg-brand px-4 py-3 text-sm font-bold text-brand-contrast disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 focus-visible:outline-brand-focus">{phase === 'error' ? '다시 시도하기' : '사진으로 후보 찾기'}</button>}
+          {phase === 'loading' ? <Button key="cancel" variant="secondary" onClick={event => { event.preventDefault(); invalidate(); }} className="w-full">검색 취소</Button> : <Button key="submit" type="submit" size="medium" disabled={!photo || validating} className="w-full">{phase === 'error' ? '다시 시도하기' : '사진으로 후보 찾기'}</Button>}
           <p className="text-xs leading-5 text-gray-500 dark:text-gray-400">사진은 검색에만 사용하며 저장하지 않아요.</p>
         </form>
       </section>

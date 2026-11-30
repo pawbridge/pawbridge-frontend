@@ -8,7 +8,9 @@ import {
   getNote,
   readNote,
 } from '../api/privateNotes.api';
-import ContactLayout, { contactButton } from '../components/contact/ContactLayout';
+import ContactLayout from '../components/contact/ContactLayout';
+import Button from '../components/common/Button';
+import { buttonClass } from '../lib/button';
 import { useNoteNotifications } from '../components/contact/useNoteNotifications';
 import { getAuthSessionVersion, useAuthStore } from '../store/authStore';
 
@@ -94,9 +96,9 @@ export default function PrivateNoteDetail() {
             쪽지를 찾을 수 없거나 불러오지 못했습니다. 삭제되거나 보존 기간이 만료된 쪽지는 볼 수
             없습니다.
           </p>
-          <button className={`${contactButton} mt-4`} onClick={() => void query.refetch()}>
+          <Button variant="secondary" className="mt-4" onClick={() => void query.refetch()}>
             다시 확인
-          </button>
+          </Button>
         </div>
       ) : (
         <>
@@ -116,7 +118,7 @@ export default function PrivateNoteDetail() {
               {note.body}
             </p>
             {note.contextHref && (
-              <Link to={note.contextHref} className={`${contactButton} mt-6`}>
+              <Link to={note.contextHref} className={buttonClass({ variant: 'secondary', className: 'mt-6' })}>
                 연락한 글 보기
               </Link>
             )}
@@ -143,20 +145,21 @@ export default function PrivateNoteDetail() {
             {note.canReply && (
               <Link
                 to={`/notes/new?to=${note.counterpartId}&replyTo=${id}`}
-                className={`${contactButton} border-brand bg-brand text-brand-contrast`}
+                className={buttonClass()}
               >
                 답장하기
               </Link>
             )}
-            <button
+            <Button
+              variant="secondary"
               disabled={busy}
               onClick={() => void change(() => favoriteNote(id, !note.favorite))}
-              className={contactButton}
             >
               {note.favorite ? '즐겨찾기 해제' : '즐겨찾기'}
-            </button>
+            </Button>
             {note.counterpartId && (
-              <button
+              <Button
+                variant="secondary"
                 disabled={busy}
                 onClick={() => {
                   if (confirm('이 회원의 새 쪽지를 차단할까요? 기존 쪽지는 삭제하지 않습니다.'))
@@ -166,12 +169,12 @@ export default function PrivateNoteDetail() {
                       '회원을 차단했습니다. 차단 관리에서 해제할 수 있습니다.',
                     );
                 }}
-                className={contactButton}
               >
                 회원 차단
-              </button>
+              </Button>
             )}
-            <button
+            <Button
+              variant="secondary"
               disabled={busy}
               onClick={() => {
                 if (
@@ -181,10 +184,9 @@ export default function PrivateNoteDetail() {
                 )
                   void change(() => deleteNote(id), true);
               }}
-              className={contactButton}
             >
               내 쪽지함에서 삭제
-            </button>
+            </Button>
           </div>
           <p className="mt-6 text-sm leading-6 text-brand-muted dark:text-gray-400">
             쪽지는 발송일로부터 최대 1년 보관됩니다. 양쪽 쪽지함에서 모두 제거되면 원문도

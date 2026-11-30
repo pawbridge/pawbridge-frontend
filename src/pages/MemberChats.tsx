@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
-import ContactLayout, { contactButton } from '../components/contact/ContactLayout';
+import ContactLayout from '../components/contact/ContactLayout';
+import Button from '../components/common/Button';
+import { buttonClass } from '../lib/button';
 import { useMemberChat } from '../components/contact/useMemberChat';
 import { getChatMessages, getChatRoom, getChatRooms, getExistingChatRoom, hideChat, readChat } from '../api/memberChat.api';
 import { blockNoteMember, getNoteRecipient } from '../api/privateNotes.api';
@@ -156,24 +158,24 @@ function ChatConversation({ roomId, recipientId }: { roomId?: string; recipientI
   if ((!roomId && !recipientId) || room.isError || recipient.isError) {
     return <section role="alert" className="rounded-xl border border-brand-border p-6">
       <p>대화를 열 수 없습니다. 상대 회원이나 접근 권한을 확인해 주세요.</p>
-      <button className={`${contactButton} mt-4`} onClick={() => { if (roomId) void room.refetch(); else if (recipientId) void recipient.refetch(); }}>다시 시도</button>
+      <Button variant="secondary" className="mt-4" onClick={() => { if (roomId) void room.refetch(); else if (recipientId) void recipient.refetch(); }}>다시 시도</Button>
     </section>;
   }
   return <section className="min-w-0 rounded-xl border border-brand-border bg-white p-4 sm:p-6 dark:border-gray-700 dark:bg-gray-900">
     <div className="flex items-start gap-3"><RoomAvatar nickname={nickname} /><h3 className="min-w-0 break-words text-lg font-bold">{nickname}</h3></div>
     <p className="mt-3 text-sm text-brand-muted dark:text-gray-400">{roomId ? '같은 두 회원의 대화를 이어갑니다.' : '첫 메시지를 보내면 대화가 시작됩니다.'}</p>
-    {history.isError && <p role="alert" className="mt-4">기록을 불러오지 못했어요. <button className={contactButton} onClick={() => void history.refetch()}>다시 시도</button></p>}
+    {history.isError && <p role="alert" className="mt-4">기록을 불러오지 못했어요. <Button variant="secondary" onClick={() => void history.refetch()}>다시 시도</Button></p>}
     <div ref={viewport} className="mt-4 max-h-[min(55dvh,560px)] min-h-48 overflow-y-auto overscroll-contain"
       role="region" aria-label="대화 메시지" tabIndex={0} onScroll={() => {
         const element = viewport.current!;
         stickToBottom.current = element.scrollHeight - element.scrollTop - element.clientHeight < 80;
       }}>
-      {history.hasNextPage && <button type="button" className={`${contactButton} mb-4 w-full`}
+      {history.hasNextPage && <Button variant="secondary" className="mb-4 w-full"
         disabled={history.isFetchingNextPage} onClick={async () => {
           const element = viewport.current; const height = element?.scrollHeight ?? 0; const top = element?.scrollTop ?? 0;
           stickToBottom.current = false; await history.fetchNextPage();
           requestAnimationFrame(() => { if (element) element.scrollTop = top + element.scrollHeight - height; });
-        }}>{history.isFetchingNextPage ? '불러오는 중…' : '이전 메시지 50개 더 보기'}</button>}
+        }}>{history.isFetchingNextPage ? '불러오는 중…' : '이전 메시지 50개 더 보기'}</Button>}
       {roomId && history.isPending && <p role="status">메시지를 불러오는 중입니다…</p>}
       {!roomId && <p className="rounded-xl bg-brand-soft p-4 text-brand-muted dark:border dark:border-accent-border-dark dark:text-gray-400">상대에게 전달할 내용을 작성해 주세요.</p>}
       <ol className="space-y-3">{messages.map((message) => {
@@ -198,14 +200,14 @@ function ChatConversation({ roomId, recipientId }: { roomId?: string; recipientI
         className="w-full rounded-lg border-brand-border text-base focus:border-brand-focus focus:ring-brand-focus disabled:bg-gray-100 dark:border-gray-700 dark:bg-gray-900" />
       <p id="chat-compose-help" className="text-sm text-brand-muted dark:text-gray-400">{canSend ? `${Array.from(body.trim()).length.toLocaleString()} / 2,000자 · ${chat.connected ? '연결됨' : '연결 중'}` : '탈퇴하거나 차단된 상대에게는 새 메시지를 보낼 수 없습니다.'}</p>
       {failure && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{failure}</p>}
-      <button type="submit" disabled={sending || !canSend || !chat.connected || (!uncertain && !validChatBody(body))}
-        className={`${contactButton} w-full !border-brand bg-brand text-brand-contrast`}>{sending ? '전송 중…' : uncertain ? '같은 메시지 다시 확인·전송' : '보내기'}</button>
+      <Button type="submit" disabled={sending || !canSend || !chat.connected || (!uncertain && !validChatBody(body))}
+        className="w-full">{sending ? '전송 중…' : uncertain ? '같은 메시지 다시 확인·전송' : '보내기'}</Button>
     </form>
     {roomId && <div className="mt-6 rounded-xl bg-brand-soft p-4 text-sm dark:border dark:border-accent-border-dark">
       <h4 className="font-bold">대화 관리</h4>
       <div className="mt-2 flex flex-wrap gap-2">
-        <button className={contactButton} onClick={() => void manage('hide')}>내 목록에서 숨기기</button>
-        {counterpart && <button className={contactButton} onClick={() => void manage('block')}>회원 차단</button>}
+        <Button variant="secondary" onClick={() => void manage('hide')}>내 목록에서 숨기기</Button>
+        {counterpart && <Button variant="secondary" onClick={() => void manage('block')}>회원 차단</Button>}
       </div>
       <p className="mt-3 leading-6">숨겨도 기록은 유지되며 새 메시지가 오면 다시 표시됩니다. 차단은 새 쪽지와 채팅을 제한합니다. 상대방의 기록을 삭제하거나 대화를 영구 종료하지 않습니다.</p>
     </div>}
@@ -245,20 +247,20 @@ export default function MemberChats() {
   return <ContactLayout active="chats">
     <h2 className="text-2xl font-bold">{selected ? '1:1 대화' : '채팅'}</h2>
     <p className="mt-3 text-sm text-brand-muted dark:text-gray-400">회원과 주고받은 대화를 이어가세요.</p>
-    {selected && <Link className={`${contactButton} mt-4 lg:hidden`} to="/chats">대화 목록으로</Link>}
+    {selected && <Link className={buttonClass({ variant: 'secondary', className: 'mt-4 lg:hidden' })} to="/chats">대화 목록으로</Link>}
     <div className="mt-6 grid min-w-0 gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
       <aside className={selected ? 'hidden lg:block' : ''} aria-label="대화 목록">
         {rooms.isPending && <p role="status" className="p-4">대화를 불러오는 중입니다…</p>}
-        {rooms.isError && <p role="alert" className="p-4">목록을 불러오지 못했어요. <button className={contactButton} onClick={() => void rooms.refetch()}>다시 시도</button></p>}
+        {rooms.isError && <p role="alert" className="p-4">목록을 불러오지 못했어요. <Button variant="secondary" onClick={() => void rooms.refetch()}>다시 시도</Button></p>}
         {!rooms.isPending && !rooms.isError && !content.length && <p className="rounded-xl bg-brand-soft p-4 leading-7 dark:border dark:border-accent-border-dark">아직 대화가 없습니다. 글 작성자의 닉네임에서 1:1 대화를 시작할 수 있어요.</p>}
         <ul>{content.map((room) => <li key={room.roomId}><RoomRow room={room} selected={roomId === room.roomId} /></li>)}</ul>
-        {rooms.hasNextPage && <button type="button" className={`${contactButton} mt-4 w-full`} disabled={rooms.isFetchingNextPage}
-          onClick={() => void rooms.fetchNextPage()}>{rooms.isFetchingNextPage ? '불러오는 중…' : '대화 10개 더 보기'}</button>}
+        {rooms.hasNextPage && <Button variant="secondary" className="mt-4 w-full" disabled={rooms.isFetchingNextPage}
+          onClick={() => void rooms.fetchNextPage()}>{rooms.isFetchingNextPage ? '불러오는 중…' : '대화 10개 더 보기'}</Button>}
         {!!content.length && <p className="mt-2 text-center text-xs text-brand-muted dark:text-gray-400">대화 {content.length}개 불러옴</p>}
       </aside>
       {/* A cached null is not a lookup for this entry. Later refreshes must preserve the draft. */}
       {findingExisting && (existing.isPending || (!existing.isFetchedAfterMount && !existing.isError)) ? <p role="status" className="p-4">이전 대화를 확인하는 중입니다…</p>
-        : findingExisting && existing.isError ? <p role="alert" className="p-4">이전 대화를 확인하지 못했어요. <button type="button" className={contactButton} onClick={() => void existing.refetch()}>다시 시도</button></p>
+        : findingExisting && existing.isError ? <p role="alert" className="p-4">이전 대화를 확인하지 못했어요. <Button variant="secondary" onClick={() => void existing.refetch()}>다시 시도</Button></p>
         : selected ? <ChatConversation key={`${owner}:${getAuthSessionVersion()}:${roomId ?? `new:${recipientId}`}`} roomId={roomId} recipientId={recipientId} />
         : <section className="hidden self-start rounded-xl bg-brand-soft p-6 lg:block dark:border dark:border-accent-border-dark"><h3 className="text-lg font-bold">대화를 선택해 주세요</h3><p className="mt-3 text-sm leading-6">목록에서 회원을 선택하면 기존 기록을 확인할 수 있어요.</p></section>}
     </div>
