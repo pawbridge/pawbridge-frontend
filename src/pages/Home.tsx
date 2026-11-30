@@ -10,6 +10,7 @@ import { outcomeRates } from '../lib/animalStatistics';
 import { defaultAnimalSearch, writeAnimalSearch } from '../lib/animalSearch';
 import HomeAnimalCard from '../components/home/HomeAnimalCard';
 import HomeVideoSection from '../components/home/HomeVideoSection';
+import AnimalChatbot from '../components/common/AnimalChatbot';
 import { useAuthStore } from '../store/authStore';
 import { canSeePetMarket } from '../lib/petMarket';
 
@@ -125,6 +126,8 @@ export default function Home() {
           <Link key={to} to={to} className={`flex min-h-16 flex-wrap items-center gap-x-4 gap-y-1 p-4 hover:bg-brand-soft dark:hover:bg-neutral-800 sm:block ${focus}`}><span className="text-sm font-bold">{title}</span><span className="text-xs text-brand-muted dark:text-gray-400 sm:mt-2 sm:block">{description}</span></Link>
         ))}
       </nav>
+      {/* 특정 공고 없이 입양 일반 질문을 받는 포우 AI. 화면 오른쪽 아래에 떠 있다. */}
+      <AnimalChatbot />
     </main>
   );
 }

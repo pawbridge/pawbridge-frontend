@@ -119,6 +119,15 @@
       "group": "mock"
     },
     {
+      "name": "animal-search-conditions",
+      "origin": "http://127.0.0.1:5216",
+      "server": "preview",
+      "profile": "preview-local",
+      "call": "page",
+      "preNavigate": true,
+      "group": "mock"
+    },
+    {
       "name": "animal-weight",
       "origin": "http://127.0.0.1:5216",
       "server": "preview",
@@ -595,6 +604,33 @@
     },
     {
       "name": "detail-page-text",
+      "origin": "http://127.0.0.1:5276",
+      "server": "preview",
+      "profile": "preview-local",
+      "call": "page",
+      "preNavigate": false,
+      "group": "mock"
+    },
+    {
+      "name": "chatbot-privacy-notice",
+      "origin": "http://127.0.0.1:5276",
+      "server": "preview",
+      "profile": "preview-local",
+      "call": "page",
+      "preNavigate": false,
+      "group": "mock"
+    },
+    {
+      "name": "chatbot-wait-state",
+      "origin": "http://127.0.0.1:5276",
+      "server": "preview",
+      "profile": "preview-local",
+      "call": "page",
+      "preNavigate": false,
+      "group": "mock"
+    },
+    {
+      "name": "chatbot-home",
       "origin": "http://127.0.0.1:5276",
       "server": "preview",
       "profile": "preview-local",

@@ -1,4 +1,5 @@
 import apiClient from './client';
+import { CHATBOT_REQUEST_TIMEOUT_MS } from '../lib/animalChatbotWait';
 import type { Animal, PageResponse, AnimalSearchParams } from '../types/api.types';
 
 export interface ChatbotMessageRequest {
@@ -38,6 +39,8 @@ const unwrapResponse = <T>(responseData: T | WrappedResponse<T>): T => {
 export const getAnimals = async (params?: AnimalSearchParams, signal?: AbortSignal): Promise<PageResponse<Animal>> => {
   const response = await apiClient.get<PageResponse<Animal>>('/api/v1/animals', {
     signal,
+    // 배열은 ageGroup[]가 아니라 ageGroup=A&ageGroup=B처럼 같은 이름을 반복해 보낸다.
+    paramsSerializer: { indexes: null },
     params: {
       page: params?.page ?? 0,
       size: params?.size ?? 20,
@@ -49,6 +52,8 @@ export const getAnimals = async (params?: AnimalSearchParams, signal?: AbortSign
       ...(params?.status && { status: params.status }),
       ...(params?.minAge !== undefined && { minAge: params.minAge }),
       ...(params?.maxAge !== undefined && { maxAge: params.maxAge }),
+      ...(params?.ageGroup?.length && { ageGroup: params.ageGroup }),
+      ...(params?.noticeEndWithinDays && { noticeEndWithinDays: params.noticeEndWithinDays }),
       ...(params?.region && { region: params.region }),
       ...(params?.city && { city: params.city }),
       ...(params?.keyword && { keyword: params.keyword }),
@@ -256,6 +261,23 @@ export const sendAnimalChatbotMessage = async (
     request,
     {
       withCredentials: true,
+      timeout: CHATBOT_REQUEST_TIMEOUT_MS,
+    }
+  );
+
+  return unwrapResponse(response.data);
+};
+
+// 메인 화면처럼 특정 공고 없이 묻는 포우 AI. 공고 있는 질문과 같은 요청·응답이고 시간 제한도 같다.
+export const sendGeneralChatbotMessage = async (
+  request: ChatbotMessageRequest
+): Promise<ChatbotMessageResponse> => {
+  const response = await apiClient.post<ChatbotMessageResponse | WrappedResponse<ChatbotMessageResponse>>(
+    '/api/v1/chat/messages',
+    request,
+    {
+      withCredentials: true,
+      timeout: CHATBOT_REQUEST_TIMEOUT_MS,
     }
   );
 
