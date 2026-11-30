@@ -1,8 +1,7 @@
 // 모의 API로 포우 AI에 질문을 보내고, 답을 기다리는 동안 점 세 개와 기다림 문구가 보이는지,
 // 5초가 지나면 문구가 바뀌는지, 답이 오면 기다림 말풍선이 사라지는지 데스크톱과 모바일 너비에서 본다.
 // 시간은 가짜 시계로 앞당긴다(실제로 5초를 기다리지 않는다). 30초 시간 초과 문구는 tests/animalChatbotWait.test.ts에서 본다.
-async page => {
-  const origin = 'http://127.0.0.1:5276';
+async (page, origin) => {
   const checks = [], pageErrors = [];
   const assert = (condition, name) => { if (!condition) throw new Error(name); checks.push(name); };
   page.on('pageerror', error => pageErrors.push(error.message));

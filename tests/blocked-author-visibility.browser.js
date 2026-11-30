@@ -1,6 +1,6 @@
 // Synthetic API/auth only. Posts and reports by a blocked member stay folded until explicitly expanded,
 // anonymous pages never ask for block data, and a failed block lookup folds everything but the viewer's own posts.
-async (page, origin = 'http://127.0.0.1:5188') => {
+async (page, origin) => {
   if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin)) throw new Error('Loopback test origin required');
   const me = 1, blockedMember = 2, other = 3;
   const visit = path => page.goto(origin + path, { waitUntil: 'domcontentloaded' });

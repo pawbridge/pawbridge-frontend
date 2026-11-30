@@ -1,6 +1,5 @@
 // Local UI regression only. Synthetic auth and intercepted APIs are not a backend E2E test.
-async (page) => {
-  const origin = 'http://127.0.0.1:5184';
+async (page, origin) => {
   const results = [];
   const errors = [];
   await page.unroute('**/api/v1/**');

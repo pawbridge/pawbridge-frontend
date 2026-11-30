@@ -5,6 +5,7 @@ import { getAnimals } from '../../api/animals.api';
 import AnimalCardSimple from '../common/AnimalCardSimple';
 import AnimalSearchPagination from '../animals/AnimalSearchPagination';
 import useShelterScroll from '../../hooks/useShelterScroll';
+import Button from '../common/Button';
 import { koreaToday, shiftDate, validIntakeRange } from '../../lib/shelterDiscovery';
 import {
   maxShelterAnimalPages, readShelterAnimals, shelterAnimalPageSize, shelterAnimalRequest,
@@ -58,7 +59,7 @@ function IntakeFilter({ filters, onChange }: { filters: ShelterAnimalFilters; on
       <label className="block text-sm">접수 시작일<input type="date" required value={from} onChange={event => setFrom(event.target.value)} className={selectClass} /></label>
       <label className="block text-sm">접수 종료일<input type="date" required value={to} onChange={event => setTo(event.target.value)} className={selectClass} /></label>
       {error && <p role="alert" className="text-sm text-red-800 dark:text-red-300">{error}</p>}
-      <button type="submit" className="min-h-11 rounded-lg border border-brand-border px-4 text-sm font-medium">기간 적용</button>
+      <Button type="submit" variant="secondary">기간 적용</Button>
     </form>}
   </div>;
 }
@@ -110,10 +111,10 @@ export default function ShelterAnimals({ shelterId, shelterName }: { shelterId: 
     </div>
     <p className="text-xs leading-5 text-brand-muted dark:text-gray-300">적용한 접수일: {filters.intakeFrom ? `${filters.intakeFrom} – ${filters.intakeTo}` : '전체 기간'} · 현재 수집 정보가 ‘보호중’인 동물</p>
     {busy ? <div role="status"><p className="mb-4 text-sm">{correctingPage ? '마릿수가 바뀌어 마지막 페이지를 확인하고 있어요.' : '동물을 불러오고 있어요.'}</p><div className="grid gap-6 xl:grid-cols-2">{[0, 1, 2, 3].map(item => <div key={item} className="h-64 animate-pulse rounded-2xl border border-brand-border bg-stone-50 dark:bg-card-dark" />)}</div></div>
-      : result.isError ? <div role="alert" className="rounded-2xl border border-brand-border p-6"><h3 className="text-lg font-bold">동물 목록을 불러오지 못했어요</h3><p className="mt-2 text-sm">보호소 정보와 연락처는 위에서 확인할 수 있어요.</p><button type="button" onClick={() => void result.refetch()} disabled={result.isFetching} className="mt-4 min-h-11 rounded-lg bg-brand px-5 font-medium text-brand-contrast disabled:opacity-50">동물 목록 다시 불러오기</button></div>
+      : result.isError ? <div role="alert" className="rounded-2xl border border-brand-border p-6"><h3 className="text-lg font-bold">동물 목록을 불러오지 못했어요</h3><p className="mt-2 text-sm">보호소 정보와 연락처는 위에서 확인할 수 있어요.</p><Button onClick={() => void result.refetch()} disabled={result.isFetching} className="mt-4">동물 목록 다시 불러오기</Button></div>
       : <>
         <p role="status" className="text-sm">전체 {total.toLocaleString()}마리{animals.length > 0 ? ` 중 ${filters.page * shelterAnimalPageSize + 1}–${filters.page * shelterAnimalPageSize + animals.length}마리` : ''}</p>
-        {animals.length === 0 ? <div className="rounded-2xl border border-brand-border p-8 text-center"><h3 className="text-lg font-bold">조건에 맞는 동물이 없어요</h3><p className="mt-2 text-sm text-brand-muted dark:text-gray-300">종류나 접수기간을 바꿔 보세요.</p><button type="button" onClick={reset} className="mt-4 min-h-11 rounded-lg border border-brand-border px-5 font-medium">동물 조건 초기화</button></div>
+        {animals.length === 0 ? <div className="rounded-2xl border border-brand-border p-8 text-center"><h3 className="text-lg font-bold">조건에 맞는 동물이 없어요</h3><p className="mt-2 text-sm text-brand-muted dark:text-gray-300">종류나 접수기간을 바꿔 보세요.</p><Button variant="secondary" onClick={reset} className="mt-4">동물 조건 초기화</Button></div>
           : <div className="grid items-start gap-6 xl:grid-cols-2" data-testid="shelter-animal-list">{animals.map(animal => <AnimalCardSimple key={animal.id} animal={{ ...animal, shelterName: animal.shelterName || shelterName }} navigationState={{ shelterDetailReturnTo: returnTo, shelterDetailState: location.state, shelterRestoreKey: location.key }} />)}</div>}
         {total > maxShelterAnimalPages * shelterAnimalPageSize && <p className="text-sm">앞의 {(maxShelterAnimalPages * shelterAnimalPageSize).toLocaleString()}마리까지 볼 수 있어요. 종류나 접수기간으로 조건을 좁혀 주세요.</p>}
         {animals.length > 0 && <AnimalSearchPagination currentPage={filters.page} totalPages={shelterPageCount(result.data?.totalPages || 0)} onPageChange={page => change({ page })} compactOnMobile />}

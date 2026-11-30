@@ -57,37 +57,37 @@
   "tests": [
     {
       "name": "account-cache",
-      "origin": "http://127.0.0.1:5209",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "account-cache-boundaries",
-      "origin": "http://127.0.0.1:5209",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "admin-market",
-      "origin": "http://127.0.0.1:5199",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "admin-renewal",
-      "origin": "http://127.0.0.1:5199",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
@@ -105,7 +105,7 @@
       "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
@@ -120,7 +120,7 @@
     },
     {
       "name": "animal-search-conditions",
-      "origin": "http://127.0.0.1:5216",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
       "call": "page",
@@ -129,7 +129,7 @@
     },
     {
       "name": "animal-weight",
-      "origin": "http://127.0.0.1:5216",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
       "call": "page",
@@ -138,10 +138,10 @@
     },
     {
       "name": "api-response-boundary",
-      "origin": "http://127.0.0.1:5211",
+      "origin": "http://127.0.0.1:5187",
       "server": "dev",
       "profile": "dev-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": true,
       "group": "mock"
     },
@@ -165,10 +165,10 @@
     },
     {
       "name": "brand-theme",
-      "origin": "http://127.0.0.1:5195",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
@@ -204,7 +204,7 @@
       "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock",
       "allowHosts": [
@@ -214,16 +214,16 @@
     },
     {
       "name": "footer-contact",
-      "origin": "http://127.0.0.1:5184",
+      "origin": "http://127.0.0.1:5187",
       "server": "dev",
       "profile": "dev-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "header-response",
-      "origin": "http://127.0.0.1:5215",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
       "call": "page",
@@ -232,10 +232,10 @@
     },
     {
       "name": "home-interrupted-navigation",
-      "origin": "http://127.0.0.1:5212",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
@@ -267,7 +267,7 @@
       "origin": "http://127.0.0.1:5187",
       "server": "dev",
       "profile": "dev-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
@@ -276,7 +276,7 @@
       "origin": "http://127.0.0.1:5187",
       "server": "dev",
       "profile": "dev-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
@@ -285,7 +285,7 @@
       "origin": "http://127.0.0.1:5187",
       "server": "dev",
       "profile": "dev-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
@@ -294,13 +294,13 @@
       "origin": "http://127.0.0.1:5187",
       "server": "dev",
       "profile": "dev-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "map-security",
-      "origin": "http://127.0.0.1:5262",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
       "call": "page-origin-evidence-phase",
@@ -316,52 +316,52 @@
       "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "mypage-account",
-      "origin": "http://127.0.0.1:5201",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "mypage-animals",
-      "origin": "http://127.0.0.1:5205",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "mypage-info-feedback",
-      "origin": "http://127.0.0.1:5201",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "mypage-list-feedback",
-      "origin": "http://127.0.0.1:5210",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "mypage-market",
-      "origin": "http://127.0.0.1:5207",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
@@ -376,10 +376,10 @@
     },
     {
       "name": "private-note-notifications",
-      "origin": "http://127.0.0.1:5184",
+      "origin": "http://127.0.0.1:5187",
       "server": "dev",
       "profile": "dev-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
@@ -388,16 +388,16 @@
       "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "registered-animals-pagination",
-      "origin": "http://127.0.0.1:5203",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
@@ -406,52 +406,52 @@
       "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "shelter-errors",
-      "origin": "http://127.0.0.1:5194",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "shelter-flow",
-      "origin": "http://127.0.0.1:5194",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "travel-images",
-      "origin": "http://127.0.0.1:5197",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "travel-list-first",
-      "origin": "http://127.0.0.1:5197",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "travel-pagination",
-      "origin": "http://127.0.0.1:5199",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
@@ -469,7 +469,7 @@
     },
     {
       "name": "blocked-author-visibility",
-      "origin": "http://127.0.0.1:5188",
+      "origin": "http://127.0.0.1:5187",
       "server": "dev",
       "profile": "dev-local",
       "call": "page-origin",
@@ -478,190 +478,190 @@
     },
     {
       "name": "site-layout",
-      "origin": "http://127.0.0.1:5241",
+      "origin": "http://127.0.0.1:5187",
       "server": "dev",
       "profile": "dev-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "error-boundary",
-      "origin": "http://127.0.0.1:5263",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "page-headings",
-      "origin": "http://127.0.0.1:5268",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "form-labels",
-      "origin": "http://127.0.0.1:5267",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "accessible-names",
-      "origin": "http://127.0.0.1:5266",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "product-card",
-      "origin": "http://127.0.0.1:5265",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "community-keyboard",
-      "origin": "http://127.0.0.1:5264",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "login-social-only",
-      "origin": "http://127.0.0.1:5271",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "test-account-login",
-      "origin": "http://127.0.0.1:5272",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "animal-form-bell",
-      "origin": "http://127.0.0.1:5269",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "dark-danger-colors",
-      "origin": "http://127.0.0.1:5274",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "dark-badge-colors",
-      "origin": "http://127.0.0.1:5274",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "orders-mobile-cards",
-      "origin": "http://127.0.0.1:5274",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "detail-not-found-noindex",
-      "origin": "http://127.0.0.1:5275",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "detail-page-text",
-      "origin": "http://127.0.0.1:5276",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "chatbot-privacy-notice",
-      "origin": "http://127.0.0.1:5276",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "chatbot-wait-state",
-      "origin": "http://127.0.0.1:5276",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "chatbot-home",
-      "origin": "http://127.0.0.1:5276",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "favorite-notifications",
-      "origin": "http://127.0.0.1:5273",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "detail-long-title",
-      "origin": "http://127.0.0.1:5277",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     },
     {
       "name": "button-colors",
-      "origin": "http://127.0.0.1:5278",
+      "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",
-      "call": "page",
+      "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
     }

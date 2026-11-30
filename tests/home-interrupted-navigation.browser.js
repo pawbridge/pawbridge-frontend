@@ -1,9 +1,6 @@
 // playwright-cli run-code --filename=tests/home-interrupted-navigation.browser.js
-// 로컬 prod preview 전용(기본 127.0.0.1:5212). API를 지연시켜 실제 XHR 중단을 검증한다.
-async page => {
-  const current = new URL(page.url());
-  const origin = ['127.0.0.1', 'localhost'].includes(current.hostname)
-    ? current.origin : 'http://127.0.0.1:5212';
+// 로컬 prod preview 전용(공용 실행기가 주소를 넘겨줌). API를 지연시켜 실제 XHR 중단을 검증한다.
+async (page, origin) => {
   let delayed = false;
   const errors = [], unexpected = [], checks = [], seen = [];
   const onError = error => errors.push(error.message);

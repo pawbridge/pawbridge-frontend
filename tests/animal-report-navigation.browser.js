@@ -1,7 +1,6 @@
 // Run with playwright-cli run-code --filename=tests/animal-report-navigation.browser.js.
-// Preview localhost:5198. All APIs, login and writes are mocked; never uses production credentials.
-async page => {
-  const origin = 'http://127.0.0.1:5198';
+// Local preview (address from the shared runner). All APIs, login and writes are mocked; never uses production credentials.
+async (page, origin) => {
   const checks = [], errors = [], requests = [], writes = [];
   const check = (value, message) => { if (!value) throw new Error(message); };
   const onError = error => errors.push(error.message);
