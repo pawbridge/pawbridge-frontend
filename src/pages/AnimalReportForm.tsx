@@ -9,6 +9,8 @@ import ReportClassificationFields from '../components/reports/ReportClassificati
 import { reportAnimalLabels } from '../lib/reportFields';
 import { koreaToday } from '../lib/reportSearch';
 import type { AnimalReportInput, AnimalReportKind } from '../types/api.types';
+import Button from '../components/common/Button';
+import { buttonClass } from '../lib/button';
 
 const MAX_PHOTOS = 5;
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
@@ -226,10 +228,10 @@ export default function AnimalReportForm() {
             </label>
           </section>
           <div className="flex flex-col-reverse gap-3 border-t border-gray-200 pt-6 dark:border-gray-700 sm:flex-row sm:justify-end">
-            <Link className="inline-flex min-h-12 items-center justify-center rounded-lg bg-gray-100 px-6 font-bold hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600" to={reportListPath(form.kind)}>취소</Link>
-            <button className="min-h-12 rounded-lg bg-brand px-8 font-bold text-brand-contrast hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50" type="submit" disabled={mutation.isPending}>
+            <Link className={buttonClass({ variant: 'secondary', size: 'medium' })} to={reportListPath(form.kind)}>취소</Link>
+            <Button type="submit" size="medium" disabled={mutation.isPending}>
               {mutation.isPending ? '저장 중...' : reportId === null ? '제보 등록' : '수정 완료'}
-            </button>
+            </Button>
           </div>
         </form>
       </div>
