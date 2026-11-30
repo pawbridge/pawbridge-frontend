@@ -1,5 +1,5 @@
 // Local browser contract. All API responses are synthetic; no provider or production calls.
-async page => {
+async (page, origin) => {
   const checks = [];
   const check = (ok, name) => { if (!ok) throw new Error(name); checks.push(name); };
   let fail = false, legacy = false, listRequests = 0, total = 21;
@@ -25,7 +25,7 @@ async page => {
   const cards = () => page.locator('section[aria-labelledby="travel-results-title"] ul.grid > li');
   for (const width of [320, 375, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('http://127.0.0.1:5199/travel?areaCode=11');
+    await page.goto(`${origin}/travel?areaCode=11`);
     await page.getByRole('heading', { name: '페이지 검증 장소 1', exact: true }).waitFor();
     check(await cards().count() === 10, `first page has ten ${width}`);
     check(await page.getByRole('button', { name: '이전 페이지', exact: true }).isDisabled(), `first previous disabled ${width}`);
@@ -53,7 +53,7 @@ async page => {
     await page.getByLabel('지역 (시·도)').selectOption('26');
     await page.getByRole('heading', { name: '페이지 검증 장소 1', exact: true }).waitFor();
     check(page.url().endsWith('areaCode=26'), `region resets page ${width}`);
-    await page.goto('http://127.0.0.1:5199/travel?areaCode=11&page=99');
+    await page.goto(`${origin}/travel?areaCode=11&page=99`);
     await page.getByRole('link', { name: '첫 페이지로' }).waitFor();
     check(await cards().count() === 0, `out of range not first page ${width}`);
     await page.getByRole('link', { name: '첫 페이지로' }).click();
@@ -62,12 +62,12 @@ async page => {
   }
   for (const query of ['page=0', 'page=-1', 'page=1&page=2', 'page=99999999999']) {
     const before = listRequests;
-    await page.goto(`http://127.0.0.1:5199/travel?areaCode=11&${query}`);
+    await page.goto(`${origin}/travel?areaCode=11&${query}`);
     await page.getByText('페이지 주소를 확인해 주세요', { exact: true }).waitFor();
     check(listRequests === before, `invalid URL makes no list request ${query}`);
   }
   fail = true;
-  await page.goto('http://127.0.0.1:5199/travel?areaCode=11&page=2');
+  await page.goto(`${origin}/travel?areaCode=11&page=2`);
   await page.getByText('장소를 불러오지 못했어요', { exact: true }).waitFor();
   check(await cards().count() === 0, 'failure hides stale cards');
   fail = false;
@@ -75,13 +75,13 @@ async page => {
   await page.getByRole('heading', { name: '페이지 검증 장소 11', exact: true }).waitFor();
   check(page.url().endsWith('page=2'), 'retry preserves page');
   legacy = true;
-  await page.goto('http://127.0.0.1:5199/travel?areaCode=11&page=3');
+  await page.goto(`${origin}/travel?areaCode=11&page=3`);
   await page.getByRole('link', { name: '첫 페이지로' }).waitFor();
   check(await cards().count() === 0, 'old backend cannot masquerade first page as third');
   legacy = false; total = 71;
   for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('http://127.0.0.1:5199/travel?areaCode=11&page=4');
+    await page.goto(`${origin}/travel?areaCode=11&page=4`);
     await page.getByRole('heading', { name: '페이지 검증 장소 31', exact: true }).waitFor();
     const buttons = page.getByRole('navigation', { name: '페이지 이동' }).locator('button:visible');
     check(await buttons.count() === (width === 320 ? 5 : 7), `responsive page window ${width}`);

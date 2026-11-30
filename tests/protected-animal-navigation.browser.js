@@ -1,6 +1,5 @@
 // Local-only UI contract checks; every API request is mocked. No production writes.
-async page => {
-  const origin = 'http://127.0.0.1:5198';
+async (page, origin) => {
   const errors = [];
   const onError = error => errors.push(error.message);
   const check = (condition, message) => { if (!condition) throw new Error(message); };

@@ -1,7 +1,6 @@
 // Site header bell on mocked data: favorite animal status changes join the note alerts. Death reasons are not shown,
 // the count clears once the panel is opened and stays cleared after a reload, and a failed read offers a retry.
-async page => {
-  const origin = 'http://127.0.0.1:5273';
+async (page, origin) => {
   const checks = [], pageErrors = [];
   const assert = (condition, name) => { if (!condition) throw new Error(name); checks.push(name); };
   const user = { id: 97, userId: 97, name: '관심회원', nickname: '관심회원', email: 'member@example.invalid', provider: 'GOOGLE', role: 'ROLE_USER', createdAt: '2026-09-01T00:00:00' };

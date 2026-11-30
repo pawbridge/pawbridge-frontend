@@ -1,4 +1,4 @@
-async (page) => {
+async (page, origin) => {
   await page.unrouteAll({ behavior: 'ignoreErrors' });
   const check = (ok, message) => { if (!ok) throw new Error(message); };
   const photo = 'tests/fixtures/lost-search.png';
@@ -11,7 +11,7 @@ async (page) => {
     if (delay) await page.waitForTimeout(3000);
     await route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(payload) }).catch(() => {});
   });
-  await page.goto('http://127.0.0.1:5187/animals/lost');
+  await page.goto(`${origin}/animals/lost`);
   await page.getByRole('heading', { level: 1 }).waitFor();
   check(await page.getByRole('button', { name: '사진으로 후보 찾기' }).isDisabled(), 'photo is required');
   const layouts = [];

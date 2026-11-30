@@ -1,7 +1,6 @@
 // 모의 API로 상세 화면이 데이터를 받은 뒤 제목과 설명을 그 동물, 보호소 문구로 바꾸는지 본다.
 // 주소만 보는 공통 문구로는 같은 품종 동물 상세가 구글에서 중복 페이지로 묶였다.
-async page => {
-  const origin = 'http://127.0.0.1:5276';
+async (page, origin) => {
   const checks = [], pageErrors = [];
   const assert = (condition, name) => { if (!condition) throw new Error(name); checks.push(name); };
   page.on('pageerror', error => pageErrors.push(error.message));

@@ -1,7 +1,6 @@
 // Product cards on mocked data: the link to the detail page is the product name and covers the whole card,
 // and the cart button sits outside that link with its own name, so the two are separate controls.
-async page => {
-  const origin = 'http://127.0.0.1:5265';
+async (page, origin) => {
   const checks = [], pageErrors = [], cartRequests = [], dialogs = [];
   const assert = (condition, name) => { if (!condition) throw new Error(name); checks.push(name); };
   const item = (id, totalStock) => ({ id, skuId: 100 + id, name: `검수 상품 ${id}`, optionName: '기본', price: 12000 * id, totalStock, imageUrl: '', status: 'ACTIVE' });

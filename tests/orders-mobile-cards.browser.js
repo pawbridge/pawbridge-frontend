@@ -1,7 +1,6 @@
 // 모의 데이터로 주문 내역이 390에서는 카드, 1920에서는 표로 보이는지 본다.
 // 390에서 표가 가로로 넘치면 금액, 상태, 상세 보기가 화면 밖으로 밀려 보이지 않던 문제를 막는다.
-async page => {
-  const origin = 'http://127.0.0.1:5274';
+async (page, origin) => {
   const checks = [], pageErrors = [];
   const assert = (condition, name) => { if (!condition) throw new Error(name); checks.push(name); };
   const user = { id: 98, userId: 98, name: '검수보호소', nickname: '검수보호소', email: 'shelter@example.invalid', provider: 'LOCAL', role: 'ROLE_SHELTER', careRegNo: '311000000001', createdAt: '2026-09-01T00:00:00' };

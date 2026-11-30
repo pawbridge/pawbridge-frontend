@@ -1,8 +1,7 @@
 // Animal registration and edit screens (own header) on mocked data: the bell is the same contact alert as the
 // site header. It shows a count only when there are unread notes, and opens the note alert list. Both screens use the
 // shelter sidebar (not the admin console one) on desktop, with the current menu marked and support as a mail link.
-async page => {
-  const origin = 'http://127.0.0.1:5269';
+async (page, origin) => {
   const checks = [], pageErrors = [];
   const assert = (condition, name) => { if (!condition) throw new Error(name); checks.push(name); };
   const user = { id: 98, userId: 98, name: '검수보호소', nickname: '검수보호소', email: 'shelter@example.invalid', provider: 'LOCAL', role: 'ROLE_SHELTER', careRegNo: '311000000001', createdAt: '2026-09-01T00:00:00' };

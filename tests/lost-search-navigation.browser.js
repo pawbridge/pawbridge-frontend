@@ -1,4 +1,4 @@
-async (page) => {
+async (page, origin) => {
   await page.unrouteAll({ behavior: 'ignoreErrors' });
   const check = (ok, message) => { if (!ok) throw new Error(message); };
   const expectedDesktop = ['보호동물', '실종동물 찾기', '/travel', '/adoption', '/community'];
@@ -13,7 +13,7 @@ async (page) => {
     const deceased = { animal: { ...animals[0], id: 79, status: 'NATURAL_DEATH' }, matchedEvidence: [] };
     return route.fulfill({ json: { candidates: animals.map(animal => ({ animal, matchedEvidence: [] })), deceasedCandidates: [deceased] } });
   });
-  await page.goto('http://127.0.0.1:5187/animals/lost');
+  await page.goto(`${origin}/animals/lost`);
   await page.setViewportSize({ width: 1920, height: 1080 });
   // Since 8e7428b the desktop menu opens 보호동물 and 실종동물 찾기 as groups (buttons), followed by plain links.
   const desktopMenu = await page.locator('header nav').first().evaluate(nav => [...nav.querySelectorAll(':scope > button, :scope > div > button, :scope > a')]

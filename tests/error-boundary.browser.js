@@ -2,8 +2,7 @@
 // Inside SiteLayout and AdminLayout the surrounding frame stays and moving to another address draws again;
 // anything outside them (here the site header) reaches the top-level boundary, which shows the same card on its own.
 // A screen file that fails to download (an old name after a deploy) reloads the page once; the top-level card reloads on browser Back.
-async page => {
-  const origin = 'http://127.0.0.1:5263';
+async (page, origin) => {
   const checks = [], pageErrors = [];
   const assert = (condition, name) => { if (!condition) throw new Error(name); checks.push(name); };
   // skus must be an array; a string makes the product screen throw while drawing.

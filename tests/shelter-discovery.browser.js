@@ -1,6 +1,6 @@
 // playwright-cli run-code --filename=tests/shelter-discovery.browser.js
 // Only mock API responses. No real account or application mutations.
-async page => {
+async (page, origin) => {
   await page.unroute('**/api/v1/**');
   const requests = [];
   let mode = 'normal';
@@ -30,7 +30,7 @@ async page => {
     return route.fulfill({ json: {} });
   });
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto('http://127.0.0.1:5198/shelters');
+  await page.goto(`${origin}/shelters`);
   await page.getByRole('heading', { name: sample.name, exact: true }).waitFor();
   await page.getByText('보호중 동물 많은 순', { exact: false }).waitFor();
   if (requests.some(url => url.includes('/observations'))) throw Error('History eagerly fetched');
