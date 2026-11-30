@@ -20,12 +20,16 @@ test('나이 구간은 같은 이름을 반복하는 주소로 쓰고, 순서와
   const read = readAnimalSearch(new URLSearchParams('ageGroup=SEVEN_PLUS&ageGroup=UNDER_ONE&ageGroup=SEVEN_PLUS'));
   assert.deepEqual(read.ageGroup, ['UNDER_ONE', 'SEVEN_PLUS']);
 });
-test('초기화 시 기본 URL로 돌아가며 잘못된 숫자를 API 조건에 넣지 않는다', () => {
+test('초기화 시 기본 URL로 돌아가며 잘못된 숫자와 정해진 값 밖의 종류, 성별, 중성화를 API 조건에 넣지 않는다', () => {
   assert.equal(writeAnimalSearch(defaultAnimalSearch).toString(), '');
   assert.deepEqual(readAnimalSearch(new URLSearchParams('page=-1&size=10000&minAge=NaN&maxAge=2.5&sort=bad')), defaultAnimalSearch);
   assert.deepEqual(readAnimalSearch(new URLSearchParams('ageGroup=OLD&ageGroup=&noticeEndWithinDays=31')), defaultAnimalSearch);
   assert.deepEqual(readAnimalSearch(new URLSearchParams('noticeEndWithinDays=0')), defaultAnimalSearch);
   assert.deepEqual(readAnimalSearch(new URLSearchParams('noticeEndWithinDays=7.5')), defaultAnimalSearch);
+  // 그대로 보내면 API가 400을 돌려주고 화면은 다시 시도해도 풀리지 않는 오류 안내를 보인다.
+  assert.deepEqual(readAnimalSearch(new URLSearchParams('species=XYZ&gender=XYZ&neuterStatus=XYZ')), defaultAnimalSearch);
+  assert.deepEqual(readAnimalSearch(new URLSearchParams('species=dog&gender=female')), defaultAnimalSearch);
+  assert.deepEqual(readAnimalSearch(new URLSearchParams('species=CAT&gender=FEMALE&neuterStatus=YES')), { ...defaultAnimalSearch, species: 'CAT', gender: 'FEMALE', neuterStatus: 'YES' });
 });
 
 test('기존 축약 지역 URL은 보호소 주소와 일치하는 정식 행정구역명으로 복원한다', () => {

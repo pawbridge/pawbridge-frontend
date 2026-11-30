@@ -5,6 +5,7 @@ async page => {
   const assert = (condition, message) => { if (!condition) throw new Error(message); };
   let mode = 'normal';
   let releaseCount = null;
+  let releaseList = null;
   const animals = Array.from({ length: 3 }, (_, index) => ({
     id: 900 + index, name: `시험 동물 ${index}`, breed: '믹스견', species: 'DOG', gender: 'MALE', status: 'PROTECT',
     shelterId: 1, shelterName: '시험 보호소', imageUrl: '', neuterStatus: 'UNKNOWN', birthYear: 2025, color: '흰색',
@@ -24,6 +25,8 @@ async page => {
         if (mode === 'count-error') return route.fulfill({ status: 500, json: { message: '시험 오류' } });
         return route.fulfill({ json: page0([animals[0]], 1284) });
       }
+      // 목록 응답도 시험이 문을 열 때까지 늦출 수 있다(불러오는 중 화면 확인).
+      if (releaseList) await releaseList;
       if (mode === 'error') return route.fulfill({ status: 500, json: { message: '시험 오류' } });
       return route.fulfill({ json: mode === 'empty' ? page0([], 0) : page0(animals, 3) });
     }
@@ -173,15 +176,26 @@ async page => {
     checks.push('desktop: 빈 결과 문구');
 
     // 목록을 못 불러오면 오류 안내를 보이고, 다시 시도하면 조건을 유지한 채 목록이 나온다.
+    // 불러오는 중과 실패했을 때 결과 제목에 "0마리"가 보이면 결과가 없는 것으로 읽힌다.
+    const resultHeading = page.locator('#animal-search-results');
     mode = 'error';
+    let openList;
+    releaseList = new Promise(resolve => { openList = resolve; });
     await page.goto(`${origin}/animals?species=CAT&ageGroup=UNDER_ONE`);
+    await page.getByLabel('동물 검색 결과를 불러오는 중').waitFor();
+    const loadingTitle = (await resultHeading.textContent()).trim();
+    assert(loadingTitle === '검색 결과 불러오는 중', `불러오는 중 결과 제목: ${loadingTitle}`);
+    openList();
+    releaseList = null;
     await page.getByRole('heading', { name: '검색 결과를 불러오지 못했습니다' }).waitFor();
+    const errorTitle = (await resultHeading.textContent()).trim();
+    assert(errorTitle === '검색 결과', `불러오지 못했을 때 결과 제목: ${errorTitle}`);
     mode = 'normal';
     request = listRequest(params => params.get('species') === 'CAT' && params.get('ageGroup') === 'UNDER_ONE');
     await page.getByRole('button', { name: '다시 시도' }).click();
     await request;
     await page.getByRole('heading', { name: /검색 결과 3마리/ }).waitFor();
-    checks.push('desktop: 목록 오류 안내와 다시 시도');
+    checks.push('desktop: 불러오는 중과 실패 때 결과 제목에 숫자 없음, 목록 오류 안내와 다시 시도');
 
     // 모바일 390과 320: 필터 시트
     for (const [width, height] of [[390, 844], [320, 568]]) {
@@ -244,7 +258,18 @@ async page => {
       await sheet.waitFor({ state: 'hidden' });
       assert(!urlParams().has('noticeEndWithinDays'), `닫았는데 초안이 적용됨 / ${width}`);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `가로 넘침 / ${width}`);
-      checks.push(`mobile ${width}: 시트 초안, 결과 수와 그 오류, 버튼 화면 안, 닫기는 버림`);
+
+      // 시트의 초기화 뒤 결과 보기를 누르면 고른 조건이 모두 풀리고 기본 조건(보호중)만 남는다.
+      await filterButton.click();
+      await sheet.waitFor();
+      await sheet.getByRole('button', { name: '초기화', exact: true }).click();
+      // 기본 조건 결과는 앞에서 받아 5분 동안 다시 요청하지 않으므로(staleTime) 요청 대신 주소와 버튼 글자로 본다.
+      await sheet.getByRole('button', { name: /^결과/ }).click();
+      await sheet.waitFor({ state: 'hidden' });
+      assert(!urlParams().has('gender') && !urlParams().has('ageGroup') && urlParams().get('status') !== 'ALL', `시트 초기화 뒤에도 조건이 주소에 남음 / ${width}: ${new URL(page.url()).search}`);
+      await page.getByRole('button', { name: '필터', exact: true }).waitFor({ timeout: 5000 })
+        .catch(async () => { throw new Error(`시트 초기화 뒤 필터 버튼 글자: ${await filterButton.textContent()} / ${width}`); });
+      checks.push(`mobile ${width}: 시트 초안, 결과 수와 그 오류, 버튼 화면 안, 닫기는 버림, 초기화는 조건을 모두 풂`);
     }
 
     // 공고번호 조회 뒤 시트에서 조건을 고르면 PC처럼 기본 조건(보호중) 위에서 일반 검색으로 돌아간다.

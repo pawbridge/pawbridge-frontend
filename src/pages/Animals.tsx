@@ -51,6 +51,8 @@ export default function Animals() {
   const totalPages = visibleAnimalSearchPages(data?.totalPages || 0, filters.size || defaultAnimalSearch.size);
   const currentPage = data?.number || 0;
   const relevanceSearch = hasAnimalRelevanceSearch(filters);
+  // 결과를 아직 못 받았거나 못 받아 온 때는 숫자를 보이지 않는다. 0마리로 보이면 결과가 없는 것으로 읽힌다.
+  const resultTitle = data ? `검색 결과 ${totalElements.toLocaleString()}마리` : isLoading ? '검색 결과 불러오는 중' : '검색 결과';
 
   return (
     <>
@@ -81,8 +83,8 @@ export default function Animals() {
         <section aria-labelledby="animal-search-results" className="mt-4 md:mt-12">
           <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h2 id="animal-search-results" className="text-xl font-bold text-brand-ink dark:text-text-dark md:text-2xl">검색 결과 {totalElements.toLocaleString()}마리</h2>
-              <p className="mt-1 text-xs text-brand-muted dark:text-gray-300 md:text-sm">{filters.noticeNo ? '입력한 공고번호와 정확히 일치하는 결과예요.' : relevanceSearch ? '입력한 특징과 가까운 순서로 보여드려요.' : '최근 접수된 동물부터 보여드려요.'}</p>
+              <h2 id="animal-search-results" className="text-xl font-bold text-brand-ink dark:text-text-dark md:text-2xl">{resultTitle}</h2>
+              {data && <p className="mt-1 text-xs text-brand-muted dark:text-gray-300 md:text-sm">{filters.noticeNo ? '입력한 공고번호와 정확히 일치하는 결과예요.' : relevanceSearch ? '입력한 특징과 가까운 순서로 보여드려요.' : '최근 접수된 동물부터 보여드려요.'}</p>}
             </div>
             <label className="flex items-center gap-2 self-start sm:self-auto">
               <span className="sr-only">검색 결과 정렬</span>
@@ -104,7 +106,7 @@ export default function Animals() {
             <div role="alert" className="rounded-2xl border border-[#f1c6c6] dark:border-gray-700 bg-[#fff8f8] dark:bg-red-950/20 px-6 py-12 text-center">
               <h3 className="text-lg font-bold text-[#7f1d1d] dark:text-red-300">검색 결과를 불러오지 못했습니다</h3>
               <p className="mt-2 text-sm text-brand-muted dark:text-gray-300">잠시 후 다시 시도해 주세요.</p>
-              <button type="button" onClick={() => void refetch()} className="mt-5 h-11 rounded-xl bg-brand-ink px-6 text-sm font-bold text-white">다시 시도</button>
+              <button type="button" onClick={() => void refetch()} className="mt-5 h-11 rounded-xl bg-brand px-6 text-sm font-bold text-brand-contrast hover:bg-brand-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-focus">다시 시도</button>
             </div>
           ) : animals.length === 0 ? (
             <div className="rounded-2xl border border-brand-border bg-stone-50 dark:bg-stone-900 px-6 py-14 text-center">
