@@ -4,8 +4,9 @@ import { getTravelPlaces, getTravelRegions } from '../api/travel.api';
 import TravelLayout from '../components/travel/TravelLayout';
 import TravelFeedback from '../components/travel/TravelFeedback';
 import TravelPlaceCard from '../components/travel/TravelPlaceCard';
+import TravelRegionCards from '../components/travel/TravelRegionCards';
 import Pagination from '../components/common/Pagination';
-import { isTravelRegionCode, travelPage, travelListPath } from '../lib/travel';
+import { isTravelRegionCode, sortTravelRegions, travelPage, travelListPath } from '../lib/travel';
 
 export default function Travel() {
   const [params, setParams] = useSearchParams();
@@ -15,8 +16,10 @@ export default function Travel() {
   const regions = useQuery({
     queryKey: ['travel', 'regions'], queryFn: ({ signal }) => getTravelRegions(signal), retry: false,
   });
-  const region = isTravelRegionCode(areaCode)
-    ? regions.data?.items.find((item) => item.code === areaCode) : undefined;
+  const regionItems = sortTravelRegions(regions.data?.items ?? []);
+  const region = isTravelRegionCode(areaCode) ? regionItems.find((item) => item.code === areaCode) : undefined;
+  // Without any areaCode the region cards are the picker, so the select would offer the same choice twice.
+  const firstScreen = !areaCodes.length;
   const places = useQuery({
     queryKey: ['travel', 'places', areaCode, page],
     queryFn: ({ signal }) => getTravelPlaces(areaCode, page ?? 0, signal),
@@ -30,16 +33,16 @@ export default function Travel() {
           <h1 className="text-3xl font-black leading-tight tracking-[-0.033em] sm:text-4xl sm:leading-tight">동반여행</h1>
           <p className="mt-2 text-base leading-6 text-gray-600 dark:text-gray-400 [word-break:keep-all]">반려동물과 방문할 장소, 동반 조건부터 살펴보세요.</p>
         </div>
-        <div className="w-full lg:w-80 lg:shrink-0">
+        {!firstScreen && <div className="w-full lg:w-80 lg:shrink-0">
           <label htmlFor="travel-region" className="mb-2 block text-sm font-semibold">지역 (시·도)</label>
           <select id="travel-region" value={region?.code ?? ''}
             disabled={!regions.data?.items.length}
             onChange={(event) => setParams(event.target.value ? { areaCode: event.target.value } : {})}
             className="h-12 w-full rounded-lg border-border-light bg-white text-base leading-6 focus:border-brand-focus focus:ring-brand-focus disabled:bg-gray-100 dark:border-border-dark dark:bg-card-dark dark:disabled:bg-gray-800">
             <option value="">지역을 선택해 주세요</option>
-            {regions.data?.items.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
+            {regionItems.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
           </select>
-        </div>
+        </div>}
       </div>
 
       {regions.isPending ? (
@@ -49,9 +52,10 @@ export default function Travel() {
       ) : !regions.data.items.length ? (
         <TravelFeedback title={regions.data.availability === 'FAILED' ? '지역 정보 수집이 지연되고 있어요' : '지역 정보를 준비 중이에요'}
           description="아직 지역 정보를 수집하지 못했습니다. 잠시 후 다시 확인해 주세요." />
+      ) : firstScreen ? (
+        <TravelRegionCards regions={regionItems} />
       ) : !region ? (
-        <TravelFeedback title={areaCodes.length ? '지역을 다시 선택해 주세요' : '어느 지역을 살펴볼까요?'}
-          description={areaCodes.length ? '이 주소의 지역은 조회할 수 없습니다. 위에서 지역을 선택해 주세요.' : '지역을 선택하면 동반여행 장소와 방문 전 확인할 조건을 볼 수 있어요.'} />
+        <TravelFeedback title="지역을 다시 선택해 주세요" description="이 주소의 지역은 조회할 수 없습니다. 위에서 지역을 선택해 주세요." />
       ) : page === null ? (
         <div className="space-y-4">
           <TravelFeedback error title="페이지 주소를 확인해 주세요" description="올바른 페이지 번호가 아닙니다. 첫 페이지에서 다시 살펴보세요." />

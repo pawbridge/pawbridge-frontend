@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isTravelRegionCode, isTravelContentId, isPublicTravelRequest, travelListPath, travelImageUrl, travelText, travelConditionsNotice, travelPage } from '../src/lib/travel.ts';
+import { isTravelRegionCode, isTravelContentId, isPublicTravelRequest, travelListPath, travelImageUrl, travelText, travelConditionsNotice, travelPage, sortTravelRegions, travelPlaceCountLabel, travelTotalPlaceCount } from '../src/lib/travel.ts';
 
 test('page URLs are one-based and reject malformed or duplicated values', () => {
   assert.equal(travelPage([]), 0);
@@ -52,4 +52,18 @@ test('text preserves conditions and leaves HTML inert for React text rendering',
   assert.equal(travelText(' 개만 가능<br />목줄 필수 '), '개만 가능\n목줄 필수');
   assert.equal(travelText('<script>alert(1)</script>'), '<script>alert(1)</script>');
   assert.equal(travelText(null), '');
+});
+
+test('regions follow the customary administrative order and keep unknown codes last in API order', () => {
+  const regions = ['12', '11', '99', '50', '36110', '26', '51', '41', '98'].map(code => ({ code, name: code }));
+  assert.deepEqual(sortTravelRegions(regions).map(region => region.code), ['11', '26', '36110', '41', '51', '12', '50', '99', '98']);
+});
+
+test('place counts read as Korean labels and drop out when an older API omits them', () => {
+  assert.equal(travelPlaceCountLabel(1234), '장소 1,234곳');
+  assert.equal(travelPlaceCountLabel(0), '장소 0곳');
+  for (const value of [undefined, null, -1, 1.5, Number.NaN]) assert.equal(travelPlaceCountLabel(value), null, String(value));
+  assert.equal(travelTotalPlaceCount([{ code: '11', name: '서울', placeCount: 58 }, { code: '26', name: '부산', placeCount: 30 }]), 88);
+  assert.equal(travelTotalPlaceCount([{ code: '11', name: '서울', placeCount: 58 }, { code: '26', name: '부산' }]), null);
+  assert.equal(travelTotalPlaceCount([]), null);
 });

@@ -1,6 +1,8 @@
 export interface TravelRegion {
   code: string;
   name: string;
+  // Places the region's public list shows. Older APIs omit it.
+  placeCount?: number;
 }
 
 export interface TravelRegions {
