@@ -6,22 +6,33 @@ async (page, origin) => {
   const imageUrl = 'https://tong.visitkorea.or.kr/cms/resource/1/fixture.jpg';
   const place = {contentId:'123',title:'이미지 검증용 가상 장소',address:'테스트 지역',imageUrl};
   const fetchedAt = '2026-09-11T00:00:00Z';
+  const photoUrl = n => `https://tong.visitkorea.or.kr/cms/resource/${n}/fixture${n}.jpg`;
+  const gallery = {contentId:'125',title:'사진 여러 장 가상 장소',address:'테스트 지역',imageUrl:photoUrl(1)};
+  const conditions = {areas:null,allowedAnimals:null,requirements:null,otherInformation:null,risks:null,facilities:null,providedItems:null};
+  const visitInformation = {contentTypeId:'12',informationCenter:'문의처 032-937-0125',openPeriod:null,usageHours:'09:00~17:30',restDate:null,
+    parking:'가능<br>요금 소형 2,000원',parkingFee:null,usageFee:null,reservation:null,ageRange:null,experienceGuide:null,usageSeason:null,scale:null,
+    estimatedDuration:null,discountInformation:null,additionalItems:[{name:'입장료',text:'무료'}],status:'READY',fetchedAt};
+  // Eight photos: enough that the thumbnail strip must scroll inside itself at phone widths.
+  const images = [1,2,3,4,5,6,7,8].map(n => ({originalUrl:photoUrl(n),thumbnailUrl:photoUrl(n),name:null,copyrightType:n % 2 ? 'Type1' : 'Type3'}));
   const checkFooter = async label => {
     const notice = '반려동물 동반여행 정보는 한국관광공사 TourAPI를 활용합니다.';
     check(await page.getByText(notice, {exact:true}).count() === 1
       && await page.locator('footer').getByText(notice, {exact:true}).count() === 1, label + ': attribution appears once in shared footer');
-    check(await page.getByText(/수집 시각|관광정보·사진 제공:/).count() === 0, label + ': collection timestamps and old source block absent');
+    check(await page.getByText(/수집 시각|관광정보·사진 제공:|사진 제공|\d+년 \d+월 \d+일 기준/).count() === 0, label + ': collection timestamps and old source block absent');
     check(await page.locator('footer').getByRole('link', {name:'한국관광공사 TourAPI',exact:true}).getAttribute('href') === 'https://api.visitkorea.or.kr/', label + ': provider link retained');
   };
   let failImage = false;
-  await page.route('**/cms/resource/**', route => failImage
+  const failing = new Set();
+  await page.route('**/cms/resource/**', route => failImage || failing.has(new URL(route.request().url()).pathname)
     ? route.fulfill({status:404,body:''})
     : route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="#9ac5ae"/></svg>'}));
   await page.route('**/api/v1/**', route => {
     const path = '/api/v1/' + route.request().url().split('/api/v1/')[1].split('?')[0];
     if (path === '/api/v1/places/regions') return route.fulfill({json:{items:[{code:'11',name:'서울'}],fetchedAt}});
     if (path === '/api/v1/places') return route.fulfill({json:{areaCode:'11',items:[place,{...place,contentId:'124',title:'사진 없는 장소',imageUrl:null}],previewOnly:true,fetchedAt}});
-    if (path === '/api/v1/places/123') return route.fulfill({json:{place,overview:null,conditions:{areas:null,allowedAnimals:null,requirements:null,otherInformation:null,risks:null,facilities:null,providedItems:null},petInformationAvailable:false,source:'KOREA_TOURISM_ORGANIZATION',fetchedAt,petInformationFetchedAt:fetchedAt}});
+    if (path === '/api/v1/places/123') return route.fulfill({json:{place,overview:null,conditions,petInformationAvailable:false,source:'KOREA_TOURISM_ORGANIZATION',fetchedAt,petInformationFetchedAt:fetchedAt}});
+    if (path === '/api/v1/places/125') return route.fulfill({json:{place:gallery,overview:null,conditions,petInformationAvailable:false,source:'KOREA_TOURISM_ORGANIZATION',fetchedAt,
+      petInformationFetchedAt:fetchedAt,petInformationStatus:'READY',visitInformation,images,imagesStatus:'READY',imagesFetchedAt:fetchedAt}});
     return route.abort();
   });
   await page.setViewportSize({width:1440,height:1000});
@@ -44,14 +55,57 @@ async (page, origin) => {
   await page.locator('article img').waitFor();
   await checkFooter('detail');
   check(await photo.getAttribute('loading') === 'eager', 'detail photo is eager');
+  const detailBox = await photo.boundingBox();
+  check(Math.abs(detailBox.width / detailBox.height - 3/2) < .02, 'detail photo frame is three by two');
+  check(await page.getByRole('button',{name:/^사진 \d+ 보기$/}).count() === 0
+    && await page.getByRole('button',{name:'다음 사진'}).count() === 0, 'a single photo has no thumbnails or paging buttons');
+  check(await page.getByText('운영 시간·요금 정보가 아직 없어요. 방문 전 운영처에 확인해 주세요.',{exact:true}).count() === 1, 'missing visit information shows one notice');
   await page.setViewportSize({width:375,height:812});
   check(await page.evaluate(() => document.documentElement.scrollWidth <= 375), 'mobile image and credit do not overflow');
   failImage = true;
   await page.reload();
-  await page.getByText('사진 준비 중',{exact:true}).waitFor();
+  await page.getByText('사진을 불러오지 못했어요',{exact:true}).waitFor();
   await checkFooter('detail after photo failure');
   check(await page.locator('figcaption').count() === 0, 'detail does not repeat photo captions');
   check(await page.getByRole('heading',{name:place.title,exact:true}).count() === 1, 'image failure keeps place detail');
+  failImage = false;
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto(`${origin}/travel/125?areaCode=11`);
+  const thumbs = page.getByRole('button',{name:/^사진 \d+ 보기$/});
+  await thumbs.first().waitFor();
+  const current = async () => (await thumbs.evaluateAll(list => list.map(el => el.getAttribute('aria-current')))).join(',');
+  const mainPhoto = page.locator('article').getByAltText(/^사진 여러 장 가상 장소 장소 사진/);
+  check(await thumbs.count() === 8, 'representative and provider photos appear once each');
+  check(await current() === 'true,,,,,,,', 'first thumbnail is current');
+  check(await page.getByText('사진 1 / 8',{exact:true}).getAttribute('aria-live') === 'polite', 'photo position is announced politely');
+  check(await page.getByRole('button',{name:'이전 사진'}).isDisabled() && await page.getByRole('button',{name:'다음 사진'}).isEnabled(), 'previous is disabled on the first photo');
+  await page.getByRole('button',{name:'다음 사진'}).click();
+  await page.getByText('사진 2 / 8',{exact:true}).waitFor();
+  check(await mainPhoto.getAttribute('src') === photoUrl(2) && await current() === ',true,,,,,,', 'next shows the second photo and moves the current thumbnail');
+  await page.getByRole('button',{name:'사진 8 보기'}).click();
+  await page.getByText('사진 8 / 8',{exact:true}).waitFor();
+  check(await page.getByRole('button',{name:'다음 사진'}).isDisabled() && await mainPhoto.getAttribute('src') === photoUrl(8), 'a thumbnail selects its photo and next stops at the last one');
+  await page.getByRole('button',{name:'사진 7 보기'}).click();
+  await page.getByRole('button',{name:'다음 사진'}).focus();
+  await page.keyboard.press('Enter');
+  await page.getByText('사진 8 / 8',{exact:true}).waitFor();
+  check(await page.evaluate(() => document.activeElement?.textContent) === '이전 사진', 'keyboard focus moves to previous when next becomes disabled');
+  const visit = page.getByRole('region',{name:'방문 정보'});
+  check((await visit.locator('dt').allTextContents()).join(',') === '이용 시간,입장료,주차,문의', 'visit information follows the approved order');
+  check(await visit.getByRole('link',{name:'032-937-0125',exact:true}).getAttribute('href') === 'tel:0329370125', 'contact number is a tel link');
+  check((await visit.locator('dd').nth(2).innerText()).includes('\n'), 'provider line breaks stay visible');
+  check(await visit.getByText('운영 시간과 요금은 바뀔 수 있으니 방문 전 문의처에 확인해 주세요.',{exact:true}).count() === 1, 'visit information asks visitors to confirm changes');
+  await checkFooter('gallery detail');
+  for (const width of [320, 375]) {
+    await page.setViewportSize({width,height:812});
+    check(await page.evaluate(w => document.documentElement.scrollWidth <= w, width), `gallery detail does not overflow at ${width}px`);
+  }
+  failing.add(new URL(photoUrl(2)).pathname);
+  await page.reload();
+  await thumbs.first().waitFor();
+  await page.getByRole('button',{name:'다음 사진'}).click();
+  await page.getByText('사진을 불러오지 못했어요',{exact:true}).waitFor();
+  check(await thumbs.count() === 8 && await page.getByRole('button',{name:'다음 사진'}).isEnabled(), 'one failed photo keeps thumbnails and paging');
   await page.goto(`${origin}/`);
   await page.locator('footer').waitFor();
   await checkFooter('home');

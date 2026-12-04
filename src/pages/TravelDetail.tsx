@@ -5,8 +5,9 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { getTravelDetail, getTravelRegions } from '../api/travel.api';
 import TravelLayout from '../components/travel/TravelLayout';
 import TravelFeedback from '../components/travel/TravelFeedback';
-import TravelImage from '../components/travel/TravelImage';
-import { isTravelContentId, travelListPath, travelText, travelConditionsNotice, travelPage } from '../lib/travel';
+import TravelGallery from '../components/travel/TravelGallery';
+import TravelVisitInformation from '../components/travel/TravelVisitInformation';
+import { isTravelContentId, travelListPath, travelText, travelConditionsNotice, travelPage, travelGalleryImages } from '../lib/travel';
 import type { TravelConditions } from '../types/travel.types';
 import { useNotFoundNoindex } from '../components/seo/useNotFoundNoindex';
 import { usePageText } from '../components/seo/usePageText';
@@ -59,7 +60,7 @@ export default function TravelDetail() {
       ) : data && (
         <article className="space-y-8">
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.328125fr)_minmax(0,1fr)]">
-            <div className="overflow-hidden rounded-xl"><TravelImage url={data.place.imageUrl} title={data.place.title} eager /></div>
+            <TravelGallery key={data.place.contentId} images={travelGalleryImages(data.place, data.images)} title={data.place.title} />
             <div className="min-w-0">
               {region && <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">{region.name}</p>}
               <h1 className="break-words text-3xl font-black leading-tight tracking-[-0.033em] sm:text-4xl sm:leading-tight">{data.place.title}</h1>
@@ -74,6 +75,7 @@ export default function TravelDetail() {
                   </div>
                 ))}
               </dl>
+              <TravelVisitInformation information={data.visitInformation} />
             </div>
           </div>
           {travelText(data.overview) && (
