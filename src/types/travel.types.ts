@@ -41,6 +41,37 @@ export interface TravelConditions {
   providedItems: string | null;
 }
 
+// Provider "detailIntro" fields. Which ones are filled depends on the place type; additionalItems carries
+// provider-named extras such as 입장료 or 화장실.
+export interface TravelVisitInformation {
+  contentTypeId: string | null;
+  informationCenter: string | null;
+  openPeriod: string | null;
+  usageHours: string | null;
+  restDate: string | null;
+  parking: string | null;
+  parkingFee: string | null;
+  usageFee: string | null;
+  reservation: string | null;
+  ageRange: string | null;
+  experienceGuide: string | null;
+  usageSeason: string | null;
+  scale: string | null;
+  estimatedDuration: string | null;
+  discountInformation: string | null;
+  additionalItems: { name: string | null; text: string | null }[];
+  status: string | null;
+  fetchedAt: string | null;
+}
+
+// API contract: provider-hosted photo URLs with their public-licence type. Do not crop.
+export interface TravelImageItem {
+  originalUrl: string | null;
+  thumbnailUrl: string | null;
+  name: string | null;
+  copyrightType: string | null;
+}
+
 export interface TravelDetail {
   place: TravelPlace;
   overview: string | null;
@@ -50,4 +81,9 @@ export interface TravelDetail {
   source: string;
   fetchedAt: string;
   petInformationFetchedAt: string | null;
+  // Older APIs omit the fields below.
+  visitInformation?: TravelVisitInformation | null;
+  images?: TravelImageItem[];
+  imagesStatus?: string | null;
+  imagesFetchedAt?: string | null;
 }

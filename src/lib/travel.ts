@@ -1,4 +1,4 @@
-import type { TravelRegion } from '../types/travel.types';
+import type { TravelImageItem, TravelPlace, TravelRegion, TravelVisitInformation } from '../types/travel.types';
 
 // Provider legal-district codes include five-digit Sejong; membership comes from the regions API.
 export function travelConditionsNotice(status: string, available: boolean): string | null {
@@ -71,4 +71,82 @@ export function travelPlaceCountLabel(value: number | null | undefined): string 
 export function travelTotalPlaceCount(items: TravelRegion[]): number | null {
   if (!items.length || !items.every(item => isPlaceCount(item.placeCount))) return null;
   return items.reduce((total, item) => total + (item.placeCount ?? 0), 0);
+}
+
+export interface TravelVisitItem { label: string; text: string }
+
+type VisitField = Exclude<keyof TravelVisitInformation, 'contentTypeId' | 'additionalItems' | 'status' | 'fetchedAt'>;
+
+// Approved order (Figma 103): what a visitor checks first, then contact, then the rest.
+// Provider extras with a known meaning join the slot after the matching field; unknown ones go last.
+const VISIT_FIELDS: ReadonlyArray<readonly [VisitField, string, readonly string[]]> = [
+  ['usageHours', '이용 시간', []],
+  ['restDate', '쉬는 날', []],
+  ['usageFee', '이용 요금', ['입장료', '이용요금', '시설이용료']],
+  ['parking', '주차', []],
+  ['parkingFee', '주차 요금', ['주차요금']],
+  ['informationCenter', '문의', []],
+  ['reservation', '예약 안내', ['내국인예약안내', '외국인예약안내']],
+  ['openPeriod', '운영 기간', []],
+  ['usageSeason', '이용 시기', []],
+  ['estimatedDuration', '소요 시간', []],
+  ['ageRange', '이용 연령', []],
+  ['experienceGuide', '체험 안내', []],
+  ['discountInformation', '할인 정보', []],
+  ['scale', '규모', []],
+];
+const EXTRA_LABELS: Record<string, string> = { 주차요금: '주차 요금' };
+
+export function travelVisitItems(info: TravelVisitInformation | null | undefined): TravelVisitItem[] {
+  if (!info) return [];
+  const items: TravelVisitItem[] = [];
+  const add = (label: string, value: string | null) => {
+    const text = travelText(value);
+    if (text && !items.some(item => item.label === label && item.text === text)) items.push({ label, text });
+  };
+  const extras = (info.additionalItems ?? [])
+    .map(item => ({ name: (item.name ?? '').replace(/\s+/g, ''), text: item.text }))
+    .filter(item => item.name);
+  const used = new Set<string>();
+  for (const [field, label, extraNames] of VISIT_FIELDS) {
+    add(label, info[field]);
+    for (const extra of extras.filter(item => extraNames.includes(item.name))) {
+      used.add(extra.name);
+      // An extra that repeats its field's value adds nothing.
+      if (travelText(extra.text) !== travelText(info[field])) add(EXTRA_LABELS[extra.name] ?? extra.name, extra.text);
+    }
+  }
+  for (const extra of extras) if (!used.has(extra.name)) add(extra.name, extra.text);
+  return items;
+}
+
+export interface TravelGalleryImage { url: string; thumbnailUrl: string }
+
+// Public-licence types the service may show (Type2 and unknown types stay hidden).
+const SHOWN_COPYRIGHT_TYPES = ['Type1', 'Type3'];
+
+// Representative photo first, then provider photos; each photo once.
+export function travelGalleryImages(place: TravelPlace, images: TravelImageItem[] | undefined): TravelGalleryImage[] {
+  const gallery: TravelGalleryImage[] = [];
+  const add = (url: string | null, thumbnailUrl: string | null) => {
+    if (url && !gallery.some(item => item.url === url)) gallery.push({ url, thumbnailUrl: thumbnailUrl ?? url });
+  };
+  const representative = travelImageUrl(place.imageUrl);
+  add(representative, representative);
+  for (const image of images ?? []) {
+    if (SHOWN_COPYRIGHT_TYPES.includes(image.copyrightType ?? '')) add(travelImageUrl(image.originalUrl), travelImageUrl(image.thumbnailUrl));
+  }
+  return gallery;
+}
+
+export interface TravelPhoneLink { before: string; number: string; href: string; after: string }
+
+// Korean landline, mobile and 15xx/16xx/18xx representative numbers. Dates and short codes are not phone numbers.
+const PHONE = /(?<![0-9])(0[0-9]{1,2}-?[0-9]{3,4}-?[0-9]{4}|1[568][0-9]{2}-?[0-9]{4})(?![0-9])/;
+
+export function travelPhoneLink(text: string): TravelPhoneLink | null {
+  const match = PHONE.exec(text);
+  if (!match) return null;
+  const number = match[1];
+  return { before: text.slice(0, match.index), number, href: `tel:${number.replace(/-/g, '')}`, after: text.slice(match.index + number.length) };
 }
