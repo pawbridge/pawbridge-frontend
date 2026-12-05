@@ -6,7 +6,7 @@ export default function TravelPlaceCard({ place, region, page = 0 }: { place: Tr
   return (
     <li className="min-w-0">
       <Link to={`/travel/${place.contentId}?areaCode=${region.code}${page > 0 ? `&page=${page + 1}` : ''}`}
-        className="group flex h-full flex-col overflow-hidden rounded-xl border border-border-light bg-card-light shadow-sm transition-colors hover:border-brand-focus focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-focus dark:border-border-dark dark:bg-card-dark">
+        className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border-light bg-card-light transition-colors hover:border-brand-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-focus dark:border-border-dark dark:bg-card-dark dark:hover:border-brand">
         <TravelImage url={place.imageUrl} title={place.title} />
         <div className="flex flex-1 flex-col items-start gap-2 p-4">
           <span className="text-xs font-medium text-gray-500 dark:text-gray-400">{region.name}</span>
