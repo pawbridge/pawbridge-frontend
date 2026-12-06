@@ -7,7 +7,7 @@ import TravelLayout from '../components/travel/TravelLayout';
 import TravelFeedback from '../components/travel/TravelFeedback';
 import TravelGallery from '../components/travel/TravelGallery';
 import TravelVisitInformation from '../components/travel/TravelVisitInformation';
-import { isTravelContentId, travelListPath, travelText, travelConditionsNotice, travelPage, travelGalleryImages } from '../lib/travel';
+import { isTravelContentId, travelListPath, travelListText, travelText, travelConditionsNotice, travelPage, travelGalleryImages } from '../lib/travel';
 import type { TravelConditions } from '../types/travel.types';
 import { useNotFoundNoindex } from '../components/seo/useNotFoundNoindex';
 import { usePageText } from '../components/seo/usePageText';
@@ -67,11 +67,11 @@ export default function TravelDetail() {
               <p className="mt-3 break-words text-base leading-7 text-gray-600 dark:text-gray-400">{data.place.address || '주소 정보 확인 필요'}</p>
               <h2 className="mb-2 mt-6 text-xl font-bold leading-tight tracking-[-0.015em] sm:text-2xl sm:leading-tight">반려동물 동반 안내</h2>
               {conditionsNotice && <p className="mb-3 text-sm leading-6 text-gray-600 dark:text-gray-400">{conditionsNotice}</p>}
-              <dl className="divide-y divide-border-light border-y border-border-light dark:divide-border-dark dark:border-border-dark">
+              <dl className="divide-y divide-border-light border-t border-border-light dark:divide-border-dark dark:border-border-dark">
                 {coreFields.map(([key, label]) => (
                   <div key={key} className="py-4">
                     <dt className="text-sm font-bold">{label}</dt>
-                    <dd className="mt-1 whitespace-pre-line break-words text-sm leading-6 text-gray-600 dark:text-gray-400">{travelText(data.conditions[key]) || '방문 전 확인 필요'}</dd>
+                    <dd className="mt-1 whitespace-pre-line break-words text-sm leading-6 text-gray-600 dark:text-gray-400">{travelListText(data.conditions[key]) || '방문 전 확인 필요'}</dd>
                   </div>
                 ))}
               </dl>
@@ -83,10 +83,10 @@ export default function TravelDetail() {
               <p className="whitespace-pre-line break-words text-sm leading-7 text-gray-600 dark:text-gray-400">{travelText(data.overview)}</p>
             </section>
           )}
-          {extraFields.some(([key]) => travelText(data.conditions[key])) && (
+          {extraFields.some(([key]) => travelListText(data.conditions[key])) && (
             <section aria-labelledby="travel-extra"><h2 id="travel-extra" className="mb-3 text-xl font-bold">추가 이용 안내</h2>
-              <dl className="grid gap-6 sm:grid-cols-2">{extraFields.filter(([key]) => travelText(data.conditions[key])).map(([key, label]) => (
-                <div key={key}><dt className="text-sm font-bold">{label}</dt><dd className="mt-2 whitespace-pre-line break-words text-sm leading-7 text-gray-600 dark:text-gray-400">{travelText(data.conditions[key])}</dd></div>
+              <dl className="grid gap-6 sm:grid-cols-2">{extraFields.filter(([key]) => travelListText(data.conditions[key])).map(([key, label]) => (
+                <div key={key}><dt className="text-sm font-bold">{label}</dt><dd className="mt-2 whitespace-pre-line break-words text-sm leading-7 text-gray-600 dark:text-gray-400">{travelListText(data.conditions[key])}</dd></div>
               ))}</dl>
             </section>
           )}
