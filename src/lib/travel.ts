@@ -199,11 +199,13 @@ export function travelGalleryImages(place: TravelPlace, images: TravelImageItem[
 export interface TravelPhoneLink { before: string; number: string; href: string; after: string }
 
 // Korean landline, mobile and 15xx/16xx/18xx representative numbers. Dates and short codes are not phone numbers.
-const PHONE = /(?<![0-9])(0[0-9]{1,2}-?[0-9]{3,4}-?[0-9]{4}|1[568][0-9]{2}-?[0-9]{4})(?![0-9])/;
+// The character before the number is captured, not looked behind: Safari before 16.4 has no lookbehind.
+const PHONE = /(^|[^0-9])(0[0-9]{1,2}-?[0-9]{3,4}-?[0-9]{4}|1[568][0-9]{2}-?[0-9]{4})(?![0-9])/;
 
 export function travelPhoneLink(text: string): TravelPhoneLink | null {
   const match = PHONE.exec(text);
   if (!match) return null;
-  const number = match[1];
-  return { before: text.slice(0, match.index), number, href: `tel:${number.replace(/-/g, '')}`, after: text.slice(match.index + number.length) };
+  const [, lead, number] = match;
+  const start = match.index + lead.length;
+  return { before: text.slice(0, start), number, href: `tel:${number.replace(/-/g, '')}`, after: text.slice(start + number.length) };
 }
