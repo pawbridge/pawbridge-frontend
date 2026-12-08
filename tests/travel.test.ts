@@ -139,5 +139,9 @@ test('the first phone number in contact text becomes a tel link and the rest sta
   assert.deepEqual(travelPhoneLink('망상관광안내소 033-530-2800'), { before: '망상관광안내소 ', number: '033-530-2800', href: 'tel:0335302800', after: '' });
   assert.deepEqual(travelPhoneLink('033-640-4536~7'), { before: '', number: '033-640-4536', href: 'tel:0336404536', after: '~7' });
   assert.deepEqual(travelPhoneLink('1588-1234 (평일)'), { before: '', number: '1588-1234', href: 'tel:15881234', after: ' (평일)' });
-  for (const value of ['홈페이지 참조', '1330', '2026-11-30', '02-1234-56789', '']) assert.equal(travelPhoneLink(value), null, value);
+  // The character before the number stays in the text; a number glued to a longer digit run is skipped, not cut.
+  assert.deepEqual(travelPhoneLink('전화:033-530-2800'), { before: '전화:', number: '033-530-2800', href: 'tel:0335302800', after: '' });
+  assert.deepEqual(travelPhoneLink('1033-530-2800 또는 (033-640-4536)'),
+    { before: '1033-530-2800 또는 (', number: '033-640-4536', href: 'tel:0336404536', after: ')' });
+  for (const value of ['홈페이지 참조', '1330', '2026-11-30', '02-1234-56789', '12033-530-2800', '']) assert.equal(travelPhoneLink(value), null, value);
 });

@@ -27,6 +27,14 @@ export default defineConfig([
     files: ['src/**/*.{ts,tsx}'],
     rules: {
       'no-console': ['error', { allow: ['warn', 'error'] }],
+      // Vite builds for safari16, and esbuild turns a lookbehind literal into new RegExp(...). Safari before 16.4
+      // rejects lookbehind, so a module-level one stops the whole app from loading. Capture the preceding character instead.
+      'no-restricted-syntax': ['error',
+        { selector: 'Literal[regex.pattern=/\\(\\?<[=!]/]', message: 'Safari 16.0-16.3 cannot run lookbehind; capture the preceding character instead.' },
+        // RegExp(...) with or without new, from a string or a template literal.
+        { selector: ":matches(NewExpression, CallExpression)[callee.name='RegExp'] > Literal[value=/\\(\\?<[=!]/]", message: 'Safari 16.0-16.3 cannot run lookbehind; capture the preceding character instead.' },
+        { selector: ":matches(NewExpression, CallExpression)[callee.name='RegExp'] > TemplateLiteral > TemplateElement[value.raw=/\\(\\?<[=!]/]", message: 'Safari 16.0-16.3 cannot run lookbehind; capture the preceding character instead.' },
+      ],
     },
   },
   {
