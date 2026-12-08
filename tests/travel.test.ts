@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isTravelRegionCode, isTravelContentId, isPublicTravelRequest, travelListPath, travelImageUrl, travelText, travelConditionsNotice, travelPage, sortTravelRegions, travelPlaceCountLabel, travelTotalPlaceCount, travelVisitItems, travelGalleryImages, travelPhoneLink } from '../src/lib/travel.ts';
+import { isTravelRegionCode, isTravelContentId, isPublicTravelRequest, travelListPath, travelImageUrl, travelText, travelConditionsNotice, travelPage, sortTravelRegions, travelPlaceCountLabel, travelTotalPlaceCount, travelVisitItems, travelGalleryImages, travelPhoneLink, travelListText } from '../src/lib/travel.ts';
 
 test('page URLs are one-based and reject malformed or duplicated values', () => {
   assert.equal(travelPage([]), 0);
@@ -54,6 +54,33 @@ test('text preserves conditions and leaves HTML inert for React text rendering',
   assert.equal(travelText(null), '');
 });
 
+test('list fields break before run-together bullets, notes and headings but keep ranges, parentheses and routes whole', () => {
+  // Provider values as collected in 2026-12; the collector drops their original line breaks.
+  assert.equal(travelListText('- 맹견의 경우, 입마개 착용 필수- 배변봉투 지참 및 배변처리 필수'), '- 맹견의 경우, 입마개 착용 필수\n- 배변봉투 지참 및 배변처리 필수');
+  assert.equal(travelListText('[주제원(온실, 주제정원)]- 평시(3월~10월) 09:30~18:00 (입장마감 17:00)- 동절기(11월~2월) 09:30~17:00 (입장마감 16:00)'),
+    '[주제원(온실, 주제정원)]\n- 평시(3월~10월) 09:30~18:00 (입장마감 17:00)\n- 동절기(11월~2월) 09:30~17:00 (입장마감 16:00)');
+  assert.equal(travelListText('[하절기] 10:00~19:00 [동절기] 10:00~17:00'), '[하절기] 10:00~19:00\n[동절기] 10:00~17:00');
+  assert.equal(travelListText('입장료- 성인 19,000원- 중/고등 16,000원※ 단체 할인'), '입장료\n- 성인 19,000원\n- 중/고등 16,000원\n※ 단체 할인');
+  assert.equal(travelListText('반려견 동반 가능합니다.*반려견 목줄 필수'), '반려견 동반 가능합니다.\n*반려견 목줄 필수');
+  assert.equal(travelListText('목줄 착용 필수입니다. / 1인 당 2마리'), '목줄 착용 필수입니다.\n1인 당 2마리');
+  assert.equal(travelListText('09:00~17:00-입장 마감 16:00'), '09:00~17:00\n- 입장 마감 16:00');
+  assert.equal(travelListText('안내-- 해변산책'), '안내\n- 해변산책');
+  assert.equal(travelListText('가능<br><br>요금 무료'), '가능\n요금 무료');
+  assert.equal(travelListText('준비물\n-\n목줄'), '준비물\n- 목줄');
+  assert.equal(travelListText('[안내]\n-\n※ 우천 시 휴장'), '[안내]\n※ 우천 시 휴장');
+  // Two parking items run together only in the parking field.
+  assert.equal(travelListText('가능요금 (무료)', { parking: true }), '가능\n요금 (무료)');
+  assert.equal(travelListText('가능 (소형 100대)요금 (무료)', { parking: true }), '가능 (소형 100대)\n요금 (무료)');
+  assert.equal(travelListText('가능요금 (무료)'), '가능요금 (무료)');
+  for (const value of [
+    '동절기(11월 중순- 3월 중순)', '가야산생태탐방원 2동 (자연의집 - 반려견 전용실)에서만 동반 가능',
+    '- 오프리시 공간 외 산책줄 착용 (※ 박물관동 동반 입장 시, 강아지 매너벨트 필수 착용)', '주차장 - 계류정원 - 하늘연못정원 - 봄정원',
+    '매일 10:00 - 22:00', '08:00-21:00', '10:00-익일 02:00', '09:00 - 익일 02:00', '11월 중순 - 3월 중순', '1/1 - 12/31', '3.1 - 10.31',
+    '예약 051-519- 3500~1', '판교로 12- 3', '10,000원 - 15,000원', '3월 - 5월', '1 - 2층', '3 - 5명', 'e- mail', '5*3m', '-', '',
+  ]) assert.equal(travelListText(value), value, value);
+  assert.equal(travelListText(null), '');
+});
+
 test('regions follow the customary administrative order and keep unknown codes last in API order', () => {
   const regions = ['12', '11', '99', '50', '36110', '26', '51', '41', '98'].map(code => ({ code, name: code }));
   assert.deepEqual(sortTravelRegions(regions).map(region => region.code), ['11', '26', '36110', '41', '51', '12', '50', '99', '98']);
@@ -76,15 +103,17 @@ const emptyVisit = {
 
 test('visit information keeps the approved order, skips empty values and folds provider extras into their slots', () => {
   const items = travelVisitItems({
-    ...emptyVisit, usageHours: '09:00<br>17:30', restDate: '  ', parking: '가능', informationCenter: '032-937-0125', experienceGuide: '템플스테이',
+    ...emptyVisit, usageHours: '09:00<br>17:30', restDate: '  ', parking: '가능요금 (무료)', informationCenter: '관리사무소 032-937-0125- 매표소 032-937-0126',
+    experienceGuide: '템플스테이',
     additionalItems: [
-      { name: '화장실', text: '있음' }, { name: '입 장 료', text: '무료' }, { name: '주차요금', text: '소형 2,000원' },
+      { name: '화장실', text: '있음- 장애인 화장실 있음' }, { name: '입 장 료', text: '무료' }, { name: '주차요금', text: '소형 2,000원' },
       { name: null, text: '이름 없는 항목' }, { name: '빈 값', text: ' ' },
     ],
   });
   assert.deepEqual(items.map(item => [item.label, item.text]), [
-    ['이용 시간', '09:00\n17:30'], ['입장료', '무료'], ['주차', '가능'], ['주차 요금', '소형 2,000원'],
-    ['문의', '032-937-0125'], ['체험 안내', '템플스테이'], ['화장실', '있음'],
+    ['이용 시간', '09:00\n17:30'], ['입장료', '무료'], ['주차', '가능\n요금 (무료)'], ['주차 요금', '소형 2,000원'],
+    // Contact text is not split: only its first number becomes a link.
+    ['문의', '관리사무소 032-937-0125- 매표소 032-937-0126'], ['체험 안내', '템플스테이'], ['화장실', '있음\n- 장애인 화장실 있음'],
   ]);
   assert.deepEqual(travelVisitItems({ ...emptyVisit, usageFee: '무료', additionalItems: [{ name: '입장료', text: '무료' }] }).map(item => item.label), ['이용 요금']);
   assert.deepEqual(travelVisitItems(null), []);

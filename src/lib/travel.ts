@@ -50,6 +50,62 @@ export function travelText(value: string | null): string {
   return (value ?? '').replace(/<br\s*\/?\s*>/gi, '\n').trim();
 }
 
+// Line breaks for TourAPI list fields (visit information, provider extras, pet conditions). The collector drops the
+// provider's own breaks, so items run together ("필수- 배변봉투", "16,000원※ 단체"). Agreed rules (2026-12-06, 861 places):
+// break before a bullet dash, ※ note, * note, [heading] and " / "; keep ranges, "( … )" and routes whole.
+// Not for the overview or the contact field. No lookbehind: Vite's default target (safari16) turns regex literals
+// with lookbehind into new RegExp, which Safari 16.0-16.3 rejects when the module loads.
+const STOP = '[가-힣A-Za-z][^\\s\\-\\[\\]]*'; // one route stop: a single word starting with a letter
+// 3+ stops joined by " - " ("주차장 - 계류정원 - 하늘연못정원") are a route, not bullets.
+const ROUTE = new RegExp(`(^|[\\s:])(${STOP}(?:[ \\t]+-[ \\t]+${STOP}){2,})(?=[ \\t]*$|[ \\t]*\\n|[ \\t]{2,}|[ \\t]*\\[)`, 'g');
+const KEEP = '\u0000'; // the collector strips control characters, so this never occurs in provider text
+const DASH = /[ \t]*-[ \t]+/g;
+// A number with an optional unit at the end of the text before a dash, and at the start of the text after it.
+const UNIT = '(?:개월|시간|원|월|일|층|명|세|시|분|초|회|대|인|주|년|박|kg|km|cm|mm|m|%|㎏|㎞|㎝|㎡|㎢)';
+const NUMBER_BEFORE = new RegExp(`(^|[^0-9:.,])([0-9][0-9,.]*)(${UNIT})?$`);
+const NUMBER_AFTER = new RegExp(`^([0-9][0-9,.]*)(${UNIT})?(?![0-9:~∼])`);
+
+// A dash that is not a bullet: at the start, inside "( … )", a phone number split by a space, a time or number range.
+function isKeptDash(before: string, dash: string, after: string): boolean {
+  if (!/\S$/.test(before)) return true;
+  if (/\([^()\n]*$/.test(before) && /^[^()\n]*\)/.test(after)) return true;             // (11월 중순- 3월 중순)
+  if (/(?:^|[^0-9-])[0-9]{2,4}-[0-9]{3,4}$/.test(before)) return true;                  // 051-519- 3500
+  const spacedTime = /[0-9]:[0-9]{2}$/.test(before) && /^[ \t]/.test(dash);
+  if (spacedTime && /^(?:(?:익일|다음날|다음 날)[ \t]*)?[0-9]{1,2}:[0-9]{2}(?![0-9~∼])/.test(after)) return true; // 10:00 - 22:00, 09:00 - 익일 02:00
+  if (/[0-9](?:월|일)[ \t]*(?:초|상순|중순|하순|말)$/.test(before) && /^[0-9]{1,2}(?:월|일)/.test(after)) return true; // 11월 중순 - 3월 중순
+  if (/[A-Za-z]$/.test(before) && /^[a-z]/.test(after)) return true;                     // e- mail
+  const left = NUMBER_BEFORE.exec(before), right = NUMBER_AFTER.exec(after);
+  if (!left || !right) return false;
+  // 3.1 - 10.31, 1/1 - 12/31, 판교로 12- 3; 10,000원 - 15,000원, 3월 - 5월 (same unit); 1 - 2층 (unit only on the right)
+  return (!left[3] && !right[2]) || (!!right[2] && (left[3] === right[2] || !left[3]));
+}
+
+const LINE_RULES: ReadonlyArray<readonly [RegExp, string]> = [
+  [/([0-9]:[0-9]{2})-(?!익일|다음날|자정|새벽)(?=[가-힣])/g, '$1\n- '], // 17:00-입장 마감, not 10:00-익일 02:00
+  [/([^\s(])[ \t]*(?=※)/g, '$1\n'],                                       // …17:00※ 기상 …, not "(※ …"
+  [/([^\s(*])[ \t]*(?=\*[ \t]?[가-힣])/g, '$1\n'],                       // …합니다.*반려견 …, not 5*3 or "(*전시"
+  [/([^\s[(])[ \t]*(?=\[[^\]\n]{1,60}\])/g, '$1\n'],                     // …1,500원[단체]
+  [/(\.)[ \t]+\/[ \t]+(?=\S)/g, '$1\n'],                                  // 필수입니다. / 1인 당 …
+];
+// "가능요금 (무료)", "가능 (소형 100대)요금 (무료)": two parking items run together.
+const PARKING_FEE: readonly [RegExp, string] = [/(가능|\))[ \t]*(?=요금[ \t]*\()/g, '$1\n'];
+
+export function travelListText(value: string | null, { parking = false }: { parking?: boolean } = {}): string {
+  let text = travelText(value).replace(/\r\n?/g, '\n').replace(/-{2,}(?=[ \t])/g, '-'); // "-- 해변산책" is one bullet
+  if (text === '-') return text; // the provider's "none"
+  text = text.replace(ROUTE, (match: string, lead: string, route: string, offset: number, whole: string) =>
+    /[-\]][ \t]*$/.test(whole.slice(0, offset) + lead) ? match : lead + route.replace(/-/g, KEEP)); // after "-" it is the first bullet
+  text = text.replace(DASH, (dash: string, offset: number, whole: string) =>
+    isKeptDash(whole.slice(0, offset), dash, whole.slice(offset + dash.length)) ? dash : '\n- ');
+  for (const [pattern, replacement] of parking ? [...LINE_RULES, PARKING_FEE] : LINE_RULES) text = text.replace(pattern, replacement);
+  return text.replaceAll(KEEP, '-')
+    .replace(/[ \t]*\n[ \t]*/g, '\n').replace(/\n{2,}/g, '\n') // blank lines, the provider's included, are dropped in list fields
+    .replace(/(^|\n)-\n(?=[^\s※*[-])/g, '$1- ')            // a bullet dash cut off from its text, unless the next line has its own marker
+    .replace(/(^|\n)-(?=\n|$)/g, '')                         // a dash left alone on its line
+    .replace(/(^|\n)-[ \t]{2,}/g, '$1- ')
+    .trim();
+}
+
 // Customary administrative order (서울, 부산 … 제주). Former and merged codes sit where people look for them;
 // codes the list does not know keep the API order after the known ones.
 const TRAVEL_REGION_ORDER = ['11', '26', '27', '28', '29', '30', '31', '36110', '41', '51', '42', '43', '44', '52', '45', '12', '46', '47', '48', '50'];
@@ -100,8 +156,9 @@ const EXTRA_LABELS: Record<string, string> = { 주차요금: '주차 요금' };
 export function travelVisitItems(info: TravelVisitInformation | null | undefined): TravelVisitItem[] {
   if (!info) return [];
   const items: TravelVisitItem[] = [];
-  const add = (label: string, value: string | null) => {
-    const text = travelText(value);
+  // Contact text stays whole: only its first number becomes a link.
+  const add = (label: string, value: string | null, field?: VisitField) => {
+    const text = field === 'informationCenter' ? travelText(value) : travelListText(value, { parking: field === 'parking' });
     if (text && !items.some(item => item.label === label && item.text === text)) items.push({ label, text });
   };
   const extras = (info.additionalItems ?? [])
@@ -109,7 +166,7 @@ export function travelVisitItems(info: TravelVisitInformation | null | undefined
     .filter(item => item.name);
   const used = new Set<string>();
   for (const [field, label, extraNames] of VISIT_FIELDS) {
-    add(label, info[field]);
+    add(label, info[field], field);
     for (const extra of extras.filter(item => extraNames.includes(item.name))) {
       used.add(extra.name);
       // An extra that repeats its field's value adds nothing.

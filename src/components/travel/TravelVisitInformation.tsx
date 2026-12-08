@@ -3,10 +3,11 @@ import type { TravelVisitInformation as VisitInformation } from '../../types/tra
 
 // Hours, fees, parking and contact under the pet conditions (Figma 103), in the same ruled list, two columns.
 // Only filled items render. The collection date is not shown (body text carries no collection times).
+// The pet list above has no closing rule and this section starts 32px below it, so the heading does not read as a list row.
 export default function TravelVisitInformation({ information }: { information: VisitInformation | null | undefined }) {
   const items = travelVisitItems(information);
   return (
-    <section aria-labelledby="travel-visit" className="mt-6">
+    <section aria-labelledby="travel-visit" className="mt-8">
       <h2 id="travel-visit" className="mb-2 text-xl font-bold leading-tight tracking-[-0.015em] sm:text-2xl sm:leading-tight">방문 정보</h2>
       {items.length ? (
         <>
