@@ -9,6 +9,8 @@ async (page, origin) => {
   const photoUrl = n => `https://tong.visitkorea.or.kr/cms/resource/${n}/fixture${n}.jpg`;
   const gallery = {contentId:'125',title:'사진 여러 장 가상 장소',address:'테스트 지역',imageUrl:photoUrl(1)};
   const conditions = {areas:null,allowedAnimals:null,requirements:null,otherInformation:null,risks:null,facilities:null,providedItems:null};
+  // Provider list text whose line breaks the collector dropped (real 2026-12 values).
+  const galleryConditions = {...conditions,requirements:'- 맹견의 경우, 입마개 착용 필수- 배변봉투 지참 및 배변처리 필수',otherInformation:'입장료- 성인 19,000원※ 단체 할인'};
   const visitInformation = {contentTypeId:'12',informationCenter:'문의처 032-937-0125',openPeriod:null,usageHours:'09:00~17:30',restDate:null,
     parking:'가능<br>요금 소형 2,000원',parkingFee:null,usageFee:null,reservation:null,ageRange:null,experienceGuide:null,usageSeason:null,scale:null,
     estimatedDuration:null,discountInformation:null,additionalItems:[{name:'입장료',text:'무료'}],status:'READY',fetchedAt};
@@ -31,7 +33,7 @@ async (page, origin) => {
     if (path === '/api/v1/places/regions') return route.fulfill({json:{items:[{code:'11',name:'서울'}],fetchedAt}});
     if (path === '/api/v1/places') return route.fulfill({json:{areaCode:'11',items:[place,{...place,contentId:'124',title:'사진 없는 장소',imageUrl:null}],previewOnly:true,fetchedAt}});
     if (path === '/api/v1/places/123') return route.fulfill({json:{place,overview:null,conditions,petInformationAvailable:false,source:'KOREA_TOURISM_ORGANIZATION',fetchedAt,petInformationFetchedAt:fetchedAt}});
-    if (path === '/api/v1/places/125') return route.fulfill({json:{place:gallery,overview:null,conditions,petInformationAvailable:false,source:'KOREA_TOURISM_ORGANIZATION',fetchedAt,
+    if (path === '/api/v1/places/125') return route.fulfill({json:{place:gallery,overview:null,conditions:galleryConditions,petInformationAvailable:false,source:'KOREA_TOURISM_ORGANIZATION',fetchedAt,
       petInformationFetchedAt:fetchedAt,petInformationStatus:'READY',visitInformation,images,imagesStatus:'READY',imagesFetchedAt:fetchedAt}});
     return route.abort();
   });
@@ -95,6 +97,19 @@ async (page, origin) => {
   check(await visit.getByRole('link',{name:'032-937-0125',exact:true}).getAttribute('href') === 'tel:0329370125', 'contact number is a tel link');
   check((await visit.locator('dd').nth(2).innerText()).includes('\n'), 'provider line breaks stay visible');
   check(await visit.getByText('운영 시간과 요금은 바뀔 수 있으니 방문 전 문의처에 확인해 주세요.',{exact:true}).count() === 1, 'visit information asks visitors to confirm changes');
+  const petList = page.locator('dt',{hasText:'필수 준비물·이용 조건'}).locator('xpath=ancestor::dl[1]');
+  check(await petList.locator('dd').nth(2).innerText() === '- 맹견의 경우, 입마개 착용 필수\n- 배변봉투 지참 및 배변처리 필수', 'run-together pet conditions show one item per line');
+  check(await page.getByRole('region',{name:'추가 이용 안내'}).locator('dd').innerText() === '입장료\n- 성인 19,000원\n※ 단체 할인', 'extra conditions show one item per line');
+  for (const width of [375, 1440]) {
+    await page.setViewportSize({width,height:900});
+    const gap = await petList.evaluate(list => {
+      const heading = document.getElementById('travel-visit');
+      return {bottomBorder:getComputedStyle(list).borderBottomWidth,space:heading.getBoundingClientRect().top - list.getBoundingClientRect().bottom};
+    });
+    // Figma 103 (2026-12-06): the heading must not sit between two list rules like another row.
+    check(gap.bottomBorder === '0px' && Math.abs(gap.space - 32) < 1, `visit heading is set apart from the pet list at ${width}px`);
+  }
+  await page.setViewportSize({width:1440,height:1000});
   await checkFooter('gallery detail');
   for (const width of [320, 375]) {
     await page.setViewportSize({width,height:812});
