@@ -9,6 +9,8 @@ async (page, origin) => {
   const from = before.toISOString().slice(0, 10);
   const sample = { id: 1, careRegNo: '311100000000001', name: '마포 동물보호센터', address: '서울특별시 마포구', phone: '02-1234-5678', protectedCount: 12,
     animals: [1,2,3].map(id => ({ id, breed: id === 2 ? '한국 고양이' : '믹스견', species: 'DOG', gender: 'MALE', birthYear: 2024, imageUrl: null, happenDate: today })) };
+  // 이름·지역에 맞지만 선택한 기간에 접수된 보호중 동물이 없는 보호소. 백엔드는 0마리로 목록 뒤에 둔다.
+  const zero = { id: 3, careRegNo: '311100000000003', name: '가람 동물병원', address: '광주광역시 북구', phone: null, protectedCount: 0, animals: [] };
   const paged = (content, count = content.length) => ({ content, totalElements: count, totalPages: count > 12 ? 2 : 1, number: 0, size: 12 });
   await page.route('**/api/v1/**', async route => {
     const path = route.request().url().replace(/^https?:\/\/[^/]+/, '');
@@ -16,7 +18,7 @@ async (page, origin) => {
     if (!url.pathname.startsWith('/api/v1/')) return route.continue();
     requests.push(url.pathname + url.search);
     if (route.request().method() !== 'GET') throw Error('Unexpected mutation');
-    if (url.pathname === '/api/v1/shelters/discovery') return route.fulfill({ status: mode === 'error' ? 500 : 200, json: mode === 'error' ? {} : paged(mode === 'empty' ? [] : [sample, { ...sample, id: 2, name: '강동 동물보호센터', protectedCount: 8 }], mode === 'empty' ? 0 : 14) });
+    if (url.pathname === '/api/v1/shelters/discovery') return route.fulfill({ status: mode === 'error' ? 500 : 200, json: mode === 'error' ? {} : paged(mode === 'empty' ? [] : [sample, { ...sample, id: 2, name: '강동 동물보호센터', protectedCount: 8 }, zero], mode === 'empty' ? 0 : 14) });
     if (url.pathname.endsWith('/observations')) return route.fulfill({ json: [{ date: from, observedAt: `${from}T04:00:00+09:00`, protectedCount: 12 }, { date: today, observedAt: `${today}T04:00:00+09:00`, protectedCount: 0 }] });
     if (url.pathname === '/api/v1/shelters/1') return route.fulfill({ json: sample });
     if (url.pathname === `/api/v1/shelters/by-care-reg-no/${sample.careRegNo}`) return route.fulfill({ json: sample });
@@ -34,6 +36,13 @@ async (page, origin) => {
   await page.getByRole('heading', { name: sample.name, exact: true }).waitFor();
   await page.getByText('보호중 동물 많은 순', { exact: false }).waitFor();
   if (requests.some(url => url.includes('/observations'))) throw Error('History eagerly fetched');
+  // 0마리 보호소 카드는 미리보기를 약속하지 않고, 기간 안에 보호중 동물이 없다고 알린다. 상세와 보호 현황으로는 갈 수 있다.
+  const zeroCard = page.locator('article', { has: page.getByRole('heading', { name: zero.name, exact: true }) });
+  await zeroCard.getByText('선택한 기간에 접수된 보호중 동물이 없어요.', { exact: true }).waitFor();
+  if (await zeroCard.getByText(/최근 동물 3마리/).count()) throw Error('Zero shelter still promises a preview');
+  if (await zeroCard.getByLabel(/동물 미리보기/).count()) throw Error('Zero shelter still draws the preview area');
+  await zeroCard.getByRole('link', { name: '보호소 상세 보기 →' }).waitFor();
+  await zeroCard.getByRole('button', { name: '보호 현황 펼치기 +' }).waitFor();
   await page.getByRole('button', { name: '보호 현황 펼치기 +' }).first().click();
   await page.getByRole('img', { name: /최근 30일 일별/ }).waitFor();
   // 그래프 위 수치: 처음에는 마지막 기록일(오늘 0마리), 첫날 칸에 마우스를 올리면 그날(12마리)로 바뀐다.
@@ -108,11 +117,15 @@ async (page, origin) => {
   await page.getByLabel('접수 종료일', { exact: true }).fill('2026-09-01');
   await page.getByRole('button', { name: '검색', exact: true }).click();
   await page.getByRole('alert').waitFor();
-  mode = 'empty'; await page.reload();
+  mode = 'empty'; await page.goto(`${origin}/shelters?keyword=${encodeURIComponent('가나다라')}`);
   await page.getByRole('heading', { name: '조건에 맞는 보호소가 없어요' }).waitFor();
+  // 접수일은 보호소가 나오는지에 영향을 주지 않으므로, 빈 결과 안내는 기간을 넓히라고 하지 않고 전체 조건 초기화를 건넨다.
+  const emptyBox = page.locator('div', { has: page.getByRole('heading', { name: '조건에 맞는 보호소가 없어요' }) }).last();
+  await emptyBox.getByRole('button', { name: '검색 조건 초기화', exact: true }).click();
+  await page.waitForURL(url => !new URL(url).searchParams.get('keyword'));
   mode = 'error'; await page.reload();
   await page.getByRole('heading', { name: '보호소를 불러오지 못했어요' }).waitFor();
   mode = 'normal'; await page.getByRole('button', { name: '다시 시도', exact: true }).click();
   await page.getByRole('heading', { name: sample.name, exact: true }).waitFor();
-  return { passed: ['desktop', 'mobile-no-overflow', 'lazy-history', 'missing-vs-zero', 'detail-animal-api-context', 'search-animal-api-date-contract', 'list-return', 'shelter-url-without-return', 'animal-shelter-round-trip', 'invalid-range', 'empty', 'error-retry'], requests: requests.length };
+  return { passed: ['desktop', 'zero-shelter-card', 'empty-reset', 'mobile-no-overflow', 'lazy-history', 'missing-vs-zero', 'detail-animal-api-context', 'search-animal-api-date-contract', 'list-return', 'shelter-url-without-return', 'animal-shelter-round-trip', 'invalid-range', 'empty', 'error-retry'], requests: requests.length };
 }
