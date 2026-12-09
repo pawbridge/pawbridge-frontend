@@ -26,7 +26,7 @@ function SearchForm({ filters, onSearch }: { filters: ShelterDiscoveryFilters; o
     </div>
     {custom && <div className="mt-3 grid max-w-lg grid-cols-1 gap-3 sm:grid-cols-2"><label className="text-sm">접수 시작일<input type="date" required value={draft.intakeFrom} onChange={e => setDraft({ ...draft, intakeFrom: e.target.value })} className={inputClass} /></label><label className="text-sm">접수 종료일<input type="date" required value={draft.intakeTo} onChange={e => setDraft({ ...draft, intakeTo: e.target.value })} className={inputClass} /></label></div>}
     <p className="mt-3 text-xs leading-5">선택한 접수일: {draft.intakeFrom} – {draft.intakeTo}. 검색 버튼을 눌러야 적용됩니다.</p>
-    <p className="mt-1 text-xs leading-5 text-brand-muted">선택한 기간에 접수된 동물 중, 현재 수집 정보가 ‘보호중’인 동물을 보여드려요.</p>
+    <p className="mt-1 text-xs leading-5 text-brand-muted">보호소는 이름과 지역으로 찾고, 동물은 선택한 기간에 접수된 보호중 동물만 보여드려요.</p>
     {error && <p role="alert" className="mt-2 text-sm text-red-800 dark:text-red-300">{error}</p>}</fieldset>
   </form>;
 }
@@ -40,14 +40,14 @@ export default function Shelters() {
   return <ShelterLayout><div className="mx-auto max-w-[1216px]">
     <p className="mb-4 text-xs text-brand-muted dark:text-gray-300"><Link to="/">홈</Link> / 보호소 찾기</p>
     <h1 className="text-2xl font-bold tracking-tight md:text-[34px]">보호소에서 기다리는 동물을 만나보세요</h1>
-    <p className="mt-3 text-sm leading-6 text-brand-muted dark:text-gray-300">지역과 접수일로 찾고, 보호소별로 어떤 동물이 있는지 살펴보세요.</p>
+    <p className="mt-3 text-sm leading-6 text-brand-muted dark:text-gray-300">보호소 이름이나 지역으로 찾고, 보호소별로 어떤 동물이 있는지 살펴보세요.</p>
     <SearchForm key={JSON.stringify(filters)} filters={filters} onSearch={next => setParams(writeShelterDiscovery(next))} />
     <p className="mb-5 text-xs leading-5 text-brand-muted dark:text-gray-300">APMS 수집 정보 기준입니다. 실제 보호 상태와 다를 수 있으니 방문·입양 전 보호소에 확인해 주세요.</p>
     {result.isPending ? <p role="status" className="py-16 text-center">보호소를 불러오고 있어요.</p>
       : result.isError ? <div role="alert" className="rounded-xl border border-brand-border p-10 text-center"><h2 className="text-xl font-bold">보호소를 불러오지 못했어요</h2><Button onClick={() => void result.refetch()} className="mt-5">다시 시도</Button></div>
       : <section aria-label="보호소 검색 결과"><div className="mb-5 flex flex-wrap items-center justify-between gap-3"><p role="status" className="text-lg font-bold">조건에 맞는 보호소 {result.data.totalElements.toLocaleString()}곳</p><button onClick={reset} className="min-h-11 text-sm underline-offset-4 hover:underline">검색 조건 초기화</button></div>
         <p className="mb-4 text-xs text-brand-muted dark:text-gray-300">접수일 {filters.intakeFrom} – {filters.intakeTo} · 보호중 동물 많은 순</p>
-        {!result.data.content.length ? <div className="rounded-xl border border-brand-border px-6 py-16 text-center"><h2 className="text-xl font-bold">조건에 맞는 보호소가 없어요</h2><p className="mt-3 text-sm text-brand-muted dark:text-gray-300">접수일 기간을 넓히거나 검색어·지역을 바꿔 보세요.</p><button onClick={reset} className="mt-5 min-h-11 px-5 underline-offset-4 hover:underline">최근 30일 조건으로 돌아가기</button></div>
+        {!result.data.content.length ? <div className="rounded-xl border border-brand-border px-6 py-16 text-center"><h2 className="text-xl font-bold">조건에 맞는 보호소가 없어요</h2><p className="mt-3 text-sm text-brand-muted dark:text-gray-300">보호소 이름이나 지역을 바꿔 보세요.</p><button onClick={reset} className="mt-5 min-h-11 px-5 underline-offset-4 hover:underline">검색 조건 초기화</button></div>
           : <ul className="space-y-5">{result.data.content.map(shelter => <li key={shelter.id}><ShelterDiscoveryCard shelter={shelter} filters={filters} /></li>)}</ul>}
         <AnimalSearchPagination currentPage={filters.page} totalPages={Math.min(result.data.totalPages, 833)} onPageChange={page => { setParams(writeShelterDiscovery({ ...filters, page })); window.scrollTo({ top: 0, behavior: 'instant' }); }} />
       </section>}

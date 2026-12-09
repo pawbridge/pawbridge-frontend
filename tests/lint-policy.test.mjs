@@ -64,3 +64,22 @@ test('키보드로 쓸 수 없는 클릭 요소는 실패한다', () => {
   assert.equal(result.status, 1);
   assert.ok(result.report.messages.some(message => message.ruleId === 'jsx-a11y/click-events-have-key-events'));
 });
+
+test('운영 코드의 lookbehind 정규식은 실패한다', () => {
+  // Vite targets safari16; Safari before 16.4 rejects lookbehind when the module loads, so the whole app would not start.
+  for (const source of [
+    'export const probe = /(?<![0-9])1/;',
+    'export const probe = /(?<=a)b/;',
+    "export const probe = new RegExp('(?<![0-9])1');",
+    "export const probe = RegExp('(?<![0-9])1');",
+    'const digit = "[0-9]"; export const probe = new RegExp(`(?<!${digit})1`);',
+    'const digit = "[0-9]"; export const probe = RegExp(`${digit}(?<=a)b`);',
+  ]) {
+    const result = lint(source);
+    assert.equal(result.status, 1, source);
+    assert.ok(result.report.messages.some(message => message.ruleId === 'no-restricted-syntax'), source);
+  }
+  for (const source of ['export const probe = /1(?![0-9])/;', 'export const probe = /(?<year>[0-9]{4})/;', 'const digit = "[0-9]"; export const probe = new RegExp(`${digit}(?![0-9])`);']) {
+    assert.equal(lint(source).status, 0, source);
+  }
+});
