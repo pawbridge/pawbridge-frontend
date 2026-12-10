@@ -447,6 +447,15 @@
       "group": "mock"
     },
     {
+      "name": "touch-hover",
+      "origin": "http://127.0.0.1:5198",
+      "server": "preview",
+      "profile": "preview-local",
+      "call": "browser-fixture",
+      "preNavigate": false,
+      "group": "mock"
+    },
+    {
       "name": "travel-pagination",
       "origin": "http://127.0.0.1:5198",
       "server": "preview",

@@ -38,6 +38,8 @@ export default {
       "./src/**/*.{js,ts,jsx,tsx}",
     ],
     darkMode: "class",
+    // hover:는 마우스처럼 올려 둘 수 있는 기기에서만 쓴다. 터치 기기에서 탭한 뒤 hover 모양이 눌린 채 남지 않게 한다.
+    future: { hoverOnlyWhenSupported: true },
     theme: {
       extend: {
         colors: {
