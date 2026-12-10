@@ -179,7 +179,7 @@ export default function CommunityEdit() {
                         src={URL.createObjectURL(file)}
                       />
                       <button
-                        className="absolute top-1 right-1 bg-black/50 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
+                        className="absolute top-1 right-1 bg-black/50 text-white rounded-full p-1 opacity-100 [@media(hover:hover)_and_(pointer:fine)]:opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
                         onClick={() => removeFile(index)}
                         type="button"
                         aria-label={`사진 ${index + 1} 삭제`}
