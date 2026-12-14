@@ -8,6 +8,7 @@ import { getAllPosts, searchPosts } from '../api/community.api';
 import type { BoardType, PostResponse } from '../types/api.types';
 import { useAuthStore } from '../store/authStore';
 import Pagination from '../components/common/Pagination';
+import Button from '../components/common/Button';
 import EditIcon from '../assets/icons/material-symbols/edit.svg?react';
 import ImageIcon from '../assets/icons/material-symbols/image.svg?react';
 import LockIcon from '../assets/icons/material-symbols/lock.svg?react';
@@ -191,13 +192,10 @@ export default function CommunityList() {
               <LockIcon aria-hidden="true" className="icon text-lg" />
               <span>열람은 누구나 · 작성은 로그인 후</span>
             </div>
-            <button
-              onClick={handleWriteClick}
-              className="flex items-center justify-center gap-2 px-5 py-2.5 bg-brand text-brand-contrast text-sm font-bold rounded-lg hover:bg-opacity-90 transition-colors"
-            >
+            <Button onClick={handleWriteClick}>
               <EditIcon aria-hidden="true" className="icon text-base" />
               <span>글쓰기</span>
-            </button>
+            </Button>
           </div>
         </div>
 
