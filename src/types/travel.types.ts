@@ -17,6 +17,9 @@ export interface TravelPlace {
   address: string | null;
   // API contract: provider-hosted Type1/Type3 photo, otherwise null. Do not crop.
   imageUrl: string | null;
+  // 반려동물 동반 구역과 견종 조건. 모르면 null, 칸이 없는 예전 API는 undefined다.
+  companionArea?: 'ALL' | 'PARTIAL' | null;
+  breedRule?: 'ALL_BREEDS' | 'CONDITIONAL' | null;
 }
 
 export interface TravelPlaces {

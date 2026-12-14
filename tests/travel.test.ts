@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isTravelRegionCode, isTravelContentId, isPublicTravelRequest, travelListPath, travelImageUrl, travelText, travelConditionsNotice, travelPage, sortTravelRegions, travelPlaceCountLabel, travelTotalPlaceCount, travelVisitItems, travelGalleryImages, travelPhoneLink, travelListText } from '../src/lib/travel.ts';
+import { isTravelRegionCode, isTravelContentId, isPublicTravelRequest, travelListPath, travelImageUrl, travelText, travelConditionsNotice, travelPage, sortTravelRegions, travelPlaceCountLabel, travelTotalPlaceCount, travelVisitItems, travelGalleryImages, travelPhoneLink, travelListText, travelCompanionBadges } from '../src/lib/travel.ts';
 
 test('page URLs are one-based and reject malformed or duplicated values', () => {
   assert.equal(travelPage([]), 0);
@@ -144,4 +144,14 @@ test('the first phone number in contact text becomes a tel link and the rest sta
   assert.deepEqual(travelPhoneLink('1033-530-2800 또는 (033-640-4536)'),
     { before: '1033-530-2800 또는 (', number: '033-640-4536', href: 'tel:0336404536', after: ')' });
   for (const value of ['홈페이지 참조', '1330', '2026-11-30', '02-1234-56789', '12033-530-2800', '']) assert.equal(travelPhoneLink(value), null, value);
+});
+
+test('list cards show the companion area with the breed rule, ask to check when the area is unknown and stay quiet for older APIs', () => {
+  assert.deepEqual(travelCompanionBadges({ companionArea: 'ALL', breedRule: 'ALL_BREEDS' }), ['전 구역 동반', '전 견종']);
+  assert.deepEqual(travelCompanionBadges({ companionArea: 'PARTIAL', breedRule: 'CONDITIONAL' }), ['일부 구역 동반', '견종 조건 있음']);
+  assert.deepEqual(travelCompanionBadges({ companionArea: 'ALL', breedRule: null }), ['전 구역 동반']);
+  assert.deepEqual(travelCompanionBadges({ companionArea: null, breedRule: 'ALL_BREEDS' }), ['동반 조건 확인 필요']);
+  assert.deepEqual(travelCompanionBadges({ companionArea: 'SOMEDAY' as never, breedRule: 'MAYBE' as never }), ['동반 조건 확인 필요']);
+  assert.deepEqual(travelCompanionBadges({ companionArea: 'PARTIAL', breedRule: 'MAYBE' as never }), ['일부 구역 동반']);
+  assert.deepEqual(travelCompanionBadges({}), []);
 });
