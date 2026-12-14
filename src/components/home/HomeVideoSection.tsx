@@ -4,7 +4,9 @@ import { getHomeVideos } from '../../api/homeVideos.api';
 import type { HomeVideo } from '../../types/homeVideos';
 import { videoDuration, videoPlayerUrl, videoThumbnail } from '../../lib/homeVideos';
 import VideoDialog from '../video/VideoDialog';
-import { AdminImage, adminControl } from '../admin/AdminUI';
+import { AdminImage } from '../admin/AdminUI';
+import Button from '../common/Button';
+import { buttonClass } from '../../lib/button';
 
 function VideoCard({ video, onPlay, className }: { video: HomeVideo; onPlay: () => void; className: string }) {
   return <button type="button" onClick={onPlay} aria-label={`${video.title} 재생`}
@@ -38,9 +40,9 @@ export default function HomeVideoSection() {
       <div className="mt-6 grid gap-6 md:grid-cols-3">{list.map((video, i) =>
         <VideoCard key={video.id} video={video} onPlay={() => setPlaying(video)} className={i === current ? 'flex' : 'hidden md:flex'} />)}</div>
       {list.length > 1 && <nav aria-label="홈 영상 탐색" className="mt-6 flex items-center justify-between gap-4 md:hidden">
-        <button type="button" className={adminControl} disabled={current === 0} onClick={() => setIndex(current - 1)}>이전</button>
+        <Button variant="secondary" disabled={current === 0} onClick={() => setIndex(current - 1)}>이전</Button>
         <span aria-live="polite" className="text-sm">{current + 1} / {list.length}</span>
-        <button type="button" className={adminControl} disabled={current === list.length - 1} onClick={() => setIndex(current + 1)}>다음</button>
+        <Button variant="secondary" disabled={current === list.length - 1} onClick={() => setIndex(current + 1)}>다음</Button>
       </nav>}
     </>}
     {playing && <VideoDialog title="함께하는 일상" onClose={() => setPlaying(undefined)}>
@@ -49,7 +51,7 @@ export default function HomeVideoSection() {
         allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
       <h3 className="mt-4 break-words text-lg font-bold">{playing.title}</h3>
       <p className="mt-2 text-sm text-brand-muted dark:text-stone-300">YouTube · {playing.channelTitle}</p>
-      <a href={`https://www.youtube.com/watch?v=${playing.videoId}`} target="_blank" rel="noopener noreferrer" className={`mt-4 ${adminControl}`}>YouTube에서 보기</a>
+      <a href={`https://www.youtube.com/watch?v=${playing.videoId}`} target="_blank" rel="noopener noreferrer" className={buttonClass({ variant: 'secondary', className: 'mt-4' })}>YouTube에서 보기</a>
     </VideoDialog>}
   </section>;
 }
