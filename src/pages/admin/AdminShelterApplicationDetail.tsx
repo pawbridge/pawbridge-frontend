@@ -5,7 +5,8 @@ import { getApplication, approveApplication, rejectApplication } from '../../api
 import { useAuthStore } from '../../store/authStore';
 import { AdminShelterPageHeader, Status } from '../../components/shelters/ShelterUI';
 import { date, errorMessage } from '../../components/shelters/shelterApplicationDisplay';
-import { AdminDetailFields, AdminError, AdminLoading, adminControl, adminInput, adminPanel, adminPrimary } from '../../components/admin/AdminUI';
+import { AdminDetailFields, AdminError, AdminLoading, adminInput, adminPanel } from '../../components/admin/AdminUI';
+import { adminControl, adminPrimary } from '../../components/admin/adminButtons';
 import StatsDialog from '../../components/statistics/StatsDialog';
 
 function Detail() {

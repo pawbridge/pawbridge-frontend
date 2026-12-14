@@ -13,7 +13,8 @@ interface CreateSku {
 }
 import { AdminPageHeader } from '../../components/layout/AdminLayout';
 import AdminProductImage from '../../components/admin/AdminProductImage';
-import { AdminError, AdminLoading, adminControl, adminInput, adminPanel, adminPrimary } from '../../components/admin/AdminUI';
+import { AdminError, AdminLoading, adminInput, adminPanel } from '../../components/admin/AdminUI';
+import { adminControl, adminPrimary } from '../../components/admin/adminButtons';
 
 // 선택된 옵션 값으로부터 SKU 조합 생성
 function generateSkuCombinations(selectedOptionGroups: Map<number, number[]>): Array<number[]> {

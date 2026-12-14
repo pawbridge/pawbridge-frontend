@@ -3,7 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { getShelters } from '../../api/shelter.api';
 import { AdminShelterPageHeader } from '../../components/shelters/ShelterUI';
-import { AdminEmpty, AdminError, AdminLoading, AdminPagination, AdminRecord, adminControl, adminInput, adminPanel, adminPrimary } from '../../components/admin/AdminUI';
+import { AdminEmpty, AdminError, AdminLoading, AdminPagination, AdminRecord, adminInput, adminPanel } from '../../components/admin/AdminUI';
+import { adminControl, adminPrimary } from '../../components/admin/adminButtons';
 
 function ShelterList() {
   const [params, setParams] = useSearchParams();

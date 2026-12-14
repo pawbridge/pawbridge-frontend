@@ -8,7 +8,8 @@ import { getAnimalStatusStats } from '../../api/animalStats.api';
 import { AdminPageHeader } from '../../components/layout/AdminLayout';
 import AdminTrend from '../../components/admin/AdminTrend';
 import AdminVisitStatistics from '../../components/visits/AdminVisitStatistics';
-import { AdminError, AdminLoading, AdminPagination, adminControl, adminInput, adminPanel, adminPrimary } from '../../components/admin/AdminUI';
+import { AdminError, AdminLoading, AdminPagination, adminInput, adminPanel } from '../../components/admin/AdminUI';
+import { adminControl, adminPrimary } from '../../components/admin/adminButtons';
 import { adminTrendChanges, fillAdminDays, kstToday, separateAdminPreviousDay, shiftDay, validAdminRange } from '../../lib/adminStatistics';
 
 type Area = 'animals' | 'members' | 'shelters' | 'community' | 'visits';

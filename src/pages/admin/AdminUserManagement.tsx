@@ -6,7 +6,8 @@ import type { AdminUserListItem, UserRole } from '../../types/user.types';
 import { AdminPageHeader } from '../../components/layout/AdminLayout';
 import AdminUserEditDialog from '../../components/admin/AdminUserEditDialog';
 import StatsDialog from '../../components/statistics/StatsDialog';
-import { AdminEmpty, AdminError, AdminLoading, AdminPagination, AdminRecord, adminControl, adminInput, adminPanel, adminPrimary } from '../../components/admin/AdminUI';
+import { AdminEmpty, AdminError, AdminLoading, AdminPagination, AdminRecord, adminInput, adminPanel } from '../../components/admin/AdminUI';
+import { adminControl, adminDanger, adminPrimary } from '../../components/admin/adminButtons';
 import { adminDate, userRoleLabels } from '../../lib/adminUsers';
 
 export default function AdminUserManagement() {
@@ -44,14 +45,14 @@ export default function AdminUserManagement() {
         <AdminRecord key={member.userId} title={member.name} description={member.email} meta={`가입 ${adminDate(member.createdAt)}${member.nickname ? ' · ' + member.nickname : ''}`} status={<span className="inline-flex rounded-full bg-stone-100 px-3 py-2 text-xs dark:bg-stone-800">{userRoleLabels[member.role]}</span>}>
           <Link className={adminControl} to={`/admin/users/${member.userId}`}>상세 보기</Link>
           <button className={adminControl} onClick={() => setEditing(member)}>수정</button>
-          <button className={adminControl} onClick={() => { deletion.reset(); setDeleting(member); }}>삭제</button>
+          <button className={adminDanger} onClick={() => { deletion.reset(); setDeleting(member); }}>삭제</button>
         </AdminRecord>)}</ul>}
       <AdminPagination page={visiblePage} total={totalPages} onChange={setPage} />
     </>}
     {editing && <AdminUserEditDialog member={editing} onClose={() => setEditing(null)} onSaved={() => setMessage('회원 정보가 수정되었습니다.')} />}
     {deleting && <StatsDialog compact title="회원을 삭제하시겠어요?" busy={deletion.isPending || recovering} onClose={() => setDeleting(null)}>
       <div className="space-y-4 text-sm"><p className="break-words font-medium">{deleting.name} · {userRoleLabels[deleting.role]}</p><p className="break-all text-brand-muted dark:text-stone-300">{deleting.email}</p><p>회원 삭제는 되돌릴 수 없습니다. 대상 회원을 다시 확인해 주세요.</p>
-      {deletion.isError ? <><p role="alert" className="text-red-700 dark:text-red-300">삭제 결과를 확인하지 못했습니다. 중복 요청하지 말고 최신 목록에서 처리 결과를 확인해 주세요.</p>{recoveryFailed && <p role="alert">최신 목록 조회에 실패했습니다. 잠시 후 다시 확인해 주세요.</p>}<button className={adminPrimary} disabled={recovering} onClick={async () => { setRecovering(true); setRecoveryFailed(false); const result = await query.refetch(); setRecovering(false); if (result.isError) setRecoveryFailed(true); else setDeleting(null); }}>최신 목록 확인</button></> : <div className="flex flex-wrap justify-end gap-3"><button className={adminControl} disabled={deletion.isPending} onClick={() => setDeleting(null)}>취소</button><button className={adminPrimary} disabled={deletion.isPending} onClick={() => deletion.mutate(deleting)}>{deletion.isPending ? '삭제 중…' : '삭제'}</button></div>}
+      {deletion.isError ? <><p role="alert" className="text-red-700 dark:text-red-300">삭제 결과를 확인하지 못했습니다. 중복 요청하지 말고 최신 목록에서 처리 결과를 확인해 주세요.</p>{recoveryFailed && <p role="alert">최신 목록 조회에 실패했습니다. 잠시 후 다시 확인해 주세요.</p>}<button className={adminPrimary} disabled={recovering} onClick={async () => { setRecovering(true); setRecoveryFailed(false); const result = await query.refetch(); setRecovering(false); if (result.isError) setRecoveryFailed(true); else setDeleting(null); }}>최신 목록 확인</button></> : <div className="flex flex-wrap justify-end gap-3"><button className={adminControl} disabled={deletion.isPending} onClick={() => setDeleting(null)}>취소</button><button className={adminDanger} disabled={deletion.isPending} onClick={() => deletion.mutate(deleting)}>{deletion.isPending ? '삭제 중…' : '삭제'}</button></div>}
       </div>
     </StatsDialog>}
   </>;

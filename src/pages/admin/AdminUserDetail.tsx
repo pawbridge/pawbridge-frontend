@@ -4,7 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { getAdminUserById } from '../../api/user.api';
 import { AdminPageHeader } from '../../components/layout/AdminLayout';
 import AdminUserEditDialog from '../../components/admin/AdminUserEditDialog';
-import { AdminDetailFields, AdminError, AdminLoading, adminControl, adminPanel, adminPrimary } from '../../components/admin/AdminUI';
+import { AdminDetailFields, AdminError, AdminLoading, adminPanel } from '../../components/admin/AdminUI';
+import { adminControl, adminPrimary } from '../../components/admin/adminButtons';
 import { adminDate, userRoleLabels } from '../../lib/adminUsers';
 
 export default function AdminUserDetail() {
