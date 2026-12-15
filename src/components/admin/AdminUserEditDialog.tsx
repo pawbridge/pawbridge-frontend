@@ -5,7 +5,8 @@ import type { AdminUserListItem, UpdateUserRequest, UserRole } from '../../types
 import { userRoleLabels, validateAdminUser } from '../../lib/adminUsers';
 import { getApiErrorMessage } from '../../lib/apiError';
 import StatsDialog from '../statistics/StatsDialog';
-import { adminControl, adminInput, adminPrimary } from './AdminUI';
+import { adminInput } from './AdminUI';
+import { adminControl, adminPrimary } from './adminButtons';
 
 export default function AdminUserEditDialog({ member, onClose, onSaved }: { member: AdminUserListItem; onClose: () => void; onSaved: () => void }) {
   const client = useQueryClient();

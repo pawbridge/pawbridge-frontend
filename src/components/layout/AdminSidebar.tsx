@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { logoutWithoutWaiting } from '../../api/auth.api';
 import { adminNavigation, currentAdminPath } from '../../lib/adminNavigation';
-import { adminControl } from '../admin/AdminUI';
+import { adminControl } from '../admin/adminButtons';
 
 export default function AdminSidebar({ mobile = false, onNavigate }: { subdued?: boolean; mobile?: boolean; onNavigate?: () => void }) {
   const { pathname } = useLocation();

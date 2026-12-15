@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import AdminSidebar from './AdminSidebar';
 import StatsDialog from '../statistics/StatsDialog';
-import { adminControl } from '../admin/AdminUI';
+import { adminControl } from '../admin/adminButtons';
 import { adminSection } from '../../lib/adminNavigation';
 import ManagementBreadcrumb from '../common/ManagementBreadcrumb';
 import ErrorBoundary from '../common/ErrorBoundary';

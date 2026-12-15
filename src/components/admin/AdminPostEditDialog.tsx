@@ -3,7 +3,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { updatePost } from '../../api/post.api';
 import type { PostResponse, UpdatePostRequest } from '../../types/api.types';
 import StatsDialog from '../statistics/StatsDialog';
-import { adminControl, adminInput, adminPrimary } from './AdminUI';
+import { adminInput } from './AdminUI';
+import { adminControl, adminPrimary } from './adminButtons';
 
 export default function AdminPostEditDialog({ post, onClose }: { post: PostResponse; onClose: () => void }) {
   const queryClient = useQueryClient();
