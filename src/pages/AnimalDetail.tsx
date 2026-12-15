@@ -17,6 +17,8 @@ import { isMissingResponse, useNotFoundNoindex } from '../components/seo/useNotF
 import { usePageText } from '../components/seo/usePageText';
 import { animalPageText } from '../lib/seoDetail';
 import Badge from '../components/common/Badge';
+import Button from '../components/common/Button';
+import { buttonClass } from '../lib/button';
 
 const dateLabel = (date?: string) => date ? date.slice(0, 10).replace(/-/g, '.') : null;
 const errorMessage = (error: unknown, fallback: string) =>
@@ -130,8 +132,8 @@ export default function AnimalDetail() {
       <h1 className="text-2xl font-bold">동물 정보를 볼 수 없습니다</h1>
       <p className="mt-3 text-gray-600 dark:text-gray-300">잠시 후 다시 시도하거나 목록으로 돌아가 주세요.</p>
       <div className="mt-6 flex justify-center gap-3">
-        <button onClick={() => void refetch()} className="min-h-11 rounded-lg bg-brand px-5 font-semibold text-brand-contrast">다시 시도</button>
-        <button onClick={returnToSearch} className="min-h-11 rounded-lg border border-border-light px-5 dark:border-gray-700">목록으로</button>
+        <Button onClick={() => void refetch()}>다시 시도</Button>
+        <Button variant="secondary" onClick={returnToSearch}>목록으로</Button>
       </div>
     </main>
   );
@@ -179,13 +181,13 @@ export default function AnimalDetail() {
             <h1 className="break-words text-[28px] font-bold leading-tight tracking-tight sm:text-4xl">{animal.breed || '품종 정보 없음'}</h1>
             {noticeNo && <p className="mt-3 break-all text-sm text-gray-600 dark:text-gray-300">공고번호 {noticeNo}</p>}
             <div className="mt-7 flex flex-wrap gap-3">
-              <button type="button" onClick={handleFavorite} disabled={favoriteMutation.isPending || (!!user && favoriteQuery.isLoading)} aria-pressed={!!favoriteQuery.data} className="min-h-12 flex-1 rounded-lg border border-border-light px-5 text-sm font-semibold sm:flex-none hover:bg-gray-50 disabled:opacity-50 dark:border-border-dark dark:hover:bg-gray-800">
+              <Button variant="secondary" size="medium" onClick={handleFavorite} disabled={favoriteMutation.isPending || (!!user && favoriteQuery.isLoading)} aria-pressed={!!favoriteQuery.data} className="flex-1 sm:flex-none">
                 {favoriteMutation.isPending ? '변경 중…' : favoriteQuery.isError ? '관심 상태 다시 확인' : favoriteQuery.data ? '관심 동물에서 삭제' : '관심 동물에 추가'}
-              </button>
-              <button type="button" onClick={() => void handleShare()} className="min-h-12 flex-1 rounded-lg border border-border-light px-5 text-sm font-semibold sm:flex-none hover:bg-gray-50 dark:border-border-dark dark:hover:bg-gray-800">공유하기</button>
+              </Button>
+              <Button variant="secondary" size="medium" onClick={() => void handleShare()} className="flex-1 sm:flex-none">공유하기</Button>
             </div>
             {actionMessage && <p role="status" className="mt-3 text-sm">{actionMessage}</p>}
-            {isMyAnimal && <Link to={`/animals/${id}/edit`} state={{ from: fromMyPage ? 'mypage' : undefined, tab: previousTab }} className="mt-3 inline-flex min-h-11 items-center rounded-lg border border-border-light px-4 text-sm font-semibold dark:border-gray-700">등록 정보 수정</Link>}
+            {isMyAnimal && <Link to={`/animals/${id}/edit`} state={{ from: fromMyPage ? 'mypage' : undefined, tab: previousTab }} className={buttonClass({ variant: 'secondary', className: 'mt-3' })}>등록 정보 수정</Link>}
             <section className="mt-8 rounded-2xl border border-border-light p-5 sm:p-6 dark:border-border-dark">
               <h2 className="text-lg font-bold">기본 정보</h2>
               <dl className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2">
@@ -236,19 +238,19 @@ export default function AnimalDetail() {
             </dl>
           </section>
         </div>
-        <button type="button" onClick={returnToSearch} className="mt-8 min-h-12 w-full rounded-lg bg-brand px-6 font-semibold text-brand-contrast sm:w-auto">{returnButtonLabel}</button>
+        <Button size="medium" onClick={returnToSearch} className="mt-8 w-full sm:w-auto">{returnButtonLabel}</Button>
         <section aria-labelledby="similar-animals-title" className="mt-14 border-t border-border-light pt-10 dark:border-border-dark">
           <h2 id="similar-animals-title" className="mb-6 text-xl font-bold">비슷한 동물</h2>
           {similarQuery.isPending && <p role="status" className="rounded-2xl border border-border-light p-6 text-sm text-brand-muted dark:border-border-dark dark:text-gray-300">비슷한 동물을 불러오는 중입니다…</p>}
           {similarQuery.isError && <div className="mb-4 rounded-2xl border border-border-light p-6 dark:border-border-dark">
             <p role="alert" className="text-sm">비슷한 동물을 아직 준비하지 못했어요. 새로 등록된 공고는 반영까지 시간이 걸릴 수 있어요.</p>
-            <button type="button" onClick={() => void similarQuery.refetch()} disabled={similarQuery.isFetching} className="mt-4 min-h-11 rounded-lg border border-border-light px-5 text-sm font-semibold hover:bg-gray-50 disabled:opacity-50 dark:border-border-dark dark:hover:bg-gray-800">
+            <Button variant="secondary" onClick={() => void similarQuery.refetch()} disabled={similarQuery.isFetching} className="mt-4">
               {similarQuery.isFetching ? '다시 불러오는 중…' : '다시 시도'}
-            </button>
+            </Button>
           </div>}
           {!similarQuery.isPending && !similarQuery.isError && !similarQuery.data?.length && <div className="rounded-2xl border border-border-light p-6 dark:border-border-dark">
             <p className="text-sm text-brand-muted dark:text-gray-300">비슷한 동물이 없습니다.</p>
-            <Link to={searchReturnTo} className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-border-light px-5 text-sm font-semibold hover:bg-gray-50 dark:border-border-dark dark:hover:bg-gray-800">동물 검색</Link>
+            <Link to={searchReturnTo} className={buttonClass({ variant: 'secondary', className: 'mt-4' })}>동물 검색</Link>
           </div>}
           {!!similarQuery.data?.length && <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {similarQuery.data.slice(0, 6).map(item => <AnimalCardSimple key={item.id} animal={item} searchReturnTo={searchReturnTo} />)}

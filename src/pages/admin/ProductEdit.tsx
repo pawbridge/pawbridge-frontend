@@ -6,7 +6,8 @@ import type { Product, UpdateProductRequest, UpdateSku, CategoryResponse, Produc
 import { AdminPageHeader } from '../../components/layout/AdminLayout';
 import AdminProductImage from '../../components/admin/AdminProductImage';
 import AdminDeleteDialog from '../../components/admin/AdminDeleteDialog';
-import { AdminError, AdminLoading, adminControl, adminInput, adminPanel, adminPrimary } from '../../components/admin/AdminUI';
+import { AdminError, AdminLoading, adminInput, adminPanel } from '../../components/admin/AdminUI';
+import { adminControl, adminPrimary, adminDanger } from '../../components/admin/adminButtons';
 import { adminProductLabels } from '../../lib/adminMarket';
 
 export default function ProductEdit() {
@@ -195,7 +196,7 @@ export default function ProductEdit() {
         <section className={`${adminPanel} space-y-4 xl:sticky xl:top-6`}><h2 className="text-xl font-bold">대표 이미지</h2>
           <AdminProductImage preview={imagePreview} onChange={handleImageChange} onRemove={handleRemoveImage} />
           {notice && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{notice}</p>}
-          <div className="flex flex-wrap gap-2"><button type="submit" className={adminPrimary}>{busy ? '저장 중…' : '변경 저장'}</button><button type="button" className={adminControl} onClick={() => navigate('/admin/products')}>취소</button><button type="button" className={`${adminControl} text-red-700 dark:!text-red-300`} onClick={() => setShowDeleteModal(true)}>상품 삭제</button></div>
+          <div className="flex flex-wrap gap-2"><button type="submit" className={adminPrimary}>{busy ? '저장 중…' : '변경 저장'}</button><button type="button" className={adminControl} onClick={() => navigate('/admin/products')}>취소</button><button type="button" className={adminDanger} onClick={() => setShowDeleteModal(true)}>상품 삭제</button></div>
         </section>
       </fieldset>
     </form>}

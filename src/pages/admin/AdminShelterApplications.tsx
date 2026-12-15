@@ -5,7 +5,8 @@ import type { ApplicationStatus } from '../../api/shelter.api';
 import { useAuthStore } from '../../store/authStore';
 import { AdminShelterPageHeader, Status } from '../../components/shelters/ShelterUI';
 import { labels, date } from '../../components/shelters/shelterApplicationDisplay';
-import { AdminEmpty, AdminError, AdminLoading, AdminPagination, AdminRecord, adminControl, adminPrimary } from '../../components/admin/AdminUI';
+import { AdminEmpty, AdminError, AdminLoading, AdminPagination, AdminRecord } from '../../components/admin/AdminUI';
+import { adminControl, adminPrimary } from '../../components/admin/adminButtons';
 
 export default function AdminShelterApplications() {
   const location = useLocation();

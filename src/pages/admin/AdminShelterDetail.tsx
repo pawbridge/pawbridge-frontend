@@ -4,7 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { getShelter, getShelterMembers } from '../../api/shelter.api';
 import { useAuthStore } from '../../store/authStore';
 import { AdminShelterPageHeader } from '../../components/shelters/ShelterUI';
-import { AdminDetailFields, AdminEmpty, AdminError, AdminLoading, AdminPagination, AdminRecord, adminControl, adminPanel } from '../../components/admin/AdminUI';
+import { AdminDetailFields, AdminEmpty, AdminError, AdminLoading, AdminPagination, AdminRecord, adminPanel } from '../../components/admin/AdminUI';
+import { adminControl } from '../../components/admin/adminButtons';
 
 function Detail() {
   const { registration = '' } = useParams();

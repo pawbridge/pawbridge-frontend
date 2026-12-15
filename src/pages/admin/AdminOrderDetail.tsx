@@ -5,7 +5,8 @@ import { getAdminOrderById, updateOrderStatus, updateDeliveryStatus } from '../.
 import type { AdminOrderDetail as Order, OrderStatus, DeliveryStatus } from '../../types/api.types';
 import { AdminPageHeader } from '../../components/layout/AdminLayout';
 import StatsDialog from '../../components/statistics/StatsDialog';
-import { AdminDetailFields, AdminError, AdminLoading, adminControl, adminInput, adminPanel, adminPrimary } from '../../components/admin/AdminUI';
+import { AdminDetailFields, AdminError, AdminLoading, adminInput, adminPanel } from '../../components/admin/AdminUI';
+import { adminControl, adminPrimary } from '../../components/admin/adminButtons';
 import { adminOrderLabels, adminDeliveryLabels } from '../../lib/adminMarket';
 import { adminDate } from '../../lib/adminUsers';
 

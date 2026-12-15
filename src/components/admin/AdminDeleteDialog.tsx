@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import StatsDialog from '../statistics/StatsDialog';
-import { adminControl, adminPrimary } from './AdminUI';
+import { adminControl, adminPrimary, adminDanger } from './adminButtons';
 
 export default function AdminDeleteDialog({ name, run, refresh, onClose }: { name: string; run: () => Promise<unknown>; refresh: () => Promise<unknown>; onClose: () => void }) {
   const lock = useRef(false);
@@ -32,7 +32,7 @@ export default function AdminDeleteDialog({ name, run, refresh, onClose }: { nam
       {refreshFailed && <p role="alert" className="text-sm text-red-700 dark:text-red-300">최신 정보 조회에 실패했습니다. 잠시 후 다시 확인해 주세요.</p>}
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={busy} onClick={onClose} className={adminControl}>취소</button>
-        {uncertain ? <button type="button" disabled={busy} onClick={recover} className={adminPrimary}>최신 목록 확인</button> : <button type="button" disabled={busy} onClick={execute} className={`${adminPrimary} !bg-red-100 !text-red-800 dark:!text-red-300 dark:!bg-red-950`}>{busy ? '삭제 중…' : '삭제'}</button>}
+        {uncertain ? <button type="button" disabled={busy} onClick={recover} className={adminPrimary}>최신 목록 확인</button> : <button type="button" disabled={busy} onClick={execute} className={adminDanger}>{busy ? '삭제 중…' : '삭제'}</button>}
       </div>
     </div>
   </StatsDialog>;

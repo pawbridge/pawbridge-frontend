@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getAllPosts } from '../api/community.api';
 import { useAuthStore } from '../store/authStore';
 import Pagination from '../components/common/Pagination';
+import Button from '../components/common/Button';
 import ImageIcon from '../assets/icons/material-symbols/image.svg?react';
 import LockIcon from '../assets/icons/material-symbols/lock.svg?react';
 
@@ -80,12 +81,9 @@ export default function AdoptionList() {
             <LockIcon aria-hidden="true" className="icon text-lg" />
             <span>로그인이 필요한 서비스입니다.</span>
           </div>
-          <button
-            onClick={handleWriteClick}
-            className="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-brand text-brand-contrast text-sm font-bold leading-normal tracking-[0.015em] hover:opacity-90 transition-opacity"
-          >
-            <span className="truncate">작성하기</span>
-          </button>
+          <Button onClick={handleWriteClick} className="min-w-[84px]">
+            작성하기
+          </Button>
         </div>
       </div>
 

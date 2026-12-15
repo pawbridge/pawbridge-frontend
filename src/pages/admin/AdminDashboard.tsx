@@ -2,7 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { AdminPageHeader } from '../../components/layout/AdminLayout';
 import { getTotalUserCount, getDailySignupStats, getDailyAnimalStats, getTodayPostCount } from '../../api/stats.api';
-import { AdminError, AdminLoading, adminControl, adminPanel, adminPrimary } from '../../components/admin/AdminUI';
+import { AdminError, AdminLoading, adminPanel } from '../../components/admin/AdminUI';
+import { adminControl, adminPrimary } from '../../components/admin/adminButtons';
 import AdminTrend from '../../components/admin/AdminTrend';
 import { fillAdminDays, kstToday, shiftDay } from '../../lib/adminStatistics';
 

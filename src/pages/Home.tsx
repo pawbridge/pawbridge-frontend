@@ -11,6 +11,7 @@ import { defaultAnimalSearch, writeAnimalSearch } from '../lib/animalSearch';
 import HomeAnimalCard from '../components/home/HomeAnimalCard';
 import HomeVideoSection from '../components/home/HomeVideoSection';
 import AnimalChatbot from '../components/common/AnimalChatbot';
+import Button from '../components/common/Button';
 import { useAuthStore } from '../store/authStore';
 import { canSeePetMarket } from '../lib/petMarket';
 
@@ -69,7 +70,7 @@ export default function Home() {
                 </select>
               </label>
             </div>
-            <button type="submit" className={`mt-4 min-h-12 w-full rounded-lg bg-brand px-4 py-3 text-sm font-bold text-brand-contrast transition-colors hover:bg-brand-hover ${focus}`}>동물 찾아보기</button>
+            <Button type="submit" size="medium" className="mt-4 w-full">동물 찾아보기</Button>
           </form>
         </div>
         <figure className="relative min-w-0">
