@@ -4,6 +4,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createPost } from '../api/community.api';
 import type { BoardType } from '../types/api.types';
 import { getApiErrorMessage } from '../lib/apiError';
+import { buttonClass } from '../lib/button';
+import Button from '../components/common/Button';
 import AddPhotoAlternateIcon from '../assets/icons/material-symbols/add_photo_alternate.svg?react';
 import CloseIcon from '../assets/icons/material-symbols/close.svg?react';
 import ImageIcon from '../assets/icons/material-symbols/image.svg?react';
@@ -154,17 +156,18 @@ export default function CommunityCreate() {
               <div className="flex flex-col sm:flex-row justify-end items-center gap-4 pt-6 border-t border-gray-200 dark:border-gray-700">
                 <Link
                   to="/community"
-                  className="w-full sm:w-auto flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-6 bg-gray-100 dark:bg-gray-700 text-brand-ink dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors text-base font-bold leading-normal"
+                  className={buttonClass({ variant: 'secondary', size: 'medium', className: 'w-full sm:w-auto min-w-[84px]' })}
                 >
-                  <span className="truncate">취소</span>
+                  취소
                 </Link>
-                <button
+                <Button
+                  size="medium"
                   onClick={handleSubmit}
                   disabled={createPostMutation.isPending}
-                  className="w-full sm:w-auto flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-6 bg-brand text-brand-contrast hover:bg-brand-hover transition-colors text-base font-bold leading-normal disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full sm:w-auto min-w-[84px]"
                 >
-                  <span className="truncate">{createPostMutation.isPending ? '등록 중...' : '등록'}</span>
-                </button>
+                  {createPostMutation.isPending ? '등록 중...' : '등록'}
+                </Button>
               </div>
             </div>
           </div>
@@ -284,18 +287,19 @@ export default function CommunityCreate() {
 
             {/* Action Buttons */}
             <div className="flex justify-end gap-4 pt-6">
-              <button
+              <Button
+                size="medium"
                 onClick={handleSubmit}
                 disabled={createPostMutation.isPending}
-                className="flex min-w-[120px] items-center justify-center rounded-lg h-12 px-6 bg-brand text-brand-contrast text-base font-bold hover:bg-brand-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="min-w-[120px]"
               >
-                <span>{createPostMutation.isPending ? '등록 중...' : '등록하기'}</span>
-              </button>
+                {createPostMutation.isPending ? '등록 중...' : '등록하기'}
+              </Button>
               <Link
                 to="/community"
-                className="flex min-w-[120px] items-center justify-center rounded-lg h-12 px-6 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 text-base font-bold hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+                className={buttonClass({ variant: 'secondary', size: 'medium', className: 'min-w-[120px]' })}
               >
-                <span>취소</span>
+                취소
               </Link>
             </div>
           </div>

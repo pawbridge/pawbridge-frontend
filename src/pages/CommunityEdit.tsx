@@ -4,6 +4,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getPost, updatePost } from '../api/community.api';
 import { useAuthStore } from '../store/authStore';
 import { getApiErrorMessage } from '../lib/apiError';
+import { buttonClass } from '../lib/button';
+import Button from '../components/common/Button';
 import AddPhotoAlternateIcon from '../assets/icons/material-symbols/add_photo_alternate.svg?react';
 import CloseIcon from '../assets/icons/material-symbols/close.svg?react';
 
@@ -211,18 +213,19 @@ export default function CommunityEdit() {
 
             {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row justify-end items-center gap-4 pt-6 border-t border-gray-200 dark:border-gray-700">
-              <button
+              <Button
+                size="medium"
                 onClick={handleSubmit}
                 disabled={updatePostMutation.isPending}
-                className="w-full sm:w-auto flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-6 bg-brand text-brand-contrast hover:bg-brand-hover transition-colors text-base font-bold leading-normal disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full sm:w-auto min-w-[84px]"
               >
-                <span className="truncate">{updatePostMutation.isPending ? '수정 중...' : '수정완료'}</span>
-              </button>
+                {updatePostMutation.isPending ? '수정 중...' : '수정완료'}
+              </Button>
               <Link
                 to={`/community/${postId}`}
-                className="w-full sm:w-auto flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-6 bg-gray-100 dark:bg-gray-700 text-brand-ink dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors text-base font-bold leading-normal"
+                className={buttonClass({ variant: 'secondary', size: 'medium', className: 'w-full sm:w-auto min-w-[84px]' })}
               >
-                <span className="truncate">취소</span>
+                취소
               </Link>
             </div>
           </div>
