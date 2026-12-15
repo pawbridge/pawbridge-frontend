@@ -124,6 +124,19 @@ export function travelPlaceCountLabel(value: number | null | undefined): string 
   return isPlaceCount(value) ? `장소 ${value.toLocaleString('ko-KR')}곳` : null;
 }
 
+const companionAreaLabels: Record<string, string> = { ALL: '전 구역 동반', PARTIAL: '일부 구역 동반' };
+const breedRuleLabels: Record<string, string> = { ALL_BREEDS: '전 견종', CONDITIONAL: '견종 조건 있음' };
+
+// 목록 카드의 동반 배지 문구(Figma 105 B안). 동반 구역을 모르면 견종보다 "확인 필요"를 먼저 알린다.
+// 칸이 없는 예전 API(undefined)에서는 모든 카드에 "확인 필요"가 붙지 않게 배지를 빼 둔다.
+export function travelCompanionBadges(place: Pick<TravelPlace, 'companionArea' | 'breedRule'>): string[] {
+  if (place.companionArea === undefined) return [];
+  const area = place.companionArea ? companionAreaLabels[place.companionArea] : undefined;
+  if (!area) return ['동반 조건 확인 필요'];
+  const breed = place.breedRule ? breedRuleLabels[place.breedRule] : undefined;
+  return breed ? [area, breed] : [area];
+}
+
 export function travelTotalPlaceCount(items: TravelRegion[]): number | null {
   if (!items.length || !items.every(item => isPlaceCount(item.placeCount))) return null;
   return items.reduce((total, item) => total + (item.placeCount ?? 0), 0);
