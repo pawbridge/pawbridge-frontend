@@ -5,12 +5,14 @@ import { useQuery } from '@tanstack/react-query';
 import { getTodayAnimalStats, getAnimalStatusStats, getRegionalAnimalStats } from '../api/animalStats.api';
 import RegionalAnimalStats from '../components/statistics/RegionalAnimalStats';
 import StatsDialog from '../components/statistics/StatsDialog';
+import Button from '../components/common/Button';
 import { kstToday, periodStart, validateDateRange } from '../components/statistics/regionalStats';
 
+// 기간 선택 칩에만 쓴다. 다시 시도와 기간 적용 같은 일반 버튼은 공통 Button을 쓴다.
 const control = 'min-h-11 rounded-lg border border-border-light px-4 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-focus dark:border-border-dark';
 
 function QueryError({ retry }: { retry: () => void }) {
-  return <div role="alert" className="rounded-xl border border-border-light p-5 dark:border-border-dark"><p>현황을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p><button type="button" onClick={retry} className={`${control} mt-3`}>다시 시도</button></div>;
+  return <div role="alert" className="rounded-xl border border-border-light p-5 dark:border-border-dark"><p>현황을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p><Button variant="secondary" onClick={retry} className="mt-3">다시 시도</Button></div>;
 }
 
 export default function AnimalStats() {
@@ -49,7 +51,7 @@ export default function AnimalStats() {
         <div className="grid grid-cols-3 divide-x divide-border-light overflow-hidden rounded-xl border border-border-light bg-card-light dark:divide-border-dark dark:border-border-dark dark:bg-card-dark">
           {todayCards.map(card => <div key={card.label} className="px-2 py-5 text-center sm:p-6"><p className="text-xs text-gray-600 sm:text-sm dark:text-gray-300">{card.label}</p><p className="mt-2 text-xl font-bold sm:text-3xl">{card.failed ? <span className="text-xs">조회 실패</span> : card.loading ? <span aria-label="불러오는 중">—</span> : <>{card.value?.toLocaleString() ?? '—'}<span className="ml-1 text-xs font-normal sm:text-sm">{card.unit}</span></>}</p></div>)}
         </div>
-        {(todayQuery.isError || recentQuery.isError) && <button type="button" className={`${control} mt-3`} onClick={() => { void todayQuery.refetch(); void recentQuery.refetch(); }}>오늘 현황 다시 시도</button>}
+        {(todayQuery.isError || recentQuery.isError) && <Button variant="secondary" className="mt-3" onClick={() => { void todayQuery.refetch(); void recentQuery.refetch(); }}>오늘 현황 다시 시도</Button>}
         <p className="mt-3 text-xs text-gray-600 dark:text-gray-300">비율은 최근 30일({recentStart} ~ {today}) 구조 동물 전체 중 현재 입양·안락사 상태의 비율입니다. 보호 중인 동물도 분모에 포함하며, 이후 상태 변경에 따라 달라집니다.</p>
       </section>
 
@@ -82,7 +84,7 @@ export default function AnimalStats() {
       <form noValidate onSubmit={event => { event.preventDefault(); const error = validateDateRange(draft.start, draft.end, today); setDateError(error); if (!error) { setRange(draft); setPeriod('custom'); setEditingDates(false); } }}>
         <div className="grid gap-4 sm:grid-cols-2">{([{ key: 'start', label: '시작일' }, { key: 'end', label: '종료일' }] as const).map(field => <label key={field.key} className="flex min-w-0 flex-col gap-2 text-sm font-medium">{field.label}<input type="date" value={draft[field.key]} max={today} aria-invalid={!!dateError} aria-describedby={dateError ? 'date-error' : undefined} onChange={event => { setDraft({ ...draft, [field.key]: event.target.value }); setDateError(''); }} className="min-h-11 min-w-0 rounded-lg border-border-light bg-card-light text-text-light focus:border-brand-focus focus:ring-brand-focus dark:border-border-dark dark:bg-card-dark dark:text-text-dark" /></label>)}</div>
         {dateError && <p id="date-error" role="alert" className="mt-3 text-sm text-red-700 dark:text-red-300">{dateError}</p>}
-        <div className="mt-6 flex justify-end gap-2"><button type="button" className={control} onClick={() => setEditingDates(false)}>취소</button><button type="submit" className={`${control} border-brand bg-brand text-brand-contrast`}>기간 적용</button></div>
+        <div className="mt-6 flex justify-end gap-2"><Button variant="secondary" onClick={() => setEditingDates(false)}>취소</Button><Button type="submit">기간 적용</Button></div>
       </form>
     </StatsDialog>}
   </>;

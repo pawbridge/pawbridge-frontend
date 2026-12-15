@@ -5,9 +5,9 @@ import { terrainBand, terrainColor, terrainBreaks, buildRegionRows, normalizeReg
 import StatsDialog from './StatsDialog';
 import RegionalMapGeography from './RegionalMapGeography';
 import { useIsDark } from '../../lib/theme';
+import Button from '../common/Button';
 
 const mapCenter: [number, number] = [127.7, 35.95];
-const buttonClass = 'text-text-light dark:text-text-dark min-h-11 rounded-lg border border-border-light px-4 text-sm font-semibold transition-colors hover:bg-brand-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-focus disabled:opacity-40 dark:border-border-dark';
 
 export default function RegionalAnimalStats({ data }: { data: RegionalStats[] }) {
   const rows = useMemo(() => buildRegionRows(data), [data]);
@@ -53,7 +53,7 @@ export default function RegionalAnimalStats({ data }: { data: RegionalStats[] })
           <p className="mt-1"><strong className="text-2xl">{selectedRow.count.toLocaleString()}마리</strong><span className="ml-3 text-sm">지역 집계 전체의 {total ? (selectedRow.count / total * 100).toFixed(1) : '0'}%</span></p>
           {selectedRow.count === 0 && <p className="mt-1 text-sm">선택 기간에 집계된 구조 동물이 없습니다.</p>}
         </div>
-        <button type="button" onClick={() => setSelected(null)} className={buttonClass}>선택 해제</button>
+        <Button variant="secondary" onClick={() => setSelected(null)}>선택 해제</Button>
       </div> : <><h3 className="font-bold">관심 지역을 선택해 주세요</h3><p className="mt-1 text-sm">지도 또는 지역별 비교 목록에서 지역별 구조 동물 수를 확인할 수 있어요.</p></>}
     </div>
   );
@@ -125,7 +125,7 @@ export default function RegionalAnimalStats({ data }: { data: RegionalStats[] })
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div><h3 className="text-xl font-bold">지역을 더 가까이</h3>
             <p className="mt-2 text-sm">전국 구조 동물 분포{selected ? ` · ${selected} 선택` : ''}</p></div>
-          <button type="button" onClick={() => { setPosition({ coordinates: mapCenter, zoom: 1 }); setExpanded(true); }} className={`${buttonClass} bg-white/80 dark:bg-card-dark`}>지도 크게 보기</button>
+          <Button variant="secondary" onClick={() => { setPosition({ coordinates: mapCenter, zoom: 1 }); setExpanded(true); }}>지도 크게 보기</Button>
         </div>
         {drawMap(false)}
         <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${ranges.length}, minmax(0, 1fr))` }} aria-label="구조 마릿수 색상 범례">
@@ -153,10 +153,10 @@ export default function RegionalAnimalStats({ data }: { data: RegionalStats[] })
     </div>
     {expanded && <StatsDialog title="전국 지도 확대" onClose={() => setExpanded(false)}>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" aria-label="지도 축소" disabled={position.zoom <= 1} onClick={() => setPosition(p => ({ ...p, zoom: Math.max(1, p.zoom - 0.5) }))} className={buttonClass}>−</button>
+        <Button variant="secondary" aria-label="지도 축소" disabled={position.zoom <= 1} onClick={() => setPosition(p => ({ ...p, zoom: Math.max(1, p.zoom - 0.5) }))}>−</Button>
         <output className="px-2 text-sm">{Math.round(position.zoom * 100)}%</output>
-        <button type="button" aria-label="지도 확대" disabled={position.zoom >= 3} onClick={() => setPosition(p => ({ ...p, zoom: Math.min(3, p.zoom + 0.5) }))} className={buttonClass}>+</button>
-        <button type="button" onClick={() => setPosition({ coordinates: mapCenter, zoom: 1 })} className={buttonClass}>전체 보기</button>
+        <Button variant="secondary" aria-label="지도 확대" disabled={position.zoom >= 3} onClick={() => setPosition(p => ({ ...p, zoom: Math.min(3, p.zoom + 0.5) }))}>+</Button>
+        <Button variant="secondary" onClick={() => setPosition({ coordinates: mapCenter, zoom: 1 })}>전체 보기</Button>
         <label className="ml-auto flex min-h-11 items-center gap-2 text-sm">지역 선택<select value={selected ?? ''} onChange={e => setSelected(e.target.value || null)} className="min-h-11 max-w-48 rounded-lg border-border-light bg-card-light text-text-light focus:ring-brand-focus dark:border-border-dark dark:bg-card-dark dark:text-text-dark"><option value="">전국</option>{rows.map(row => <option key={row.name} value={row.name}>{row.name}</option>)}</select></label>
       </div>
       <p className="mt-3 text-sm text-gray-600 dark:text-gray-300">확대 후 지도를 드래그하거나, 지역 선택 메뉴를 이용하세요.</p>
