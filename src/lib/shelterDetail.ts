@@ -69,3 +69,24 @@ export function shelterDetailPath(value: unknown): string | undefined {
 export function shelterDetailUrl(registration: string): string {
   return `/shelters/${encodeURIComponent(registration)}`;
 }
+
+// 같은 시설로 여러 번 등록된 보호소의 공공데이터를 백엔드가 챗봇과 같은 규칙으로 모아 정한 값(publicHours).
+export interface ShelterPublicHours {
+  weekdayOpen?: string; weekdayClose?: string; weekendOpen?: string; weekendClose?: string;
+  closedDays?: string[]; yearRound?: boolean;
+}
+export interface ShelterHoursRows { weekday: string; weekend: string; closedDays: string }
+
+const noHours = '등록된 정보가 없어요';
+const range = (open?: string, close?: string) => open && close ? `${open} – ${close}` : noHours;
+
+// 값이 없으면 등록 건 원문(publicInformation)으로 돌아가지 않는다. 원문의 00:00~24:00이나 휴무일 "0"은
+// 백엔드가 없는 값으로 본 것이라 다시 보여 주면 모아 정한 규칙과 어긋난다.
+export function shelterHoursRows(hours?: ShelterPublicHours): ShelterHoursRows {
+  const closed = hours?.closedDays || [];
+  return {
+    weekday: range(hours?.weekdayOpen, hours?.weekdayClose),
+    weekend: closed.includes('토요일') && closed.includes('일요일') ? '휴무' : range(hours?.weekendOpen, hours?.weekendClose),
+    closedDays: closed.length ? closed.join(', ') : hours?.yearRound ? '연중무휴 (방문 전 전화로 확인해 주세요)' : noHours,
+  };
+}

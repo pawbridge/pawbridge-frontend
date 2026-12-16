@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readShelterAnimals, writeShelterAnimals, shelterAnimalRequest, shelterLastValidPage, shelterPageCount, shelterDetailReturnTo, shelterDetailPath, shelterDetailUrl } from '../src/lib/shelterDetail.ts';
+import { readShelterAnimals, writeShelterAnimals, shelterAnimalRequest, shelterLastValidPage, shelterPageCount, shelterDetailReturnTo, shelterDetailPath, shelterDetailUrl, shelterHoursRows } from '../src/lib/shelterDetail.ts';
+import type { ShelterHoursRows, ShelterPublicHours } from '../src/lib/shelterDetail.ts';
 import { readShelterView, saveShelterView } from '../src/lib/shelterViewSnapshot.ts';
 
 test('보호소 상세는 기간 전체 보호중 동물을 12마리씩 조회한다', () => {
@@ -50,4 +51,18 @@ test('복귀 스크롤과 펼친 보호현황은 진입 기록별로 보존하�
   assert.deepEqual(readShelterView('origin')!.expanded, [59]);
   for (let i = 0; i < 20; i++) saveShelterView(`entry-${i}`, { scrollY: i });
   assert.equal(readShelterView('origin'), undefined);
+});
+test('운영시간 카드는 같은 시설을 모아 정한 값을 줄마다 적고, 값이 없으면 원문 대신 없음으로 적는다', () => {
+  const none = '등록된 정보가 없어요';
+  const cases: [string, ShelterPublicHours | undefined, ShelterHoursRows][] = [
+    ['① 같은 시설 6건', { weekdayOpen: '10:00', weekdayClose: '17:00', weekendOpen: '09:00', weekendClose: '17:00', closedDays: ['일요일', '공휴일'], yearRound: false },
+      { weekday: '10:00 – 17:00', weekend: '09:00 – 17:00', closedDays: '일요일, 공휴일' }],
+    ['② 토·일 모두 휴무', { weekdayOpen: '09:00', weekdayClose: '18:00', closedDays: ['토요일', '일요일'], yearRound: false },
+      { weekday: '09:00 – 18:00', weekend: '휴무', closedDays: '토요일, 일요일' }],
+    ['③·④ 모아 정한 값 없음', undefined, { weekday: none, weekend: none, closedDays: none }],
+    ['⑤ 휴무 없음', { weekdayOpen: '09:00', weekdayClose: '18:00', weekendOpen: '10:00', weekendClose: '17:00', closedDays: [], yearRound: true },
+      { weekday: '09:00 – 18:00', weekend: '10:00 – 17:00', closedDays: '연중무휴 (방문 전 전화로 확인해 주세요)' }],
+    ['시각이 한쪽만', { weekdayOpen: '09:00', closedDays: ['일요일'], yearRound: false }, { weekday: none, weekend: none, closedDays: '일요일' }],
+  ];
+  for (const [name, hours, rows] of cases) assert.deepEqual(shelterHoursRows(hours), rows, name);
 });
