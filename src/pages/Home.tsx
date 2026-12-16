@@ -11,6 +11,7 @@ import { defaultAnimalSearch, writeAnimalSearch } from '../lib/animalSearch';
 import HomeAnimalCard from '../components/home/HomeAnimalCard';
 import HomeVideoSection from '../components/home/HomeVideoSection';
 import AnimalChatbot from '../components/common/AnimalChatbot';
+import FeedbackPopup from '../components/home/FeedbackPopup';
 import Button from '../components/common/Button';
 import { useAuthStore } from '../store/authStore';
 import { canSeePetMarket } from '../lib/petMarket';
@@ -129,6 +130,8 @@ export default function Home() {
       </nav>
       {/* 특정 공고 없이 입양 일반 질문을 받는 포우 AI. 화면 오른쪽 아래에 떠 있다. */}
       <AnimalChatbot />
+      {/* 방문자 의견을 메일로 받는 작은 창. 화면 왼쪽 아래(모바일은 AI 버튼 위)에 떠 있다. */}
+      <FeedbackPopup />
     </main>
   );
 }

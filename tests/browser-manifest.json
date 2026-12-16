@@ -657,6 +657,15 @@
       "group": "mock"
     },
     {
+      "name": "home-feedback-popup",
+      "origin": "http://127.0.0.1:5198",
+      "server": "preview",
+      "profile": "preview-local",
+      "call": "page-origin",
+      "preNavigate": false,
+      "group": "mock"
+    },
+    {
       "name": "favorite-notifications",
       "origin": "http://127.0.0.1:5198",
       "server": "preview",
