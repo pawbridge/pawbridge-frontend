@@ -2,6 +2,7 @@ import api from './client';
 import type { PageResponse } from '../types/api.types';
 import type { Shelter } from './shelter.api';
 import type { ShelterDiscoveryFilters } from '../lib/shelterDiscovery';
+import type { ShelterPublicHours } from '../lib/shelterDetail';
 
 export interface ShelterAnimalPreview {
   id: number; breed: string | null; species: string; gender: string;
@@ -29,6 +30,7 @@ export interface PublicShelter extends Shelter {
   publicInformation?: { phone?: string; latitude?: number; longitude?: number;
     weekdayOpen?: string; weekdayClose?: string; weekendOpen?: string; weekendClose?: string;
     closedDays?: string; sourceUpdatedDate?: string; collectedAt?: string; };
+  publicHours?: ShelterPublicHours;
 }
 export async function findPublicShelters(keyword: string, address: string, page: number, signal?: AbortSignal) {
   return (await api.get<PageResponse<Shelter>>('/api/v1/shelters', {
