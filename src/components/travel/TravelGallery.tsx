@@ -30,7 +30,7 @@ export default function TravelGallery({ images, title }: { images: TravelGallery
             width={900} height={600} loading="eager" decoding="async" referrerPolicy="no-referrer"
             className="h-full w-full object-contain" onError={() => fail(current.url)} />
         ) : (
-          <div className="flex h-full items-center justify-center text-sm text-gray-500 dark:text-gray-400">
+          <div className="flex h-full items-center justify-center text-sm text-gray-600 dark:text-gray-400">
             {current ? '사진을 불러오지 못했어요' : '사진 준비 중'}
           </div>
         )}
