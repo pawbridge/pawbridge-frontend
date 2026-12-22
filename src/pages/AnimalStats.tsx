@@ -6,6 +6,7 @@ import { getTodayAnimalStats, getAnimalStatusStats, getRegionalAnimalStats } fro
 import RegionalAnimalStats from '../components/statistics/RegionalAnimalStats';
 import StatsDialog from '../components/statistics/StatsDialog';
 import Button from '../components/common/Button';
+import DateRangeFields from '../components/common/DateRangeFields';
 import { kstToday, periodStart, validateDateRange } from '../components/statistics/regionalStats';
 
 // 기간 선택 칩에만 쓴다. 다시 시도와 기간 적용 같은 일반 버튼은 공통 Button을 쓴다.
@@ -82,7 +83,7 @@ export default function AnimalStats() {
     </main>
     {editingDates && <StatsDialog title="조회 기간 선택" onClose={() => setEditingDates(false)}>
       <form noValidate onSubmit={event => { event.preventDefault(); const error = validateDateRange(draft.start, draft.end, today); setDateError(error); if (!error) { setRange(draft); setPeriod('custom'); setEditingDates(false); } }}>
-        <div className="grid gap-4 sm:grid-cols-2">{([{ key: 'start', label: '시작일' }, { key: 'end', label: '종료일' }] as const).map(field => <label key={field.key} className="flex min-w-0 flex-col gap-2 text-sm font-medium">{field.label}<input type="date" value={draft[field.key]} max={today} aria-invalid={!!dateError} aria-describedby={dateError ? 'date-error' : undefined} onChange={event => { setDraft({ ...draft, [field.key]: event.target.value }); setDateError(''); }} className="min-h-11 min-w-0 rounded-lg border-border-light bg-card-light text-text-light focus:border-brand-focus focus:ring-brand-focus dark:border-border-dark dark:bg-card-dark dark:text-text-dark" /></label>)}</div>
+        <div className="grid gap-4 sm:grid-cols-2"><DateRangeFields inline labelClassName="font-medium" errorId={dateError ? 'date-error' : undefined} from={draft.start} to={draft.end} onChange={({ from, to }) => { setDraft({ start: from, end: to }); setDateError(''); }} /></div>
         {dateError && <p id="date-error" role="alert" className="mt-3 text-sm text-red-700 dark:text-red-300">{dateError}</p>}
         <div className="mt-6 flex justify-end gap-2"><Button variant="secondary" onClick={() => setEditingDates(false)}>취소</Button><Button type="submit">기간 적용</Button></div>
       </form>

@@ -7,7 +7,7 @@ import ShelterDiscoveryCard from '../components/shelters/ShelterDiscoveryCard';
 import AnimalSearchPagination from '../components/animals/AnimalSearchPagination';
 import useShelterScroll from '../hooks/useShelterScroll';
 import Button from '../components/common/Button';
-import DateField from '../components/common/DateField';
+import DateRangeFields from '../components/common/DateRangeFields';
 import { koreaToday, readShelterDiscovery, shiftDate, validIntakeRange, writeShelterDiscovery, type ShelterDiscoveryFilters } from '../lib/shelterDiscovery';
 
 const inputClass = 'mt-2 block h-11 w-full rounded-lg border-brand-border bg-white text-base text-brand-ink dark:bg-gray-800 dark:text-gray-200 focus:border-brand-focus focus:ring-brand-focus';
@@ -16,7 +16,6 @@ function SearchForm({ filters, onSearch }: { filters: ShelterDiscoveryFilters; o
   const [custom, setCustom] = useState(![7, 30, 90].some(days => filters.intakeTo === koreaToday() && filters.intakeFrom === shiftDate(filters.intakeTo, 1 - days)));
   const [error, setError] = useState('');
   const today = koreaToday();
-  const intake = { from: draft.intakeFrom, to: draft.intakeTo };
   return <form noValidate onSubmit={event => { event.preventDefault(); if (!validIntakeRange(draft.intakeFrom, draft.intakeTo)) { setError('접수일 시작일과 종료일을 확인해주세요. 최대 366일까지 선택할 수 있어요.'); return; } if (draft.intakeTo > today) { setError('접수일은 오늘까지의 날짜만 고를 수 있어요.'); return; } setError(''); onSearch({ ...draft, page: 0 }); }} className="my-7 space-y-5 rounded-xl border border-brand-border bg-brand-soft p-4 text-brand-ink dark:border-accent-border-dark dark:text-gray-200 md:p-6">
     <div className="grid items-end gap-4 sm:grid-cols-[1fr_2fr_auto]">
       <label className="text-sm font-semibold">지역<input className={inputClass} value={draft.address} onChange={e => setDraft({ ...draft, address: e.target.value })} maxLength={100} placeholder="시·도 또는 시·군·구" /></label>
@@ -28,8 +27,7 @@ function SearchForm({ filters, onSearch }: { filters: ShelterDiscoveryFilters; o
       <button type="button" aria-pressed={custom} onClick={() => setCustom(true)} className={`min-h-11 rounded-lg border border-brand-border px-5 text-sm font-medium ${custom ? 'bg-brand-selected text-brand-selected-ink ' : 'bg-white dark:bg-gray-800'}`}>직접 선택</button>
     </div>
     {custom && <div className="mt-3 grid max-w-lg grid-cols-1 gap-3 sm:grid-cols-2">
-      <DateField label="접수 시작일" value={draft.intakeFrom} onChange={intakeFrom => setDraft({ ...draft, intakeFrom })} max={draft.intakeTo && draft.intakeTo < today ? draft.intakeTo : today} range={intake} />
-      <DateField label="접수 종료일" value={draft.intakeTo} onChange={intakeTo => setDraft({ ...draft, intakeTo })} min={draft.intakeFrom || undefined} max={today} range={intake} />
+      <DateRangeFields labels={['접수 시작일', '접수 종료일']} from={draft.intakeFrom} to={draft.intakeTo} onChange={({ from, to }) => setDraft({ ...draft, intakeFrom: from, intakeTo: to })} />
     </div>}
     <p className="mt-3 text-xs leading-5">선택한 접수일: {draft.intakeFrom} – {draft.intakeTo}. 검색 버튼을 눌러야 적용됩니다.</p>
     <p className="mt-1 text-xs leading-5 text-brand-muted">보호소는 이름과 지역으로 찾고, 동물은 선택한 기간에 접수된 보호중 동물만 보여드려요.</p>

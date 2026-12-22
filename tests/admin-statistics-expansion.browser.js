@@ -94,7 +94,7 @@ async page => {
   check(await page.getByRole('button', { name: '다음', exact: true }).isDisabled(), 'Short period pagination');
   results.push('30-day grouping, pagination and range reset');
 
-  const end = await page.getByLabel('종료일', { exact: true }).inputValue();
+  const end = (await page.getByLabel('종료일', { exact: true }).inputValue()).replace(/\. /g, '-').replace('.', ''); // 칸에는 '2026. 12. 22.'로 보인다
   const startDate = new Date(end + 'T00:00:00Z'); startDate.setUTCDate(startDate.getUTCDate() - 365);
   const start = startDate.toISOString().slice(0, 10);
   await page.getByLabel('시작일', { exact: true }).fill(start);

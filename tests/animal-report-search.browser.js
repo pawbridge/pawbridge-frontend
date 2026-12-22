@@ -74,8 +74,8 @@ async page => {
   await search.getByRole('combobox', { name: '시·도', exact: true }).selectOption('부산광역시');
   check(await search.getByRole('combobox', { name: '시·군·구', exact: true }).inputValue() === '', '시도 변경 시 이전 구 남음');
   await search.getByRole('button', { name: '직접 선택', exact: true }).click();
-  await search.getByLabel('시작일').fill('2026-09-01');
-  await search.getByLabel('종료일').fill('2026-09-30');
+  await search.getByLabel('시작일', { exact: true }).fill('2026-09-01');
+  await search.getByLabel('종료일', { exact: true }).fill('2026-09-30');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: '/tmp/pawbridge-report-search-mobile-custom.png', fullPage: true });
   check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '모바일 가로 넘침');
