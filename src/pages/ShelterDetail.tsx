@@ -6,7 +6,7 @@ import ShelterLayout from '../components/shelters/ShelterLayout';
 import { shelterMapUrl, shelterTelephone } from '../lib/shelters';
 import ShelterAnimals, { ShelterAnimalSummary } from '../components/shelters/ShelterAnimals';
 import ShelterHistory from '../components/shelters/ShelterHistory';
-import { shelterDetailReturnTo } from '../lib/shelterDetail';
+import { shelterDetailReturnTo, shelterHoursRows } from '../lib/shelterDetail';
 import { isMissingResponse, useNotFoundNoindex } from '../components/seo/useNotFoundNoindex';
 import { usePageText } from '../components/seo/usePageText';
 import { shelterPageText } from '../lib/seoDetail';
@@ -49,7 +49,7 @@ export default function ShelterDetail() {
   const phone = shelter?.phone || info?.phone;
   const telephone = shelterTelephone(phone);
   usePageText(shelter ? shelterPageText({ ...shelter, phone }) : null);
-  const hours = (start?: string, end?: string) => start && end ? `${start} – ${end}` : '등록된 정보가 없어요';
+  const hours = shelterHoursRows(shelter?.publicHours);
   return <ShelterLayout><div className="mx-auto max-w-[1320px]">
     <Link to={returnTo} state={{ ...location.state?.shelterReturnState, shelterRestoreKey: location.state?.shelterReturnKey }} className="mb-6 inline-flex min-h-11 items-center text-sm font-semibold text-brand-accent">← {/^\/animals\/\d+/.test(returnTo) ? '동물 상세로 돌아가기' : returnTo.startsWith('/animals') ? '동물 검색으로 돌아가기' : '보호소 목록으로 돌아가기'}</Link>
     {!/^\d{15}$/.test(registration) ? <h1 className="text-2xl font-bold">보호소 주소를 확인해 주세요</h1>
@@ -84,9 +84,9 @@ export default function ShelterDetail() {
             <section aria-labelledby="shelter-hours" className="min-w-0 rounded-xl border border-border-light p-5 dark:border-border-dark sm:p-6">
               <h3 id="shelter-hours" className="mb-6 text-xl font-bold leading-7">운영시간</h3>
               {shelter.operatingHours ? <p className="whitespace-pre-wrap break-words text-sm leading-6">{shelter.operatingHours}</p> : <dl className="space-y-5 text-sm leading-6">
-                <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><dt className="text-gray-600 dark:text-gray-400">평일</dt><dd>{hours(info?.weekdayOpen, info?.weekdayClose)}</dd></div>
-                <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><dt className="text-gray-600 dark:text-gray-400">주말</dt><dd>{hours(info?.weekendOpen, info?.weekendClose)}</dd></div>
-                <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><dt className="text-gray-600 dark:text-gray-400">휴무일</dt><dd className="whitespace-pre-wrap break-words">{info?.closedDays?.trim() === '0' ? '전화로 확인해 주세요' : info?.closedDays || '등록된 정보가 없어요'}</dd></div>
+                <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><dt className="text-gray-600 dark:text-gray-400">평일</dt><dd>{hours.weekday}</dd></div>
+                <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><dt className="text-gray-600 dark:text-gray-400">주말</dt><dd>{hours.weekend}</dd></div>
+                <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3"><dt className="text-gray-600 dark:text-gray-400">휴무일</dt><dd className="whitespace-pre-wrap break-words">{hours.closedDays}</dd></div>
               </dl>}
               <p className="mt-6 border-t border-border-light pt-5 text-sm leading-6 text-gray-600 dark:border-border-dark dark:text-gray-400">방문·입양 상담 시간은 전화로 먼저 확인해 주세요.</p>
             </section>
