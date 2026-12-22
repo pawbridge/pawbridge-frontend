@@ -639,6 +639,15 @@
       "group": "mock"
     },
     {
+      "name": "animal-health-notes",
+      "origin": "http://127.0.0.1:5198",
+      "server": "preview",
+      "profile": "preview-local",
+      "call": "page-origin",
+      "preNavigate": false,
+      "group": "mock"
+    },
+    {
       "name": "chatbot-wait-state",
       "origin": "http://127.0.0.1:5198",
       "server": "preview",
