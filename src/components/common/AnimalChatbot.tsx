@@ -16,6 +16,8 @@ import SendIcon from '../../assets/icons/material-symbols/send.svg?react';
 interface AnimalChatbotProps {
   animalId?: number;
   animalName?: string;
+  // 같은 자리에 다른 창이 열려 있을 때 여는 버튼을 숨긴다.
+  hideOpenButton?: boolean;
 }
 
 type ChatRole = 'user' | 'assistant';
@@ -37,7 +39,7 @@ const createMessageId = () => {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 };
 
-export default function AnimalChatbot({ animalId, animalName }: AnimalChatbotProps) {
+export default function AnimalChatbot({ animalId, animalName, hideOpenButton = false }: AnimalChatbotProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [sessionId, setSessionId] = useState<string | undefined>();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -272,7 +274,7 @@ export default function AnimalChatbot({ animalId, animalName }: AnimalChatbotPro
         </section>
       )}
 
-      {!isOpen && (
+      {!isOpen && !hideOpenButton && (
         <button
           type="button"
           onClick={() => setIsOpen(true)}
