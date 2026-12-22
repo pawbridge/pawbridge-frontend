@@ -213,8 +213,9 @@ export default function AnimalReportForm() {
             {reportId === null && previewUrls.length > 0 && <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
               {previewUrls.map((url, index) => <div key={url} className="relative overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
                 <img src={url} alt={`첨부할 사진 ${index + 1}`} className="aspect-square w-full object-cover" />
+                {/* 사진 칸 아래에 붙은 띠라 공통 Button(따로 테두리와 모서리)을 쓰지 않는다. 글자 굵기만 버튼과 맞춘다. */}
                 <button type="button" onClick={() => setPhotos((current) => current.filter((_, at) => at !== index))}
-                  className="min-h-11 w-full bg-gray-100 text-sm font-bold hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700" aria-label={`${index + 1}번째 사진 제거`}>제거</button>
+                  className="min-h-11 w-full bg-gray-100 text-sm font-medium hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700" aria-label={`${index + 1}번째 사진 제거`}>제거</button>
               </div>)}
             </div>}
           </section>
