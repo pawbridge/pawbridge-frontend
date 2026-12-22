@@ -6,6 +6,7 @@ import ShelterHistory from './ShelterHistory';
 import { shelterDetailUrl } from '../../lib/shelterDetail';
 import { readShelterView, saveShelterView } from '../../lib/shelterViewSnapshot';
 import { buttonClass } from '../../lib/button';
+import Button from '../common/Button';
 
 function Preview({ animal, returnTo }: { animal: ShelterAnimalPreview; returnTo: string }) {
   const [failed, setFailed] = useState(false);
@@ -48,7 +49,7 @@ export default function ShelterDiscoveryCard({ shelter, filters }: { shelter: Sh
       <div aria-label={`${shelter.name} 보호중 동물 미리보기`} className="mt-3 flex gap-3 overflow-x-auto pb-2 md:grid md:grid-cols-3">{shelter.animals.map(animal => <Preview key={animal.id} animal={animal} returnTo={animalUrl} />)}</div>
     </>}
     <div className="mt-4 flex flex-col gap-3 sm:flex-row"><Link to={detailUrl} state={detailState} className={buttonClass()}>보호소 상세 보기 →</Link>
-      <button type="button" aria-expanded={historyOpen} aria-controls={`shelter-history-${shelter.id}`} onClick={toggleHistory} className="min-h-11 rounded-lg border border-brand-border px-6 text-sm font-medium">보호 현황 {historyOpen ? '접기 −' : '펼치기 +'}</button></div>
+      <Button variant="secondary" aria-expanded={historyOpen} aria-controls={`shelter-history-${shelter.id}`} onClick={toggleHistory}>보호 현황 {historyOpen ? '접기 −' : '펼치기 +'}</Button></div>
     <div id={`shelter-history-${shelter.id}`}>{historyOpen && <ShelterHistory shelterId={shelter.id} />}</div>
   </article>;
 }
