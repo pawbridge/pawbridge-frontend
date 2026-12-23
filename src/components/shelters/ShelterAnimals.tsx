@@ -6,6 +6,7 @@ import AnimalCardSimple from '../common/AnimalCardSimple';
 import AnimalSearchPagination from '../animals/AnimalSearchPagination';
 import useShelterScroll from '../../hooks/useShelterScroll';
 import Button from '../common/Button';
+import DateRangeFields from '../common/DateRangeFields';
 import { koreaToday, shiftDate, validIntakeRange } from '../../lib/shelterDiscovery';
 import {
   maxShelterAnimalPages, readShelterAnimals, shelterAnimalPageSize, shelterAnimalRequest,
@@ -55,9 +56,8 @@ function IntakeFilter({ filters, onChange }: { filters: ShelterAnimalFilters; on
       }}>
         <option value="all">전체 기간</option>{[7, 30, 90].map(days => <option key={days} value={days}>최근 {days}일</option>)}<option value="custom">직접 선택</option>
       </select>
-    {custom && <form className="mt-3 space-y-3" onSubmit={event => { event.preventDefault(); if (!validIntakeRange(from, to)) { setError('실제 날짜를 순서대로 선택해 주세요. 최대 366일까지 선택할 수 있어요.'); return; } setError(''); onChange({ intakeFrom: from, intakeTo: to }); }}>
-      <label className="block text-sm">접수 시작일<input type="date" required value={from} onChange={event => setFrom(event.target.value)} className={selectClass} /></label>
-      <label className="block text-sm">접수 종료일<input type="date" required value={to} onChange={event => setTo(event.target.value)} className={selectClass} /></label>
+    {custom && <form noValidate className="mt-3 space-y-3" onSubmit={event => { event.preventDefault(); if (!validIntakeRange(from, to)) { setError('실제 날짜를 순서대로 선택해 주세요. 최대 366일까지 선택할 수 있어요.'); return; } if (to > today) { setError('접수일은 오늘까지의 날짜만 고를 수 있어요.'); return; } setError(''); onChange({ intakeFrom: from, intakeTo: to }); }}>
+      <DateRangeFields size="large" labels={['접수 시작일', '접수 종료일']} from={from} to={to} onChange={range => { setFrom(range.from); setTo(range.to); }} />
       {error && <p role="alert" className="text-sm text-red-800 dark:text-red-300">{error}</p>}
       <Button type="submit" variant="secondary">기간 적용</Button>
     </form>}

@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { emptyReportSearch, koreaToday, reportPeriodRange, reportSearchError, type ReportSearch } from '../../lib/reportSearch';
+import { emptyReportSearch, reportPeriodRange, reportSearchError, type ReportSearch } from '../../lib/reportSearch';
 import ReportClassificationFields from './ReportClassificationFields';
 import { reportFieldClass } from '../../lib/reportFields';
 import Button from '../common/Button';
+import DateRangeFields from '../common/DateRangeFields';
 
 export default function ReportSearchFilters({ filters, onSearch }: { filters: ReportSearch; onSearch: (filters: ReportSearch) => void }) {
   const [draft, setDraft] = useState(filters);
@@ -31,11 +32,8 @@ export default function ReportSearchFilters({ filters, onSearch }: { filters: Re
             {option.label}
           </button>)}
       </div>
-      {draft.period === 'custom' && <div className="mt-3 grid grid-cols-2 gap-3 sm:max-w-[416px]">
-        <label className="min-w-0 text-sm font-medium">시작일<input className={reportFieldClass} type="date" required max={draft.to || koreaToday()} value={draft.from}
-          onChange={event => { setDraft({ ...draft, from: event.target.value }); setError(''); }} /></label>
-        <label className="min-w-0 text-sm font-medium">종료일<input className={reportFieldClass} type="date" required min={draft.from || undefined} max={koreaToday()} value={draft.to}
-          onChange={event => { setDraft({ ...draft, to: event.target.value }); setError(''); }} /></label>
+      {draft.period === 'custom' && <div className="mt-3 grid gap-3 sm:max-w-[416px] sm:grid-cols-2">
+        <DateRangeFields size="large" labelClassName="font-medium" from={draft.from} to={draft.to} onChange={range => { setDraft({ ...draft, ...range }); setError(''); }} />
       </div>}
       <p className="mt-2 text-xs leading-5 text-brand-muted dark:text-gray-300">글 등록일이 아닌 실종·목격 날짜로 조회합니다.</p>
       {(draft.period === '7' || draft.period === '30') && <p className="text-xs leading-5 text-brand-muted dark:text-gray-300">{draft.from} ~ {draft.to}</p>}
