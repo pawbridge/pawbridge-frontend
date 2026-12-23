@@ -109,7 +109,15 @@ async (page, origin) => {
     const pc = await show({ viewport: { width: 1440, height: 900 } });
     await pc.field('종료일').click(); await pc.day('종료일', '12월 22일').waitFor();
     await inside(pc, '종료일', 'stats-pc-calendar-inside');
+    // Figma 110 v1.1: PC 대화창은 448px이고, 달력은 나란한 두 칸 아래를 꽉 채운다.
+    same((await pc.dialog.boundingBox()).width, 448, 'stats-pc-dialog-width');
+    const spans = async name => {
+      const from = await pc.field('시작일').boundingBox(), to = await pc.field('종료일').boundingBox(), box = await pc.calendar(name).boundingBox();
+      assert(from.y === to.y && Math.abs(box.x - from.x) <= 1 && Math.abs(box.x + box.width - to.x - to.width) <= 1, `stats-pc-calendar-under-both: ${name} ${JSON.stringify({ from, to, box })}`);
+    };
+    await spans('종료일');
     await pc.field('시작일').click(); await pc.day('시작일', '12월 22일').waitFor();
+    await spans('시작일');
     await pc.calendar('시작일').getByRole('button', { name: '이전 달로 이동' }).click();
     assert(await pc.calendar('시작일').getByText('2026년 11월', { exact: true }).isVisible(), 'stats-month-move-keeps-calendar');
     await pc.field('종료일').click(); await pc.day('종료일', '12월 22일').waitFor();

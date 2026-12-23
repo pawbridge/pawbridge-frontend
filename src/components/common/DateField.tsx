@@ -9,7 +9,7 @@ const DateCalendar = lazy(() => importInPlace(() => import('./DateCalendar')));
 
 export interface DateFieldLook {
   size?: 'medium' | 'large'; // 주변 칸 높이에 맞춘다. 44px, 48px
-  inline?: boolean; // 대화창 안에서 쓴다. 달력을 띄우지 않고 칸 아래에 펼친다
+  inline?: boolean; // 대화창 안에서 쓴다. 달력을 띄우지 않고 칸 아래에 펼친다. 부모가 sm부터 두 칸 grid여야 하고, 달력은 그 두 칸 아래를 채운다
   labelClassName?: string;
   errorId?: string; // 이 칸이 잘못됐다고 알리는 문구의 id. 없으면 잘못이 없는 것
 }
@@ -60,21 +60,23 @@ export default function DateField({ label, value, onChange, min, max, range, siz
     if (open === 'calendar') popover.current?.querySelector<HTMLElement>('td button[tabindex="0"]')?.focus({ preventScroll: true });
   }, [open]);
 
-  return <div ref={root} className="relative min-w-0 text-sm">
-    <label htmlFor={id} className={labelClassName}>{label}</label>
-    <div className="relative mt-2">
-      <input ref={input} id={id} type="text" autoComplete="off" inputMode={touch ? 'none' : 'numeric'} placeholder="연도. 월. 일." value={shown} aria-invalid={!!errorId} aria-describedby={errorId}
-        onClick={() => setOpen(current => current || 'field')}
-        onChange={event => { setText(event.target.value); onChange(parseDateText(event.target.value)); }}
-        onBlur={() => { if (value) setText(formatDateText(value)); }}
-        onKeyDown={event => { if (event.key === 'ArrowDown') { event.preventDefault(); setOpen('calendar'); } }}
-        className={`block ${size === 'large' ? 'h-12' : 'h-11'} w-full rounded-lg bg-white pr-11 text-base text-brand-ink focus:border-brand-focus focus:ring-brand-focus dark:bg-gray-800 dark:text-gray-200 ${open ? 'border-brand-focus ring-1 ring-brand-focus' : 'border-brand-border'}`} />
-      <button type="button" aria-label={`${label} 달력 ${open ? '닫기' : '열기'}`} aria-haspopup="dialog" aria-expanded={!!open}
-        onClick={() => { if (open) closeToField(); else setOpen('calendar'); }}
-        className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-lg text-xl"><CalendarIcon aria-hidden="true" className="fill-current" /></button>
+  return <div ref={root} className={`min-w-0 text-sm ${inline ? 'sm:contents' : 'relative'}`}>
+    <div>
+      <label htmlFor={id} className={labelClassName}>{label}</label>
+      <div className="relative mt-2">
+        <input ref={input} id={id} type="text" autoComplete="off" inputMode={touch ? 'none' : 'numeric'} placeholder="연도. 월. 일." value={shown} aria-invalid={!!errorId} aria-describedby={errorId}
+          onClick={() => setOpen(current => current || 'field')}
+          onChange={event => { setText(event.target.value); onChange(parseDateText(event.target.value)); }}
+          onBlur={() => { if (value) setText(formatDateText(value)); }}
+          onKeyDown={event => { if (event.key === 'ArrowDown') { event.preventDefault(); setOpen('calendar'); } }}
+          className={`block ${size === 'large' ? 'h-12' : 'h-11'} w-full rounded-lg bg-white pr-11 text-base text-brand-ink focus:border-brand-focus focus:ring-brand-focus dark:bg-gray-800 dark:text-gray-200 ${open ? 'border-brand-focus ring-1 ring-brand-focus' : 'border-brand-border'}`} />
+        <button type="button" aria-label={`${label} 달력 ${open ? '닫기' : '열기'}`} aria-haspopup="dialog" aria-expanded={!!open}
+          onClick={() => { if (open) closeToField(); else setOpen('calendar'); }}
+          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-lg text-xl"><CalendarIcon aria-hidden="true" className="fill-current" /></button>
+      </div>
     </div>
     {open && <div ref={popover} role="dialog" aria-label={`${label} 달력`}
-      className={`${inline ? 'sm:max-w-[340px]' : 'absolute left-0 top-full z-30 shadow-xl sm:w-[340px]'} mt-2 w-full scroll-m-3 rounded-2xl border border-brand-border bg-white p-2 text-brand-ink dark:bg-card-dark dark:text-gray-200 sm:p-4`}>
+      className={`${inline ? 'sm:col-span-2 sm:row-start-2 sm:mt-0' : 'absolute left-0 top-full z-30 shadow-xl sm:w-[340px]'} mt-2 w-full scroll-m-3 rounded-2xl border border-brand-border bg-white p-2 text-brand-ink dark:bg-card-dark dark:text-gray-200 sm:p-4`}>
       <ErrorBoundary fallback={<CalendarUnavailable onShow={allowTyping} />}>
         <Suspense fallback={<p role="status" className="flex h-[296px] items-center justify-center">달력을 불러오고 있어요.</p>}>
           <DateCalendar value={value} onPick={pick} today={koreaToday()} min={min} max={max} range={range} onReady={onReady} />

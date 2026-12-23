@@ -81,9 +81,9 @@ export default function AnimalStats() {
         </>}
       </section>
     </main>
-    {editingDates && <StatsDialog title="조회 기간 선택" onClose={() => setEditingDates(false)}>
+    {editingDates && <StatsDialog narrow title="조회 기간 선택" onClose={() => setEditingDates(false)}>
       <form noValidate onSubmit={event => { event.preventDefault(); const error = validateDateRange(draft.start, draft.end, today); setDateError(error); if (!error) { setRange(draft); setPeriod('custom'); setEditingDates(false); } }}>
-        <div className="grid gap-4 sm:grid-cols-2"><DateRangeFields inline labelClassName="font-medium" errorId={dateError ? 'date-error' : undefined} from={draft.start} to={draft.end} onChange={({ from, to }) => { setDraft({ start: from, end: to }); setDateError(''); }} /></div>
+        <div className="grid gap-4 sm:grid-cols-2 sm:gap-x-3"><DateRangeFields inline labelClassName="font-medium" errorId={dateError ? 'date-error' : undefined} from={draft.start} to={draft.end} onChange={({ from, to }) => { setDraft({ start: from, end: to }); setDateError(''); }} /></div>
         {dateError && <p id="date-error" role="alert" className="mt-3 text-sm text-red-700 dark:text-red-300">{dateError}</p>}
         <div className="mt-6 flex justify-end gap-2"><Button variant="secondary" onClick={() => setEditingDates(false)}>취소</Button><Button type="submit">기간 적용</Button></div>
       </form>
