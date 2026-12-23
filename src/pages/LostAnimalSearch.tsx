@@ -6,6 +6,9 @@ import { findLostCandidates } from '../api/lostSearch.api';
 import type { LostCandidate } from '../api/lostSearch.api';
 import placeholder from '../assets/image-placeholder.svg';
 import uploadIcon from '../assets/lost-search-upload.svg';
+import DateField from '../components/common/DateField';
+import { dateProblem } from '../lib/dateField';
+import { koreaToday } from '../lib/shelterDiscovery';
 import Button from '../components/common/Button';
 import { buttonClass } from '../lib/button';
 
@@ -27,6 +30,8 @@ export default function LostAnimalSearch() {
   const [preview, setPreview] = useState('');
   const [species, setSpecies] = useState<'DOG' | 'CAT'>(restored?.species ?? 'DOG');
   const [lostDate, setLostDate] = useState(restored?.lostDate ?? '');
+  const [dateUnreadable, setDateUnreadable] = useState(false);
+  const wrongDate = dateProblem('실종 날짜를', lostDate, dateUnreadable, koreaToday());
   const [region, setRegion] = useState(restored?.region ?? '');
   const [description, setDescription] = useState(restored?.description ?? '');
   const [includeAdoptedOrReturned, setIncludeAdoptedOrReturned] = useState(restored?.includeAdoptedOrReturned ?? false);
@@ -105,6 +110,7 @@ export default function LostAnimalSearch() {
   async function search(event: FormEvent) {
     event.preventDefault();
     if (!photo || validating || phase === 'loading') return;
+    if (wrongDate) { setError(wrongDate); return; }
     invalidate();
     const version = revision.current;
     const controller = new AbortController(); request.current = controller;
@@ -179,7 +185,7 @@ export default function LostAnimalSearch() {
             {validating && <p role="status" className="mt-2 text-sm">사진을 확인하고 있어요…</p>}
           </div>
           <fieldset className="space-y-4"><legend className="mb-3 text-sm font-bold">기억나는 정보를 더해 주세요 (선택)</legend>
-            <label className="block text-sm font-medium">실종 날짜<input type="date" value={lostDate} onChange={e => { invalidate(); setLostDate(e.target.value); }} className={`${fieldClass} mt-2`} /></label>
+            <DateField label="실종 날짜" value={lostDate} max={koreaToday()} onChange={(value, unreadable) => { invalidate(); setLostDate(value); setDateUnreadable(unreadable); }} labelClassName="font-medium" errorId={error && error === wrongDate ? 'lost-search-error' : undefined} />
             <label className="block text-sm font-medium">실종 지역<input value={region} maxLength={100} onChange={e => { invalidate(); setRegion(e.target.value); }} placeholder="예: 상주시 동문동" className={`${fieldClass} mt-2`} /></label>
             <label className="block text-sm font-medium">털색·무늬·특징<textarea aria-label="털색·무늬·특징" value={description} maxLength={500} rows={3} onChange={e => { invalidate(); setDescription(e.target.value); }} placeholder="예: 흰 털, 갈색 귀, 목에 빨간 목줄" className={`${fieldClass} mt-2 resize-y`} /></label>
             <p className="text-xs leading-5 text-gray-500 dark:text-gray-400">모르는 항목은 비워 두셔도 돼요. 부가정보는 후보 순서를 보완하며, 조건이 다르다고 제외하지 않아요.</p>
@@ -188,7 +194,7 @@ export default function LostAnimalSearch() {
             {searchOption('보호소를 떠난 동물도 포함', '입양, 반환, 기증, 방사로 보호소를 떠난 동물도 단서로 확인해요.', includeAdoptedOrReturned, setIncludeAdoptedOrReturned)}
             {searchOption('보호 중 사망한 기록도 확인', '보호소에서 자연사하거나 안락사된 동물의 기록을 살아 있는 후보와 섞지 않고 아래에 따로 보여드려요.', includeDeceased, setIncludeDeceased)}
           </fieldset>
-          {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm leading-6 text-red-700 dark:bg-red-950/30 dark:text-red-300">{error}</p>}
+          {error && <p id="lost-search-error" role="alert" className="rounded-xl bg-red-50 p-3 text-sm leading-6 text-red-700 dark:bg-red-950/30 dark:text-red-300">{error}</p>}
           {phase === 'loading' ? <Button key="cancel" variant="secondary" onClick={event => { event.preventDefault(); invalidate(); }} className="w-full">검색 취소</Button> : <Button key="submit" type="submit" size="medium" disabled={!photo || validating} className="w-full">{phase === 'error' ? '다시 시도하기' : '사진으로 후보 찾기'}</Button>}
           <p className="text-xs leading-5 text-gray-500 dark:text-gray-400">사진은 검색에만 사용하며 저장하지 않아요.</p>
         </form>

@@ -40,7 +40,7 @@ async (page, origin) => {
   await page.getByRole('heading', { name: '확인할 후보 2마리' }).waitFor();
   try { await page.waitForFunction(y => Math.abs(scrollY - y) < 4, beforeY, {timeout: 5000}); }
   catch { throw new Error('Scroll restoration: expected ' + beforeY + ', actual ' + await page.evaluate(() => scrollY)); }
-  check(await page.getByLabel('실종 날짜', { exact: true }).inputValue() === '2026-09-08', 'date not restored');
+  check(await page.getByLabel('실종 날짜', { exact: true }).inputValue() === '2026. 09. 08.', 'date not restored');
   check(await page.getByLabel('실종 지역', { exact: true }).inputValue() === '상주시', 'region not restored');
   check(await page.getByLabel('털색·무늬·특징', { exact: true }).inputValue() === '갈색 귀', 'description not restored');
   check(await page.getByLabel('보호소를 떠난 동물도 포함', { exact: true }).isChecked(), 'status option not restored');

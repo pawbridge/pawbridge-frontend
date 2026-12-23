@@ -12,3 +12,10 @@ export function parseDateText(text: string): string {
   const value = `${parts[1]}-${parts[2].padStart(2, '0')}-${parts[3].padStart(2, '0')}`;
   return validDate(value) ? value : '';
 }
+
+// 보내기 전에 날짜 칸을 확인한다. 쓰다 만 날짜와 max 뒤의 날짜면 알릴 문구를, 문제가 없거나 빈칸이면 ''를 돌려준다.
+export function dateProblem(nameWithParticle: string, value: string, unreadable: boolean, max = ''): string {
+  if (!value && unreadable) return `${nameWithParticle} 확인해 주세요. 2026. 12. 08.처럼 써 주세요.`;
+  if (max && value > max) return `${nameWithParticle} 확인해 주세요. 오늘까지의 날짜만 쓸 수 있어요.`;
+  return '';
+}
