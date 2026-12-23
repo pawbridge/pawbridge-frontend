@@ -411,6 +411,33 @@
       "group": "mock"
     },
     {
+      "name": "date-field",
+      "origin": "http://127.0.0.1:5198",
+      "server": "preview",
+      "profile": "preview-local",
+      "call": "page-origin",
+      "preNavigate": false,
+      "group": "mock"
+    },
+    {
+      "name": "date-range-screens",
+      "origin": "http://127.0.0.1:5198",
+      "server": "preview",
+      "profile": "preview-local",
+      "call": "page-origin",
+      "preNavigate": false,
+      "group": "mock"
+    },
+    {
+      "name": "date-single-screens",
+      "origin": "http://127.0.0.1:5198",
+      "server": "preview",
+      "profile": "preview-local",
+      "call": "page-origin",
+      "preNavigate": false,
+      "group": "mock"
+    },
+    {
       "name": "shelter-errors",
       "origin": "http://127.0.0.1:5198",
       "server": "preview",
@@ -631,6 +658,15 @@
     },
     {
       "name": "chatbot-privacy-notice",
+      "origin": "http://127.0.0.1:5198",
+      "server": "preview",
+      "profile": "preview-local",
+      "call": "page-origin",
+      "preNavigate": false,
+      "group": "mock"
+    },
+    {
+      "name": "animal-health-notes",
       "origin": "http://127.0.0.1:5198",
       "server": "preview",
       "profile": "preview-local",

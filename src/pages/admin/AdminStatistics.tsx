@@ -6,9 +6,10 @@ import { getDailySignupStats, getDailyAnimalStats, getTotalUserCount, getIntakeT
 import type { AdminPeriodTrend, ShelterApplicationStats, PostPeriodStats, PostStatsBoardType } from '../../api/stats.api';
 import { getAnimalStatusStats } from '../../api/animalStats.api';
 import { AdminPageHeader } from '../../components/layout/AdminLayout';
+import DateRangeFields from '../../components/common/DateRangeFields';
 import AdminTrend from '../../components/admin/AdminTrend';
 import AdminVisitStatistics from '../../components/visits/AdminVisitStatistics';
-import { AdminError, AdminLoading, AdminPagination, adminInput, adminPanel } from '../../components/admin/AdminUI';
+import { AdminError, AdminLoading, AdminPagination, adminPanel } from '../../components/admin/AdminUI';
 import { adminControl, adminPrimary } from '../../components/admin/adminButtons';
 import { adminTrendChanges, fillAdminDays, kstToday, separateAdminPreviousDay, shiftDay, validAdminRange } from '../../lib/adminStatistics';
 
@@ -110,8 +111,7 @@ export default function AdminStatistics() {
     <section className={`${adminPanel} space-y-5`}>
       <div role="group" aria-label="통계 유형" className="grid grid-cols-2 gap-2 sm:grid-cols-5">{areas.map(([value, label]) => <button key={value} className={area === value ? adminPrimary : adminControl} aria-pressed={area === value} onClick={() => setArea(value)}>{label}</button>)}</div>
       <form className="flex flex-col items-end gap-4 sm:flex-row" onSubmit={event => { event.preventDefault(); apply(draft); }}>
-        <label htmlFor="stats-start" className="w-full text-sm font-medium">시작일<input id="stats-start" type="date" max={today} className={adminInput} value={draft.start} onChange={event => setDraft({ ...draft, start: event.target.value })} /></label>
-        <label htmlFor="stats-end" className="w-full text-sm font-medium">종료일<input id="stats-end" type="date" max={today} className={adminInput} value={draft.end} onChange={event => setDraft({ ...draft, end: event.target.value })} /></label>
+        <div className="grid w-full gap-4 sm:grid-cols-2"><DateRangeFields size="large" labelClassName="font-medium" from={draft.start} to={draft.end} onChange={({ from, to }) => setDraft({ start: from, end: to })} /></div>
         <button className={`${adminPrimary} w-full shrink-0 sm:w-auto`}>조회</button>
       </form>
       {rangeError && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{rangeError}</p>}

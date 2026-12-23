@@ -40,7 +40,7 @@ const createPreviousSessionError = () => new axios.CanceledError('로그인 정�
 function isPublicRequest(requestUrl: string, method?: string): boolean {
   const normalizedMethod = method?.toLowerCase();
   // 공개 API 경로 패턴: /api/v1/animals 또는 /api/v1/animals/{id}
-  const isPublicAnimalApi = /^\/api\/v1\/animals(\/\d+(\/similar|\/chat\/messages)?)?(\?.*)?$/.test(requestUrl);
+  const isPublicAnimalApi = /^\/api\/v1\/animals(\/\d+(\/similar|\/health-notes|\/chat\/messages)?)?(\?.*)?$/.test(requestUrl);
   const isPublicVideoApi = requestUrl === '/api/v1/home/videos' && normalizedMethod === 'get';
   return isPublicVideoApi
     || isPublicAnimalApi

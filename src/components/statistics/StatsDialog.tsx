@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 
-export default function StatsDialog({ title, onClose, children, busy = false, compact = false, fullScreen = false, closeIcon, headingClassName = 'text-xl', wrapFocus = false }: { title: string; onClose: () => void; children: ReactNode; busy?: boolean; compact?: boolean; fullScreen?: boolean; closeIcon?: string; headingClassName?: string; wrapFocus?: boolean }) {
+export default function StatsDialog({ title, onClose, children, busy = false, compact = false, narrow = false, fullScreen = false, closeIcon, headingClassName = 'text-xl', wrapFocus = false }: { title: string; onClose: () => void; children: ReactNode; busy?: boolean; compact?: boolean; narrow?: boolean; fullScreen?: boolean; closeIcon?: string; headingClassName?: string; wrapFocus?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef(document.activeElement instanceof HTMLElement ? document.activeElement : null);
   useEffect(() => {
@@ -22,7 +22,7 @@ export default function StatsDialog({ title, onClose, children, busy = false, co
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
       }}
       style={{ width: fullScreen ? '100%' : 'calc(100% - 2rem)', margin: fullScreen ? 0 : 'auto', ...(fullScreen ? { position: 'fixed', inset: 0 } : {}) }}
-      className={`${fullScreen ? 'm-0 h-dvh max-h-dvh max-w-none border-0' : `max-h-[calc(100dvh-2rem)] ${compact ? 'max-w-xl rounded-2xl' : 'max-w-5xl rounded-xl'} border`} overflow-y-auto ${compact || fullScreen ? 'border-brand-border backdrop:bg-black/25' : 'border-border-light backdrop:bg-black/50'} bg-card-light p-0 text-text-light shadow-xl dark:border-border-dark dark:bg-card-dark dark:text-text-dark`}>
+      className={`${fullScreen ? 'm-0 h-dvh max-h-dvh max-w-none border-0' : `max-h-[calc(100dvh-2rem)] ${compact ? 'max-w-xl rounded-2xl' : `${narrow ? 'max-w-md' : 'max-w-5xl'} rounded-xl`} border`} overflow-y-auto ${compact || fullScreen ? 'border-brand-border backdrop:bg-black/25' : 'border-border-light backdrop:bg-black/50'} bg-card-light p-0 text-text-light shadow-xl dark:border-border-dark dark:bg-card-dark dark:text-text-dark`}>
       <div className="p-4 sm:p-6">
         <div className="mb-4 flex items-center justify-between gap-4">
           <h2 className={`min-w-0 break-words font-bold ${headingClassName}`}>{title}</h2>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getAnimalById, checkFavorite, addFavorite, removeFavorite, getSimilarAnimals } from '../api/animals.api';
+import { getAnimalById, checkFavorite, addFavorite, removeFavorite, getSimilarAnimals, getAnimalHealthNotes } from '../api/animals.api';
 import { publicShelterById } from '../api/publicShelters.api';
 import { shelterTelephone } from '../lib/shelters';
 import { animalAgeLabel, animalGenderLabel, animalSpeciesLabel, animalStatusLabel, animalWeightLabel, noticeDday } from '../lib/animalDisplay';
@@ -13,6 +13,8 @@ import AnimalCardSimple from '../components/common/AnimalCardSimple';
 import { shelterDetailPath, shelterDetailUrl } from '../lib/shelterDetail';
 import useShelterScroll from '../hooks/useShelterScroll';
 import AnimalChatbot from '../components/common/AnimalChatbot';
+import HealthNoteChips from '../components/animals/HealthNoteChips';
+import HealthNotePanel from '../components/animals/HealthNotePanel';
 import { isMissingResponse, useNotFoundNoindex } from '../components/seo/useNotFoundNoindex';
 import { usePageText } from '../components/seo/usePageText';
 import { animalPageText } from '../lib/seoDetail';
@@ -34,6 +36,7 @@ export default function AnimalDetail() {
   const [selectedImage, setSelectedImage] = useState('');
   const [imageFailed, setImageFailed] = useState(false);
   const [actionMessage, setActionMessage] = useState('');
+  const [openHealthText, setOpenHealthText] = useState<string | null>(null);
   const fromMyPage = location.state?.from === 'mypage';
   const fromFavorites = location.state?.from === 'favorites';
   const previousTab = location.state?.tab || sessionStorage.getItem('mypageActiveTab') || 'registeredAnimals';
@@ -61,6 +64,7 @@ export default function AnimalDetail() {
     if (!location.state?.shelterRestoreKey || shelterReturnTo) window.scrollTo({ top: 0, behavior: 'instant' });
     setSelectedImage('');
     setImageFailed(false);
+    setOpenHealthText(null);
     if (fromMyPage) sessionStorage.setItem('mypageActiveTab', previousTab);
   }, [id, fromMyPage, previousTab, location.state?.shelterRestoreKey, shelterReturnTo]);
 
@@ -81,6 +85,12 @@ export default function AnimalDetail() {
     queryKey: ['similarAnimals', id], queryFn: () => getSimilarAnimals(animalId),
     enabled: !!animal, retry: 1,
   });
+  // 풀이를 받지 못하면 버튼 없이 공고 글만 보여 준다.
+  const { data: healthExpressions = [] } = useQuery({
+    queryKey: ['animalHealthNotes', id], queryFn: () => getAnimalHealthNotes(animalId),
+    enabled: !!animal?.specialMark, retry: 1,
+  });
+  const openHealthExpression = healthExpressions.find(expression => expression.text === openHealthText);
   const favoriteQuery = useQuery({
     queryKey: ['favorite', id, user?.id],
     queryFn: ({ signal }) => checkFavorite(animalId, signal),
@@ -202,6 +212,7 @@ export default function AnimalDetail() {
             {(animal.specialMark || animal.description) && <section className="mt-4 rounded-2xl border border-border-light p-5 sm:p-6 dark:border-border-dark">
               <h2 className="text-lg font-bold">특징</h2>
               {animal.specialMark && <p className="mt-4 break-words text-sm leading-7">{animal.specialMark}</p>}
+              <HealthNoteChips expressions={healthExpressions} openText={openHealthText} onOpen={setOpenHealthText} />
               {animal.description && <p className="mt-3 break-words text-sm leading-7 text-gray-700 dark:text-gray-200">{animal.description}</p>}
             </section>}
             <section className="mt-4 rounded-2xl border border-border-light p-5 sm:p-6 dark:border-border-dark">
@@ -257,7 +268,8 @@ export default function AnimalDetail() {
           </div>}
         </section>
       </main>
-      <AnimalChatbot animalId={animal.id} animalName={animal.name || animal.breed || '보호 동물'} />
+      <AnimalChatbot animalId={animal.id} animalName={animal.name || animal.breed || '보호 동물'} hideOpenButton={!!openHealthExpression} />
+      {openHealthExpression && <HealthNotePanel expression={openHealthExpression} telephone={telephone} onClose={() => setOpenHealthText(null)} />}
     </>
   );
 }

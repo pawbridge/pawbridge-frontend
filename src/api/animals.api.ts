@@ -14,6 +14,27 @@ export interface ChatbotMessageResponse {
   provider: string;
 }
 
+export interface HealthNoteSource {
+  org: string;
+  title: string;
+  url: string;
+}
+
+export interface HealthNote {
+  id: string;
+  title: string;
+  summary: string[];
+  cautions: string[];
+  askShelter: string[];
+  sources: HealthNoteSource[];
+}
+
+// text는 공고에 적힌 글자 그대로다.
+export interface HealthExpression {
+  text: string;
+  notes: HealthNote[];
+}
+
 type AnimalDetailResponse = Animal | WrappedResponse<Animal>;
 
 type WrappedResponse<T> = {
@@ -249,6 +270,15 @@ export const getSimilarAnimals = async (id: number): Promise<Animal[]> => {
     return data.data;
   }
   return [];
+};
+
+// 공고 특이사항에 적힌 건강 표현과 그 풀이. 풀이가 없으면 빈 배열이다.
+export const getAnimalHealthNotes = async (id: number): Promise<HealthExpression[]> => {
+  const response = await apiClient.get<HealthExpression[] | WrappedResponse<HealthExpression[]>>(
+    `/api/v1/animals/${id}/health-notes`
+  );
+  const expressions = unwrapResponse(response.data);
+  return Array.isArray(expressions) ? expressions : [];
 };
 
 // 챗봇 메시지 전송
