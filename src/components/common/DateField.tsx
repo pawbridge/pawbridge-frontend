@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import CalendarIcon from '../../assets/icons/material-symbols/calendar_today.svg?react';
 import { formatDateText, parseDateText } from '../../lib/dateField';
 import { koreaToday } from '../../lib/shelterDiscovery';
@@ -16,8 +16,10 @@ export interface DateFieldLook {
 
 interface DateFieldProps extends DateFieldLook {
   label: string;
+  mark?: ReactNode; // 이름 뒤에 붙는 필수 표시
+  required?: boolean;
   value: string; // 'YYYY-MM-DD', 없거나 다 쓰지 않았으면 ''
-  onChange: (value: string) => void;
+  onChange: (value: string, unreadable: boolean) => void; // unreadable: 칸에 글은 있는데 날짜로 읽을 수 없다. 이때 value는 ''
   min?: string; // 이보다 앞선 날은 달력에서 못 고른다
   max?: string; // 이보다 뒤인 날은 달력에서 못 고른다
   range?: { from: string; to: string }; // 시작일·종료일 두 칸이 함께 쓰는 기간. 달력에 띠로 보여 준다
@@ -32,7 +34,7 @@ const isTouch = () => window.matchMedia('(hover: none) and (pointer: coarse)').m
 
 // 공통 날짜 칸(Figma 109 B안). 칸을 누르면 바로 아래에 한 달 달력이 열리고, PC에서는 칸에 직접 써도 된다.
 // 휴대폰은 글자판이 달력을 가리므로 글자판을 띄우지 않는다(inputMode none).
-export default function DateField({ label, value, onChange, min, max, range, size = 'medium', inline = false, labelClassName, errorId }: DateFieldProps) {
+export default function DateField({ label, mark, required, value, onChange, min, max, range, size = 'medium', inline = false, labelClassName, errorId }: DateFieldProps) {
   const id = useId();
   const root = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null), popover = useRef<HTMLDivElement>(null);
   const [touch, setTouch] = useState(isTouch);
@@ -53,7 +55,7 @@ export default function DateField({ label, value, onChange, min, max, range, siz
     return () => { leaveEvents.forEach(name => document.removeEventListener(name, leave)); document.removeEventListener('keydown', escape, true); };
   }, [open, inline]);
 
-  const pick = (next: string) => { setText(formatDateText(next)); onChange(next); closeToField(); };
+  const pick = (next: string) => { setText(formatDateText(next)); onChange(next, false); closeToField(); };
   // 달력이 그려지면 화면 안으로 보이게 하고, 버튼이나 아래 화살표로 열었으면 고른 날에 초점을 둔다.
   const onReady = useCallback(() => {
     popover.current?.scrollIntoView({ block: 'nearest' });
@@ -62,11 +64,11 @@ export default function DateField({ label, value, onChange, min, max, range, siz
 
   return <div ref={root} className={`min-w-0 text-sm ${inline ? 'sm:contents' : 'relative'}`}>
     <div>
-      <label htmlFor={id} className={labelClassName}>{label}</label>
+      <label htmlFor={id} className={labelClassName}>{label}{mark && <> {mark}</>}</label>
       <div className="relative mt-2">
-        <input ref={input} id={id} type="text" autoComplete="off" inputMode={touch ? 'none' : 'numeric'} placeholder="연도. 월. 일." value={shown} aria-invalid={!!errorId} aria-describedby={errorId}
+        <input ref={input} id={id} type="text" autoComplete="off" inputMode={touch ? 'none' : 'numeric'} placeholder="연도. 월. 일." required={required} value={shown} aria-invalid={!!errorId} aria-describedby={errorId}
           onClick={() => setOpen(current => current || 'field')}
-          onChange={event => { setText(event.target.value); onChange(parseDateText(event.target.value)); }}
+          onChange={event => { const typed = event.target.value, next = parseDateText(typed); setText(typed); onChange(next, !next && !!typed.trim()); }}
           onBlur={() => { if (value) setText(formatDateText(value)); }}
           onKeyDown={event => { if (event.key === 'ArrowDown') { event.preventDefault(); setOpen('calendar'); } }}
           className={`block ${size === 'large' ? 'h-12' : 'h-11'} w-full rounded-lg bg-white pr-11 text-base text-brand-ink focus:border-brand-focus focus:ring-brand-focus dark:bg-gray-800 dark:text-gray-200 ${open ? 'border-brand-focus ring-1 ring-brand-focus' : 'border-brand-border'}`} />

@@ -9,6 +9,7 @@ import ReportClassificationFields from '../components/reports/ReportClassificati
 import { reportAnimalLabels } from '../lib/reportFields';
 import { koreaToday } from '../lib/reportSearch';
 import type { AnimalReportInput, AnimalReportKind } from '../types/api.types';
+import DateField from '../components/common/DateField';
 import Button from '../components/common/Button';
 import { buttonClass } from '../lib/button';
 
@@ -161,9 +162,7 @@ export default function AnimalReportForm() {
           <section className="space-y-5" aria-labelledby="when-where-heading">
             <h2 id="when-where-heading" className="text-xl font-bold">언제, 어디에서 {missing ? '잃어버렸나요' : '보셨나요'}?</h2>
             <div className="grid gap-5 sm:grid-cols-2">
-              <label className="block font-semibold">날짜 <span aria-hidden="true">*</span>
-                <input className={fieldClass} type="date" max={koreaToday()} required value={form.occurredOn} onChange={(e) => update('occurredOn', e.target.value)} />
-              </label>
+              <DateField label="날짜" mark={<span aria-hidden="true">*</span>} required max={koreaToday()} value={form.occurredOn} onChange={value => update('occurredOn', value)} size="large" labelClassName="block text-base font-semibold" />
               <label className="block font-semibold">대략적인 시간 <span className="text-sm font-normal text-gray-500 dark:text-gray-400">(선택)</span>
                 <input className={fieldClass} maxLength={40} placeholder="예: 오후 3시 무렵 / 모름" value={form.approximateTime || ''} onChange={(e) => update('approximateTime', e.target.value || null)} />
               </label>

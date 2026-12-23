@@ -108,7 +108,7 @@ async page => {
   await page.getByRole('combobox', { name: '시·도 *', exact: true }).selectOption('서울특별시');
   await page.getByRole('combobox', { name: '시·군·구 (선택)', exact: true }).selectOption('마포구');
   await page.getByRole('combobox', { name: '동물 종류 *', exact: true }).selectOption('DOG');
-  await page.getByLabel(/^날짜/).fill('2026-09-30');
+  await page.getByRole('textbox', { name: /^날짜/ }).fill('2026-09-30');
   await page.getByLabel(/^지역 설명/).fill('서울 마포구 상암동');
   await page.getByLabel('품종·세부 종류 (선택)', { exact: true }).fill('푸들');
   const description = page.locator('textarea').last();

@@ -6,12 +6,15 @@ import { getMyInfo } from '../api/user.api';
 import type { CreateAnimalRequest } from '../api/animals.api';
 import { useAuthStore } from '../store/authStore';
 import { logoutWithoutWaiting } from '../api/auth.api';
+import DateField from '../components/common/DateField';
 import CustomSelect from '../components/common/CustomSelect';
 import ManagementBreadcrumb from '../components/common/ManagementBreadcrumb';
 import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
 import ShelterAnimalSidebar from '../components/layout/ShelterAnimalSidebar';
 import { getApiErrorMessage } from '../lib/apiError';
+import { dateProblem } from '../lib/dateField';
+import { koreaToday } from '../lib/shelterDiscovery';
 import NoteNotificationBell from '../components/contact/NoteNotificationBell';
 import AddPhotoAlternateIcon from '../assets/icons/material-symbols/add_photo_alternate.svg?react';
 import CloseIcon from '../assets/icons/material-symbols/close.svg?react';
@@ -54,6 +57,7 @@ export default function AnimalCreate() {
   // 공고 정보
   const [noticeStartDate, setNoticeStartDate] = useState('');
   const [noticeEndDate, setNoticeEndDate] = useState('');
+  const [unreadable, setUnreadable] = useState({ happenDate: false, noticeStartDate: false, noticeEndDate: false }); // 날짜를 쓰다 만 칸
 
   // 설명
   const [description, setDescription] = useState('');
@@ -128,6 +132,13 @@ export default function AnimalCreate() {
     }
     if (!neuterStatus) {
       alert('중성화 여부를 선택해주세요.');
+      return;
+    }
+    const wrongDate = dateProblem('발견 일자를', happenDate, unreadable.happenDate, koreaToday())
+      || dateProblem('공고 시작일을', noticeStartDate, unreadable.noticeStartDate)
+      || dateProblem('공고 종료일을', noticeEndDate, unreadable.noticeEndDate);
+    if (wrongDate) {
+      alert(wrongDate);
       return;
     }
     if (!noticeStartDate) {
@@ -284,8 +295,8 @@ export default function AnimalCreate() {
             </div>
             <h2 className="text-brand-ink dark:text-white text-lg font-bold">기본 정보</h2>
           </div>
-          <div className="p-6 grid grid-cols-1 md:grid-cols-12 gap-6">
-            <div className="md:col-span-8 flex flex-col gap-5">
+          <div className="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-8 flex flex-col gap-5">
                 <label className="flex flex-col gap-2">
                   <span className="text-brand-ink dark:text-gray-200 text-sm font-bold">
                     종 <span className="text-red-500 dark:text-red-300">*</span>
@@ -397,7 +408,7 @@ export default function AnimalCreate() {
               </div>
 
               {/* 이미지 업로드 영역 */}
-              <div className="md:col-span-4 flex flex-col gap-2">
+              <div className="lg:col-span-4 flex flex-col gap-2">
                 <span className="text-brand-ink dark:text-gray-200 text-sm font-bold">
                   대표 이미지 <span className="text-red-500 dark:text-red-300">*</span>
                 </span>
@@ -441,23 +452,22 @@ export default function AnimalCreate() {
         </section>
 
         {/* 발견 정보 섹션 */}
-        <section className="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-brand-border dark:border-stone-800 overflow-hidden">
-          <div className="px-6 py-4 border-b border-brand-soft dark:border-stone-800 flex items-center gap-3 bg-white dark:bg-stone-800">
+        <section className="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-brand-border dark:border-stone-800">
+          <div className="rounded-t-xl px-6 py-4 border-b border-brand-soft dark:border-stone-800 flex items-center gap-3 bg-white dark:bg-stone-800">
             <div className="size-8 rounded-full bg-brand-selected flex items-center justify-center text-brand-accent font-bold font-display">2</div>
             <h2 className="text-brand-ink dark:text-white text-lg font-bold">발견 정보</h2>
           </div>
-          <div className="p-6 grid grid-cols-1 md:grid-cols-12 gap-6">
-            <div className="md:col-span-8 flex flex-col gap-5">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <label className="flex flex-col gap-2">
-                  <span className="text-brand-ink dark:text-gray-200 text-sm font-bold">발견 일자</span>
-                  <input
-                    type="date"
-                    value={happenDate}
-                    onChange={(e) => setHappenDate(e.target.value)}
-                    className="w-full rounded-lg border border-brand-border dark:border-stone-700 bg-white dark:bg-card-dark px-4 py-3 text-brand-ink dark:text-white focus:border-brand-focus focus:ring-1 focus:ring-brand-focus outline-none transition-all"
-                  />
-                </label>
+          <div className="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-8 flex flex-col gap-5">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <DateField
+                  label="발견 일자"
+                  value={happenDate}
+                  onChange={(value, unreadable) => { setHappenDate(value); setUnreadable(current => ({ ...current, happenDate: unreadable })); }}
+                  max={koreaToday()}
+                  size="large"
+                  labelClassName="text-brand-ink dark:text-gray-200 text-sm font-bold"
+                />
 
                 <label className="flex flex-col gap-2">
                   <span className="text-brand-ink dark:text-gray-200 text-sm font-bold">발견 장소</span>
@@ -475,33 +485,29 @@ export default function AnimalCreate() {
         </section>
 
         {/* 공고 정보 섹션 */}
-        <section className="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-brand-border dark:border-stone-800 overflow-hidden">
-          <div className="px-6 py-4 border-b border-brand-soft dark:border-stone-800 flex items-center gap-3 bg-white dark:bg-stone-800">
+        <section className="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-brand-border dark:border-stone-800">
+          <div className="rounded-t-xl px-6 py-4 border-b border-brand-soft dark:border-stone-800 flex items-center gap-3 bg-white dark:bg-stone-800">
             <div className="size-8 rounded-full bg-brand-selected flex items-center justify-center text-brand-accent font-bold font-display">3</div>
             <h2 className="text-brand-ink dark:text-white text-lg font-bold">공고 정보</h2>
           </div>
-          <div className="p-6 grid grid-cols-1 md:grid-cols-12 gap-6">
-            <div className="md:col-span-8 flex flex-col gap-5">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <label className="flex flex-col gap-2">
-                  <span className="text-brand-ink dark:text-gray-200 text-sm font-bold">공고 시작일</span>
-                  <input
-                    type="date"
-                    value={noticeStartDate}
-                    onChange={(e) => setNoticeStartDate(e.target.value)}
-                    className="w-full rounded-lg border border-brand-border dark:border-stone-700 bg-white dark:bg-card-dark px-4 py-3 text-brand-ink dark:text-white focus:border-brand-focus focus:ring-1 focus:ring-brand-focus outline-none transition-all"
-                  />
-                </label>
+          <div className="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-8 flex flex-col gap-5">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <DateField
+                  label="공고 시작일"
+                  value={noticeStartDate}
+                  onChange={(value, unreadable) => { setNoticeStartDate(value); setUnreadable(current => ({ ...current, noticeStartDate: unreadable })); }}
+                  size="large"
+                  labelClassName="text-brand-ink dark:text-gray-200 text-sm font-bold"
+                />
 
-                <label className="flex flex-col gap-2">
-                  <span className="text-brand-ink dark:text-gray-200 text-sm font-bold">공고 종료일</span>
-                  <input
-                    type="date"
-                    value={noticeEndDate}
-                    onChange={(e) => setNoticeEndDate(e.target.value)}
-                    className="w-full rounded-lg border border-brand-border dark:border-stone-700 bg-white dark:bg-card-dark px-4 py-3 text-brand-ink dark:text-white focus:border-brand-focus focus:ring-1 focus:ring-brand-focus outline-none transition-all"
-                  />
-                </label>
+                <DateField
+                  label="공고 종료일"
+                  value={noticeEndDate}
+                  onChange={(value, unreadable) => { setNoticeEndDate(value); setUnreadable(current => ({ ...current, noticeEndDate: unreadable })); }}
+                  size="large"
+                  labelClassName="text-brand-ink dark:text-gray-200 text-sm font-bold"
+                />
               </div>
             </div>
           </div>
@@ -513,8 +519,8 @@ export default function AnimalCreate() {
             <div className="size-8 rounded-full bg-brand-selected flex items-center justify-center text-brand-accent font-bold font-display">4</div>
             <h2 className="text-brand-ink dark:text-white text-lg font-bold">보호소 설명</h2>
           </div>
-          <div className="p-6 grid grid-cols-1 md:grid-cols-12 gap-6">
-            <div className="md:col-span-8 flex flex-col gap-5">
+          <div className="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-8 flex flex-col gap-5">
               <label className="flex flex-col gap-2">
                 <span className="text-brand-ink dark:text-gray-200 text-sm font-bold">상세 설명</span>
                 <textarea

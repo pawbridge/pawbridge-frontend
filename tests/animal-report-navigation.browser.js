@@ -137,7 +137,7 @@ async (page, origin) => {
     check(await page.evaluate(() => sessionStorage.getItem('pawbridge-report-login-return')) === null, 'OAuth destination must be consumed once');
     checks.push('OAuth callback return through synthetic refresh only');
 
-    await main.getByLabel(/^날짜/).fill(base.occurredOn);
+    await main.getByRole('textbox', { name: /^날짜/ }).fill(base.occurredOn);
     await main.getByLabel(/^지역/).fill(base.region);
     await main.getByRole('combobox', { name: '시·도 *', exact: true }).selectOption(base.province);
     await main.getByRole('combobox', { name: '시·군·구 (선택)', exact: true }).selectOption(base.district);
