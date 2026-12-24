@@ -19,7 +19,7 @@ export default function TravelImage({ url, title, eager = false }: {
             // A faint pure black or white edge keeps bright skies from bleeding into the card.
             className="h-full w-full object-contain outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10" onError={() => setFailedSource(source)} />
         ) : (
-          <div className="flex h-full items-center justify-center text-sm text-gray-500 dark:text-gray-400">
+          <div className="flex h-full items-center justify-center text-sm text-gray-600 dark:text-gray-400">
             사진 준비 중
           </div>
         )}
