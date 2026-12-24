@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { animalAgeLabel, animalGenderLabel, animalSpeciesLabel, animalStatusLabel, animalWeightLabel } from '../../lib/animalDisplay';
+import { animalAgeLabel, animalGenderLabel, animalSpeciesLabel, animalStatusLabel, animalWeightLabel, foundDateLabel } from '../../lib/animalDisplay';
 import type { Animal } from '../../types/api.types';
 import { badgeClass } from '../../lib/badge';
 
@@ -19,7 +19,8 @@ export default function AnimalCardSimple({ animal, onCardClick, searchReturnTo, 
   const shelterName = animal.shelter?.name || animal.shelterName || '보호소 정보 없음';
   const noticeNumber = animal.apmsNoticeNo || animal.noticeNo;
   const feature = animal.specialMark || animal.description;
-  const date = animal.happenDate || animal.createdAt;
+  const foundDate = foundDateLabel(animal.happenDate);
+  const registeredDate = animal.createdAt?.slice(0, 10).replace(/-/g, '.');
   const statusClassName = badgeClass({ className: 'w-fit' });
 
   return (
@@ -59,7 +60,8 @@ export default function AnimalCardSimple({ animal, onCardClick, searchReturnTo, 
       </div>
       <div className="col-span-2 min-w-0 space-y-1 text-sm leading-6 text-brand-muted xl:col-span-1 xl:col-start-2 dark:text-gray-300">
         <p className="break-words">보호소 {shelterName}</p>
-        <p>{date ? `${animal.happenDate ? '발견일' : '등록일'} ${date.slice(0, 10).replace(/-/g, '.')}` : '발견일 정보 없음'}</p>
+        {(foundDate || !registeredDate) && <p>발견일 {foundDate || '정보 없음'}</p>}
+        {registeredDate && <p>등록일 {registeredDate}</p>}
         <p className="break-words">{noticeNumber || '공고번호 정보 없음'}</p>
       </div>
     </Link>
