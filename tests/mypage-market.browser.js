@@ -58,6 +58,28 @@ async (page, origin) => {
   const names = () => wishCards().locator('h3').allTextContents();
   const alerts = () => page.evaluate(() => window.__marketAlerts);
   const confirm = value => page.evaluate(value => { window.__marketConfirm = value; }, value);
+  // 고른 체크박스의 상자 색은 라이트와 다크 모두 바탕과 3:1 이상이어야 한다(WCAG 1.4.11).
+  // 상품 사진 위 상자(이름이 '… 선택')는 정해진 바탕색이 없어, 대비 대신 같은 목록의 다른 상자와 색이 같은지 본다.
+  const checkCheckedBoxes = async (label, count) => {
+    const boxes = page.locator('main input[type=checkbox]:checked');
+    assert(await boxes.count() === count, `${label}: expected ${count} checked boxes, got ${await boxes.count()}`);
+    for (const dark of [false, true]) {
+      await page.evaluate(on => document.documentElement.classList.toggle('dark', on), dark);
+      await page.waitForTimeout(350); // 색 전환이 끝난 뒤에 잰다.
+      const colors = await boxes.evaluateAll(all => [...new Set(all.map(el => getComputedStyle(el).backgroundColor))]);
+      assert(colors.length === 1, `${label}: checked boxes differ in color: ${colors.join(' / ')}`);
+      const ratios = await boxes.evaluateAll(all => all.filter(el => !el.ariaLabel?.endsWith(' 선택')).map(el => {
+        const rgb = s => (s.match(/[\d.]+/g) || []).map(Number);
+        const lum = a => a.slice(0, 3).map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+        let back = [255, 255, 255]; const chain = []; for (let e = el.parentElement; e; e = e.parentElement) chain.unshift(e);
+        for (const e of chain) { const c = rgb(getComputedStyle(e).backgroundColor), a = c[3] ?? 1; if (c.length >= 3) back = c.slice(0, 3).map((v, i) => v * a + back[i] * (1 - a)); }
+        const fore = rgb(getComputedStyle(el).backgroundColor);
+        return (Math.max(lum(fore), lum(back)) + .05) / (Math.min(lum(fore), lum(back)) + .05);
+      }));
+      assert(ratios.every(r => r >= 3), `${label}: checked box contrast ${ratios.map(r => r.toFixed(2)).join(', ')} is below 3:1 in ${dark ? 'dark' : 'light'} mode`);
+    }
+    await page.evaluate(() => document.documentElement.classList.remove('dark'));
+  };
   const open = async selected => {
     await page.evaluate(({ user, selected }) => {
       localStorage.setItem('auth-storage', JSON.stringify({ state: { user, accessToken: 'test-only-token' }, version: 0 }));
@@ -98,6 +120,7 @@ async (page, origin) => {
       assert(await wishCards().first().locator('input[type=checkbox]').isChecked(), 'Selection lost');
       await page.getByLabel(/전체 선택/).check();
       assert(await wishCards().count() === 2 && await page.getByLabel(/전체 선택/).isChecked(), 'Visible select all');
+      await checkCheckedBoxes('Mypage wishlist', 4);
       await page.getByLabel(/전체 선택/).uncheck(); assert(await button('선택 삭제').isDisabled(), 'Empty selection deletion');
       await page.getByLabel('품절 상품 숨기기').uncheck(); assert(await button('품절').isDisabled(), 'Sold-out add enabled');
       await page.waitForFunction(() => [...document.querySelectorAll('main img')].every(i => i.complete && i.naturalWidth > 0));
@@ -105,6 +128,8 @@ async (page, origin) => {
       await page.mouse.move(0,0); await page.evaluate(() => document.fonts.ready);
       layouts.push({ panel: 'wishlist', width, overflow: await page.evaluate(() => document.documentElement.scrollWidth > innerWidth) });
       await page.screenshot({ path: `/tmp/mypage-market-wishlist-${width}.png`, fullPage: true, animations: 'disabled' });
+      await page.goto(`${origin}/wishlist`); await page.getByLabel('품절 상품 숨기기').check(); await page.getByLabel(/전체 선택/).check();
+      await checkCheckedBoxes('Wishlist page', 4);
       // 숨김이나 삭제된 상품은 담기 버튼이 막히고 이유를 글자로 보인다.
       wishlist = [wish(4, 'HIDDEN'), wish(5, 'DELETED')]; await open('wishlist'); await wishCards().nth(1).waitFor();
       const stopped = button('판매 중지');

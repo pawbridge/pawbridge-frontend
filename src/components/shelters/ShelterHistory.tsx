@@ -37,11 +37,11 @@ export default function ShelterHistory({ shelterId }: { shelterId: number }) {
           {days.map(({ date, point }, index) => <g key={date}>
             {point
               ? <circle cx={40 + index * (width - 50) / 30} cy={y(point.protectedCount)} r={date === activeDate ? 5 : 3} strokeWidth="2" className={date === activeDate ? 'fill-brand-accent stroke-brand-accent' : 'fill-white stroke-brand-accent dark:fill-card-dark'} />
-              : <text x={40 + index * (width - 50) / 30} y="182" textAnchor="middle" fontSize="10">–</text>}
+              : <text x={40 + index * (width - 50) / 30} y="182" textAnchor="middle" fontSize="10" fill="currentColor">–</text>}
             {/* 점이 작아서 그날 칸 전체를 마우스와 터치 영역으로 둔다. 키보드 사용자는 아래 표로 같은 수치를 본다. */}
             <rect x={40 + (index - 0.5) * (width - 50) / 30} y="20" width={(width - 50) / 30} height="170" fill="transparent" onPointerEnter={() => setSelected(date)} onClick={() => setSelected(date)} />
           </g>)}
-          {[0, 14, 29].map(index => <text key={index} x={40 + index * (width - 50) / 30} y="198" textAnchor="middle" fontSize="12">{days[index]?.date.slice(5).replace('-', '.')}</text>)}
+          {[0, 14, 29].map(index => <text key={index} x={40 + index * (width - 50) / 30} y="198" textAnchor="middle" fontSize="12" fill="currentColor">{days[index]?.date.slice(5).replace('-', '.')}</text>)}
         </svg>)}
         <p className="mt-3 text-xs leading-5">선은 기록한 마릿수이고, 대시(–)는 기록이 없는 날이라 선을 끊었어요. 흐름이 보이도록 세로축은 0이 아닌 값에서 시작할 수 있어요. 진한 점이 위에 수치를 보여 주는 날이에요.</p>
         <details className="mt-2 text-sm"><summary className="min-h-11 cursor-pointer py-3 underline-offset-4 hover:underline">날짜별 마릿수 보기</summary>
