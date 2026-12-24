@@ -49,6 +49,23 @@ async (page, origin) => {
   await page.getByText(/보호중 0마리$/).first().waitFor();
   await page.locator('svg[role="img"]:visible rect[fill="transparent"]').first().hover();
   await page.getByText(/보호중 12마리$/).first().waitFor();
+  // 그래프 글자(세로축 수치 3개, 날짜 3개, 기록 없는 28일의 대시)는 라이트와 다크 모두 4.5:1 이상이어야 한다.
+  const chartText = page.locator('svg[role="img"]:visible text');
+  if (await chartText.count() !== 34) throw Error(`Chart text count: ${await chartText.count()}`);
+  for (const dark of [false, true]) {
+    await page.evaluate(on => document.documentElement.classList.toggle('dark', on), dark);
+    await page.waitForTimeout(350); // 색 전환이 끝난 뒤에 잰다.
+    const faint = (await chartText.evaluateAll(all => all.map(el => {
+      const rgb = s => (s.match(/[\d.]+/g) || []).map(Number);
+      const lum = a => a.slice(0, 3).map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+      let back = [255, 255, 255]; const chain = []; for (let e = el.parentElement; e; e = e.parentElement) chain.unshift(e);
+      for (const e of chain) { const c = rgb(getComputedStyle(e).backgroundColor), a = c[3] ?? 1; if (c.length >= 3) back = c.slice(0, 3).map((v, i) => v * a + back[i] * (1 - a)); }
+      const fore = rgb(getComputedStyle(el).fill);
+      return [el.textContent, (Math.max(lum(fore), lum(back)) + .05) / (Math.min(lum(fore), lum(back)) + .05)];
+    }))).filter(([, value]) => value < 4.5).map(([text, value]) => `${text} ${value.toFixed(2)}`);
+    if (faint.length) throw Error(`Chart text below 4.5:1 in ${dark ? 'dark' : 'light'} mode: ${faint.join(', ')}`);
+  }
+  await page.evaluate(() => document.documentElement.classList.remove('dark'));
   // The toggle for the daily numbers was renamed from '날짜별 수치와 관측 시각 보기'.
   await page.getByText('날짜별 마릿수 보기', { exact: true }).click();
   if (!(await page.getByRole('cell', { name: '기록 없음', exact: true }).count())) throw Error('Missing days were fabricated');
@@ -127,5 +144,5 @@ async (page, origin) => {
   await page.getByRole('heading', { name: '보호소를 불러오지 못했어요' }).waitFor();
   mode = 'normal'; await page.getByRole('button', { name: '다시 시도', exact: true }).click();
   await page.getByRole('heading', { name: sample.name, exact: true }).waitFor();
-  return { passed: ['desktop', 'zero-shelter-card', 'empty-reset', 'mobile-no-overflow', 'lazy-history', 'missing-vs-zero', 'detail-animal-api-context', 'search-animal-api-date-contract', 'list-return', 'shelter-url-without-return', 'animal-shelter-round-trip', 'invalid-range', 'empty', 'error-retry'], requests: requests.length };
+  return { passed: ['desktop', 'zero-shelter-card', 'empty-reset', 'mobile-no-overflow', 'lazy-history', 'chart-text-contrast', 'missing-vs-zero', 'detail-animal-api-context', 'search-animal-api-date-contract', 'list-return', 'shelter-url-without-return', 'animal-shelter-round-trip', 'invalid-range', 'empty', 'error-retry'], requests: requests.length };
 }
