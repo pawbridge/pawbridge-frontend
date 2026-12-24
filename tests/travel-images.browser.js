@@ -23,6 +23,23 @@ async (page, origin) => {
     check(await page.getByText(/수집 시각|관광정보·사진 제공:|사진 제공|\d+년 \d+월 \d+일 기준/).count() === 0, label + ': collection timestamps and old source block absent');
     check(await page.locator('footer').getByRole('link', {name:'한국관광공사 TourAPI',exact:true}).getAttribute('href') === 'https://api.visitkorea.or.kr/', label + ': provider link retained');
   };
+  // Photo fallback text must stay readable (WCAG 1.4.3, 4.5:1 for 14px text) in both themes.
+  const checkFallbackContrast = async (text, label) => {
+    for (const dark of [false, true]) {
+      await page.evaluate(on => document.documentElement.classList.toggle('dark', on), dark);
+      const ratio = await page.getByText(text, {exact:true}).first().evaluate(el => {
+        const rgb = s => (s.match(/[\d.]+/g) || []).map(Number);
+        const lum = a => a.slice(0,3).map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [.2126,.7152,.0722][i], 0);
+        let back = [255,255,255];
+        const chain = []; for (let e = el; e; e = e.parentElement) chain.unshift(e);
+        for (const e of chain) { const c = rgb(getComputedStyle(e).backgroundColor); const a = c[3] ?? 1; if (c.length >= 3) back = c.slice(0,3).map((v, i) => v * a + back[i] * (1 - a)); }
+        const fore = rgb(getComputedStyle(el).color);
+        return (Math.max(lum(fore), lum(back)) + .05) / (Math.min(lum(fore), lum(back)) + .05);
+      });
+      check(ratio >= 4.5, `${label} text contrast ${ratio.toFixed(2)}:1 is at least 4.5:1 in ${dark ? 'dark' : 'light'} mode`);
+    }
+    await page.evaluate(() => document.documentElement.classList.remove('dark'));
+  };
   let failImage = false;
   const failing = new Set();
   await page.route('**/cms/resource/**', route => failImage || failing.has(new URL(route.request().url()).pathname)
@@ -45,6 +62,7 @@ async (page, origin) => {
   await checkFooter('list');
   check(await page.locator('figcaption').count() === 0, 'list does not repeat photo captions');
   check(await page.getByText('사진 준비 중',{exact:true}).count() === 1, 'missing photo keeps fallback');
+  await checkFallbackContrast('사진 준비 중', 'list missing photo');
   check(await photo.getAttribute('loading') === 'lazy', 'list photo is lazy');
   check(await photo.getAttribute('referrerpolicy') === 'no-referrer', 'photo omits page referrer');
   check(await photo.evaluate(img => getComputedStyle(img).objectFit) === 'contain', 'whole photo and watermark remain visible');
@@ -68,6 +86,7 @@ async (page, origin) => {
   await page.reload();
   await page.getByText('사진을 불러오지 못했어요',{exact:true}).waitFor();
   await checkFooter('detail after photo failure');
+  await checkFallbackContrast('사진을 불러오지 못했어요', 'detail failed photo');
   check(await page.locator('figcaption').count() === 0, 'detail does not repeat photo captions');
   check(await page.getByRole('heading',{name:place.title,exact:true}).count() === 1, 'image failure keeps place detail');
   failImage = false;
