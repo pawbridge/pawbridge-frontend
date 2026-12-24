@@ -162,12 +162,42 @@ async page => {
     checks.push('desktop: 예전 breed, minAge, maxAge 칩');
 
     const sort = page.getByRole('combobox', { name: '검색 결과 정렬' });
-    const sortOptions = await sort.locator('option').allTextContents();
-    assert(sortOptions.includes('오래 기다린 순') && !sortOptions.includes('마감 임박순'), `정렬 문구: ${sortOptions.join(', ')}`);
-    request = listRequest(params => params.get('sort') === 'noticeEndDate,asc');
-    await sort.selectOption({ label: '오래 기다린 순' });
+    const sortOptions = () => sort.locator('option').allTextContents();
+    // 정렬을 고르면 그 값으로 다시 찾고, 결과 수 아래 안내도 고른 순서를 말한다.
+    const chooseSort = async (label, value, caption) => {
+      const sorted = page.waitForRequest(item => new URL(item.url()).pathname === '/api/v1/animals', { timeout: 5000 });
+      await sort.selectOption({ label });
+      const sent = new URL((await sorted).url()).searchParams.get('sort');
+      assert(sent === value, `${label}이 보낸 정렬: ${sent}`);
+      await page.getByText(caption, { exact: true }).waitFor({ timeout: 5000 })
+        .catch(() => { throw new Error(`${label}을 골랐는데 안내가 없음: ${caption}`); });
+    };
+    await page.goto(`${origin}/animals`);
+    await page.getByText('최근 접수된 동물부터 보여드려요.', { exact: true }).waitFor();
+    await chooseSort('오래 기다린 순', 'happenDate,asc', '발견된 지 오래된 동물부터 보여드려요.');
+    await chooseSort('나이 어린순', 'age,asc', '나이가 어린 동물부터 보여드려요.');
+    checks.push('desktop: 오래 기다린 순은 발견일 순, 안내 문구는 고른 정렬을 따름');
+
+    // 공고 종료 빠른 순은 공고 7일 조건을 켰을 때만 고를 수 있다. 조건이 없으면 오래 기다린 순과 거의 같은 목록이다.
+    assert(!(await sortOptions()).includes('공고 종료 빠른 순'), `조건이 없는데 공고 종료 정렬이 보임: ${await sortOptions()}`);
+    await page.goto(`${origin}/animals?noticeEndWithinDays=7`);
+    await page.getByRole('heading', { name: /검색 결과 3마리/ }).waitFor();
+    assert((await sortOptions()).includes('공고 종료 빠른 순'), `공고 7일 조건에 공고 종료 정렬이 없음: ${await sortOptions()}`);
+    await chooseSort('공고 종료 빠른 순', 'noticeEndDate,asc', '공고가 먼저 끝나는 동물부터 보여드려요.');
+    // 이미 공유된 주소는 조건이 없어도 같은 순서를 지키고 선택칸에 이름이 보인다.
+    request = listRequest(params => params.get('sort') === 'noticeEndDate,asc' && !params.has('noticeEndWithinDays'));
+    await page.goto(`${origin}/animals?sort=noticeEndDate,asc`);
     await request;
-    checks.push('desktop: 오래 기다린 순은 noticeEndDate,asc');
+    const sharedSort = await sort.locator('option:checked').textContent();
+    assert(sharedSort === '공고 종료 빠른 순', `예전 정렬 주소의 선택칸: ${sharedSort}`);
+    checks.push('desktop: 공고 종료 빠른 순은 공고 7일 조건이나 예전 주소에서만');
+
+    // 보호소에서 들어온 목록은 같은 정렬을 최근 등록순이라고 부르므로 안내도 그 이름을 따른다.
+    await page.goto(`${origin}/animals?shelterId=1&intakeFrom=2026-11-01&intakeTo=2026-11-30`);
+    await page.getByRole('heading', { name: /검색 결과 3마리/ }).waitFor();
+    const shelterCaption = await page.locator('#animal-search-results + p').textContent();
+    assert(shelterCaption === '최근 등록된 동물부터 보여드려요.', `보호소 목록의 최근 등록순 안내: ${shelterCaption}`);
+    checks.push('desktop: 보호소 목록의 최근 등록순 안내');
 
     mode = 'empty';
     await page.goto(`${origin}/animals?species=CAT`);
