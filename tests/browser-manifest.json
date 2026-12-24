@@ -128,6 +128,15 @@
       "group": "mock"
     },
     {
+      "name": "animal-card-found-info",
+      "origin": "http://127.0.0.1:5198",
+      "server": "preview",
+      "profile": "preview-local",
+      "call": "page-origin",
+      "preNavigate": false,
+      "group": "mock"
+    },
+    {
       "name": "animal-weight",
       "origin": "http://127.0.0.1:5198",
       "server": "preview",
