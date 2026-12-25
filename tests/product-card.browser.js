@@ -22,6 +22,25 @@ async (page, origin) => {
     return route.fulfill({ status: 503, json: { message: '모의 응답 없음' } });
   });
   const card = name => page.getByRole('link', { name, exact: true }).locator('xpath=ancestor::div[contains(@class,"rounded-xl")][1]');
+  // 고른 체크박스의 상자 색은 라이트와 다크 모두 바탕과 3:1 이상이어야 한다(WCAG 1.4.11).
+  const checkCheckedBoxes = async (label, count) => {
+    const boxes = page.locator('main input[type=checkbox]:checked');
+    assert(await boxes.count() === count, `${label}: expected ${count} checked boxes, got ${await boxes.count()}`);
+    for (const dark of [false, true]) {
+      await page.evaluate(on => document.documentElement.classList.toggle('dark', on), dark);
+      await page.waitForTimeout(350); // 색 전환이 끝난 뒤에 잰다.
+      const ratios = await boxes.evaluateAll(all => all.map(el => {
+        const rgb = s => (s.match(/[\d.]+/g) || []).map(Number);
+        const lum = a => a.slice(0, 3).map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+        let back = [255, 255, 255]; const chain = []; for (let e = el.parentElement; e; e = e.parentElement) chain.unshift(e);
+        for (const e of chain) { const c = rgb(getComputedStyle(e).backgroundColor), a = c[3] ?? 1; if (c.length >= 3) back = c.slice(0, 3).map((v, i) => v * a + back[i] * (1 - a)); }
+        const fore = rgb(getComputedStyle(el).backgroundColor);
+        return (Math.max(lum(fore), lum(back)) + .05) / (Math.min(lum(fore), lum(back)) + .05);
+      }));
+      assert(ratios.every(r => r >= 3), `${label}: checked box contrast ${ratios.map(r => r.toFixed(2)).join(', ')} is below 3:1 in ${dark ? 'dark' : 'light'} mode`);
+    }
+    await page.evaluate(() => document.documentElement.classList.remove('dark'));
+  };
   const openList = async () => {
     await page.goto(origin + '/products');
     await page.getByRole('link', { name: '검수 상품 2', exact: true }).waitFor();
@@ -63,6 +82,10 @@ async (page, origin) => {
     await page.waitForURL('**/products/1');
     assert(true, `card-click-opens-detail-${width}`);
   }
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await openList();
+  await page.getByLabel('재고 있는 상품만', { exact: true }).check();
+  await checkCheckedBoxes('Product stock filter', 1);
   assert(dialogs.every(message => message === '장바구니에 추가되었습니다!'), 'cart-dialog-message');
   assert(pageErrors.length === 0, 'no-page-errors: ' + pageErrors.join(' | '));
   return checks;

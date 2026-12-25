@@ -205,7 +205,7 @@ export default function Wishlist() {
                   type="checkbox"
                   checked={isAllSelected}
                   onChange={(e) => handleSelectAll(e.target.checked)}
-                  className="rounded text-brand-ink border-gray-300 dark:border-gray-700 focus:ring-brand-focus h-5 w-5"
+                  className="rounded text-brand-ink dark:text-brand border-gray-300 dark:border-gray-700 focus:ring-brand-focus h-5 w-5"
                 />
                 <span className="text-sm font-medium text-text-light dark:text-text-dark group-hover:text-brand-accent transition-colors">
                   전체 선택 ({selectedItems.length})
@@ -234,7 +234,7 @@ export default function Wishlist() {
                   type="checkbox"
                   checked={hideSoldOut}
                   onChange={(e) => setHideSoldOut(e.target.checked)}
-                  className="rounded text-brand-ink border-gray-300 dark:border-gray-700 focus:ring-brand-focus h-4 w-4"
+                  className="rounded text-brand-ink dark:text-brand border-gray-300 dark:border-gray-700 focus:ring-brand-focus h-4 w-4"
                 />
                 <span>품절 상품 숨기기</span>
               </label>
@@ -311,7 +311,7 @@ export default function Wishlist() {
                           checked={isSelected}
                           onChange={(e) => handleSelectItem(item.wishlistId, e.target.checked)}
                           aria-label={`${item.productName} 선택`}
-                          className="rounded-md text-brand-ink border-white bg-white/80 h-5 w-5 shadow-sm cursor-pointer hover:bg-white focus:ring-brand-focus focus:ring-offset-0"
+                          className="rounded-md text-brand-ink dark:text-brand border-white bg-white/80 h-5 w-5 shadow-sm cursor-pointer hover:bg-white focus:ring-brand-focus focus:ring-offset-0"
                         />
                       </div>
                       <div className="absolute top-3 right-3 z-10">

@@ -135,7 +135,7 @@ export default function LostAnimalSearch() {
 
   function searchOption(title: string, help: string, checked: boolean, setChecked: (value: boolean) => void) {
     return <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${checked ? 'border-brand-ink dark:border-text-dark' : 'border-border-light dark:border-border-dark'}`}>
-      <input type="checkbox" aria-label={title} checked={checked} onChange={e => { invalidate(); setChecked(e.target.checked); }} className="mt-0.5 rounded border-gray-300 dark:border-gray-700 text-brand-ink focus:ring-brand-focus" />
+      <input type="checkbox" aria-label={title} checked={checked} onChange={e => { invalidate(); setChecked(e.target.checked); }} className="mt-0.5 rounded border-gray-300 dark:border-gray-700 text-brand-ink dark:text-brand focus:ring-brand-focus" />
       <span><span className="block text-sm font-bold">{title}</span><span className="mt-1 block text-xs leading-5 text-gray-500 dark:text-gray-400">{help}</span></span>
     </label>;
   }

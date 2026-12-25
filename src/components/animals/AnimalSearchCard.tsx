@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Animal } from '../../types/api.types';
-import { animalWeightLabel, noticeDday } from '../../lib/animalDisplay';
+import { animalWeightLabel, foundDateLabel, noticeDday } from '../../lib/animalDisplay';
 import Badge from '../common/Badge';
 
 interface AnimalSearchCardProps {
@@ -13,13 +13,6 @@ const statusLabels: Record<string, string> = {
   PROTECT: '보호중', ADOPTION_PENDING: '입양대기중', ADOPTED: '입양완료', EUTHANIZED: '종료(안락사)',
   NATURAL_DEATH: '종료(자연사)', RETURNED: '종료(반환)', DONATED: '종료(기증)', RELEASED: '종료(방사)', ESCAPED: '탈출', UNKNOWN: '미상',
 };
-
-function dateLabel(value?: string): string | null {
-  if (!value) return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(date).replace(/\. /g, '.').replace(/\.$/, '');
-}
 
 function genderLabel(gender?: string): string {
   if (gender === 'MALE') return '수컷';
@@ -37,7 +30,8 @@ export default function AnimalSearchCard({ animal, searchReturnTo }: AnimalSearc
   const [imageFailed, setImageFailed] = useState(false);
   const noticeNumber = animal.apmsNoticeNo || animal.noticeNo;
   const shelterName = animal.shelter?.name || animal.shelterName;
-  const foundDate = dateLabel(animal.happenDate || animal.noticeStartDate);
+  const foundDate = foundDateLabel(animal.happenDate);
+  const foundPlace = animal.happenPlace || animal.foundPlace;
   const birth = animal.birthYear ? `${animal.birthYear}년생` : animal.age !== undefined ? `${animal.age}살` : '연령 미상';
   const weight = animalWeightLabel(animal.weight);
   const neuter = neuterLabel(animal);
@@ -71,7 +65,8 @@ export default function AnimalSearchCard({ animal, searchReturnTo }: AnimalSearc
         {animal.color && <p className="mt-1 line-clamp-1 text-xs text-brand-muted dark:text-gray-300"><span className="font-medium text-brand-ink dark:text-text-dark">색상</span> {animal.color}</p>}
         {feature && <p className="mt-2 line-clamp-2 rounded-lg bg-stone-100 dark:bg-stone-800 px-3 py-2 text-xs font-bold leading-5 text-brand-ink dark:text-text-dark">{feature}</p>}
         <div className="mt-2 space-y-1 text-[11px] leading-4 text-brand-muted dark:text-gray-300 md:mt-3 md:text-xs">
-          {(foundDate || animal.happenPlace || animal.foundPlace) && <p className="line-clamp-1"><span className="font-medium text-brand-ink dark:text-text-dark">발견</span> {[foundDate, animal.happenPlace || animal.foundPlace].filter(Boolean).join(', ')}</p>}
+          {foundDate && <p className="line-clamp-1"><span className="font-medium text-brand-ink dark:text-text-dark">발견일</span> {foundDate}</p>}
+          {foundPlace && <p className="line-clamp-1"><span className="font-medium text-brand-ink dark:text-text-dark">발견 장소</span> {foundPlace}</p>}
           {shelterName && <p className="truncate"><span className="font-medium text-brand-ink dark:text-text-dark">보호소</span> {shelterName}</p>}
           {noticeNumber && <p className="truncate"><span className="font-medium text-brand-ink dark:text-text-dark">공고번호</span> {noticeNumber}</p>}
         </div>

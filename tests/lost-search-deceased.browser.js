@@ -36,6 +36,25 @@ async (page, origin) => {
       await page.screenshot({ path: `/tmp/lost-search-deceased-${label}-${width}.png`, fullPage: true });
     }
   };
+  // 고른 체크박스의 상자 색은 라이트와 다크 모두 바탕과 3:1 이상이어야 한다(WCAG 1.4.11).
+  const checkCheckedBoxes = async (label, count) => {
+    const boxes = page.locator('main input[type=checkbox]:checked');
+    check(await boxes.count() === count, `${label}: expected ${count} checked boxes, got ${await boxes.count()}`);
+    for (const dark of [false, true]) {
+      await page.evaluate(on => document.documentElement.classList.toggle('dark', on), dark);
+      await page.waitForTimeout(350); // 색 전환이 끝난 뒤에 잰다.
+      const ratios = await boxes.evaluateAll(all => all.map(el => {
+        const rgb = s => (s.match(/[\d.]+/g) || []).map(Number);
+        const lum = a => a.slice(0, 3).map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+        let back = [255, 255, 255]; const chain = []; for (let e = el.parentElement; e; e = e.parentElement) chain.unshift(e);
+        for (const e of chain) { const c = rgb(getComputedStyle(e).backgroundColor), a = c[3] ?? 1; if (c.length >= 3) back = c.slice(0, 3).map((v, i) => v * a + back[i] * (1 - a)); }
+        const fore = rgb(getComputedStyle(el).backgroundColor);
+        return (Math.max(lum(fore), lum(back)) + .05) / (Math.min(lum(fore), lum(back)) + .05);
+      }));
+      check(ratios.every(r => r >= 3), `${label}: checked box contrast ${ratios.map(r => r.toFixed(2)).join(', ')} is below 3:1 in ${dark ? 'dark' : 'light'} mode`);
+    }
+    await page.evaluate(() => document.documentElement.classList.remove('dark'));
+  };
   const search = async (heading) => {
     await page.getByRole('button', { name: '사진으로 후보 찾기' }).click();
     await page.getByRole('heading', { name: heading }).waitFor();
@@ -68,6 +87,7 @@ async (page, origin) => {
   check(await section.locator('article').count() === 3 && await page.locator('article').count() === 9, 'C: cards were mixed or missing');
   check(await section.getByText('종료(안락사)', { exact: true }).isVisible(), 'C: euthanized label missing');
   check(await hint.count() === 0, 'C: end hint should be hidden');
+  await checkCheckedBoxes('C search scope', 2);
   await shot('c');
   await page.evaluate(() => document.documentElement.classList.add('dark'));
   await shot('c-dark');

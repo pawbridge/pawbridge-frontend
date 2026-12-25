@@ -39,3 +39,15 @@ export function noticeDday(endDate?: string | null, now = new Date()): string | 
   if (days < 0) return null;
   return days === 0 ? 'D-DAY' : `D-${days}`;
 }
+
+// 카드의 발견일. 며칠째 보호 중인지가 아니라 며칠 전에 발견됐는지를 보인다. 공공데이터가 갱신되지 않아 이미 떠난 동물도 있을 수 있다.
+export function foundDateLabel(value?: string | null, now = new Date()): string | null {
+  const match = value?.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!match) return null;
+  const [, year, month, day] = match;
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((today - Date.UTC(Number(year), Number(month) - 1, Number(day))) / 86_400_000);
+  const date = `${year}.${month}.${day}`;
+  if (days < 0) return date;
+  return `${date} (${days === 0 ? '오늘' : `${days}일 전`})`;
+}
