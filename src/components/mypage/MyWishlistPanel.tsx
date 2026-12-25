@@ -70,7 +70,7 @@ export default function MyWishlistPanel({
                     type="checkbox"
                     checked={filteredAndSortedWishlist.length > 0 && selectedWishlistItems.length === filteredAndSortedWishlist.length}
                     onChange={(e) => onSelectAll(e.target.checked)}
-                    className="rounded text-brand-ink border-gray-300 dark:border-gray-700 focus:ring-brand-focus h-5 w-5"
+                    className="rounded text-brand-ink dark:text-brand border-gray-300 dark:border-gray-700 focus:ring-brand-focus h-5 w-5"
                   />
                   <span className="text-sm font-medium text-text-light dark:text-text-dark group-hover:text-brand-accent transition-colors">
                     전체 선택 ({selectedWishlistItems.length})
@@ -91,7 +91,7 @@ export default function MyWishlistPanel({
                     type="checkbox"
                     checked={hideSoldOut}
                     onChange={(e) => onHideSoldOutChange(e.target.checked)}
-                    className="rounded text-brand-ink border-gray-300 dark:border-gray-700 focus:ring-brand-focus h-4 w-4"
+                    className="rounded text-brand-ink dark:text-brand border-gray-300 dark:border-gray-700 focus:ring-brand-focus h-4 w-4"
                   />
                   <span>품절 상품 숨기기</span>
                 </label>
@@ -136,7 +136,7 @@ export default function MyWishlistPanel({
                           checked={isSelected}
                           onChange={(e) => onSelectItem(item.wishlistId, e.target.checked)}
                           aria-label={`${item.productName} 선택`}
-                          className="absolute top-2 left-2 z-10 rounded-md text-brand-ink border-white bg-white/80 h-5 w-5 shadow-sm cursor-pointer hover:bg-white focus:ring-brand-focus focus:ring-offset-0"
+                          className="absolute top-2 left-2 z-10 rounded-md text-brand-ink dark:text-brand border-white bg-white/80 h-5 w-5 shadow-sm cursor-pointer hover:bg-white focus:ring-brand-focus focus:ring-offset-0"
                         />
                         <Link to={`/products/${item.productId}`}>
                           <img

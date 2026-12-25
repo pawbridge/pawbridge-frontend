@@ -188,7 +188,7 @@ export default function ProductFilterSidebar({
               type="checkbox"
               checked={filters.inStockOnly || false}
               onChange={(e) => handleStockFilter(e.target.checked)}
-              className="w-4 h-4 rounded border-gray-300 dark:border-gray-700 text-brand-ink focus:ring-brand-focus"
+              className="w-4 h-4 rounded border-gray-300 dark:border-gray-700 text-brand-ink dark:text-brand focus:ring-brand-focus"
             />
             <span className="text-sm">재고 있는 상품만</span>
           </label>
