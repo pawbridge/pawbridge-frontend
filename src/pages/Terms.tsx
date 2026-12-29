@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { SUPPORT_EMAIL } from '../lib/contact';
 
 const sectionClass = 'border-t border-gray-200 pt-7 dark:border-gray-700';
 
@@ -50,7 +51,7 @@ export default function Terms() {
 
         <section className={sectionClass}>
           <h2 className="text-xl font-bold text-text-light dark:text-white">문의와 약관 변경</h2>
-          <p className="mt-4">문의: <a href="mailto:shyu6370@pawbridge.kr" className="underline underline-offset-4">shyu6370@pawbridge.kr</a></p>
+          <p className="mt-4">문의: <a href={`mailto:${SUPPORT_EMAIL}`} className="underline underline-offset-4">{SUPPORT_EMAIL}</a></p>
           <p className="mt-4">약관을 바꾸면 시행 전에 이 페이지에 내용과 시행일을 공지합니다.</p>
         </section>
       </div>
