@@ -3,7 +3,7 @@
 async (page, origin) => {
   const checks = [], pageErrors = [];
   const assert = (condition, name) => { if (!condition) throw new Error(name); checks.push(name); };
-  const email = 'shyu6370@pawbridge.kr';
+  const email = 'support@pawbridge.kr';
   const context = page.context();
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
   const mock = async target => target.route('**/*', async route => {
