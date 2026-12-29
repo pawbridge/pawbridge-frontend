@@ -39,7 +39,7 @@ async (page, origin) => {
         const current = name === 'create' ? '동물 등록' : '내 보호소가 등록한 동물';
         assert(await sidebar.getByRole('link', { name: current, exact: true }).getAttribute('aria-current') === 'page', `${name}-${width}-sidebar-current`);
         assert(await page.getByRole('link', { name: '대시보드', exact: true }).count() === 0, `${name}-${width}-no-admin-menu`);
-        assert(await page.getByRole('link', { name: '고객지원', exact: true }).getAttribute('href') === 'mailto:shyu6370@pawbridge.kr', `${name}-${width}-support-mail`);
+        assert(await page.getByRole('link', { name: '고객지원', exact: true }).getAttribute('href') === 'mailto:support@pawbridge.kr', `${name}-${width}-support-mail`);
       } else {
         assert(!(await sidebar.isVisible()), `${name}-${width}-sidebar-hidden`);
       }

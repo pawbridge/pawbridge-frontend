@@ -260,7 +260,7 @@ export default function AnimalDetail() {
             </Button>
           </div>}
           {!similarQuery.isPending && !similarQuery.isError && !similarQuery.data?.length && <div className="rounded-2xl border border-border-light p-6 dark:border-border-dark">
-            <p className="text-sm text-brand-muted dark:text-gray-300">비슷한 동물이 없습니다.</p>
+            <p className="text-sm text-brand-muted dark:text-gray-300">비슷한 동물이 없습니다. 새로 등록된 공고는 반영까지 시간이 걸릴 수 있어요.</p>
             <Link to={searchReturnTo} className={buttonClass({ variant: 'secondary', className: 'mt-4' })}>동물 검색</Link>
           </div>}
           {!!similarQuery.data?.length && <div className="grid grid-cols-1 gap-6 md:grid-cols-2">

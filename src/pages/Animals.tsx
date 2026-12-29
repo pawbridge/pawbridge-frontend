@@ -19,6 +19,16 @@ import AnimalSearchCard from '../components/animals/AnimalSearchCard';
 import AnimalSearchFilters from '../components/animals/AnimalSearchFilters';
 import AnimalSearchPagination from '../components/animals/AnimalSearchPagination';
 
+// 결과 수 아래에 지금 순서를 알리는 문구
+const sortCaptions: Record<string, string> = {
+  [relevanceAnimalSearchSort]: '입력한 특징과 가까운 순서로 보여드려요.',
+  'createdAt,desc': '최근 접수된 동물부터 보여드려요.',
+  'happenDate,desc': '최근 접수된 동물부터 보여드려요.',
+  'happenDate,asc': '발견된 지 오래된 동물부터 보여드려요.',
+  'noticeEndDate,asc': '공고가 먼저 끝나는 동물부터 보여드려요.',
+  'age,asc': '나이가 어린 동물부터 보여드려요.',
+};
+
 export default function Animals() {
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = useMemo(() => readAnimalSearch(searchParams), [searchParams]);
@@ -51,6 +61,10 @@ export default function Animals() {
   const totalPages = visibleAnimalSearchPages(data?.totalPages || 0, filters.size || defaultAnimalSearch.size);
   const currentPage = data?.number || 0;
   const relevanceSearch = hasAnimalRelevanceSearch(filters);
+  const sort = filters.sort || defaultAnimalSearch.sort;
+  // 공고 7일 조건이 없으면 오래 기다린 순과 거의 같은 목록이라 숨긴다. 이미 공유된 주소로 들어온 때는 보인다.
+  const noticeEndSort = Boolean(filters.noticeEndWithinDays) || sort === 'noticeEndDate,asc';
+  const sortCaption = shelterContext && sort === 'createdAt,desc' ? '최근 등록된 동물부터 보여드려요.' : sortCaptions[sort];
   // 결과를 아직 못 받았거나 못 받아 온 때는 숫자를 보이지 않는다. 0마리로 보이면 결과가 없는 것으로 읽힌다.
   const resultTitle = data ? `검색 결과 ${totalElements.toLocaleString()}마리` : isLoading ? '검색 결과 불러오는 중' : '검색 결과';
 
@@ -84,7 +98,7 @@ export default function Animals() {
           <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 id="animal-search-results" className="text-xl font-bold text-brand-ink dark:text-text-dark md:text-2xl">{resultTitle}</h2>
-              {data && <p className="mt-1 text-xs text-brand-muted dark:text-gray-300 md:text-sm">{filters.noticeNo ? '입력한 공고번호와 정확히 일치하는 결과예요.' : relevanceSearch ? '입력한 특징과 가까운 순서로 보여드려요.' : '최근 접수된 동물부터 보여드려요.'}</p>}
+              {data && <p className="mt-1 text-xs text-brand-muted dark:text-gray-300 md:text-sm">{filters.noticeNo ? '입력한 공고번호와 정확히 일치하는 결과예요.' : sortCaption}</p>}
             </div>
             <label className="flex items-center gap-2 self-start sm:self-auto">
               <span className="sr-only">검색 결과 정렬</span>
@@ -92,7 +106,8 @@ export default function Animals() {
                 {relevanceSearch && <option value={relevanceAnimalSearchSort}>관련도순</option>}
                 {shelterContext && <option value="happenDate,desc">최근 접수순</option>}
                 <option value="createdAt,desc">{shelterContext ? '최근 등록순' : '최근 접수순'}</option>
-                <option value="noticeEndDate,asc">오래 기다린 순</option>
+                <option value="happenDate,asc">오래 기다린 순</option>
+                {noticeEndSort && <option value="noticeEndDate,asc">공고 종료 빠른 순</option>}
                 <option value="age,asc">나이 어린순</option>
               </select>
             </label>

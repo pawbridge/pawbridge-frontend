@@ -1,4 +1,4 @@
-// 실종동물 검색의 대기·0건 화면과 공고 상세의 비슷한 동물 오류 화면에
+// 실종동물 검색의 대기·0건 화면과 공고 상세의 비슷한 동물 오류·빈 목록 화면에
 // "막 등록된 공고는 반영까지 시간이 걸릴 수 있다"는 안내가 보이는지 확인하고
 // PR 캡처용으로 1920·390px 화면을 /tmp/lost-search-notice-*.png 에 남긴다. 모의 응답만 쓴다.
 async (page, origin) => {
@@ -7,9 +7,10 @@ async (page, origin) => {
   const animal = { id: 77, species: 'DOG', breed: '믹스견', gender: 'MALE', status: 'PROTECT', happenDate: '2026-11-03', happenPlace: '상주시 동문동', shelterName: '테스트 동물보호센터', imageUrl: '', age: '2025', weight: '4', images: [] };
   const pending = '반영되기까지 시간이 걸릴 수 있어요';
   let similarCalls = 0;
+  let similarReply = { status: 503, json: { message: '추천을 준비하지 못했어요.' } };
   // Playwright는 나중에 등록한 경로를 먼저 맞춰 보므로, 그 밖의 API를 막는 경로를 먼저 등록한다.
   await page.route('**/api/v1/**', route => route.fulfill({ status: 404, json: {} }));
-  await page.route('**/api/v1/animals/*/similar', route => { similarCalls++; return route.fulfill({ status: 503, json: { message: '추천을 준비하지 못했어요.' } }); });
+  await page.route('**/api/v1/animals/*/similar', route => { similarCalls++; return route.fulfill(similarReply); });
   await page.route(/\/api\/v1\/animals\/77$/, route => route.fulfill({ json: animal }));
   await page.route('**/api/v1/animals/lost-candidates', route => route.fulfill({ json: { candidates: [] } }));
   const widths = [1920, 390];
@@ -45,11 +46,20 @@ async (page, origin) => {
     await page.getByRole('button', { name: '다시 시도' }).waitFor();
     await shot('similar', width);
   }
-  // 문구 확인은 캡처를 모두 남긴 뒤에 한다. 변경 전 소스로 돌려도 비교용 캡처는 그대로 나온다.
   const alertText = await alert.textContent();
+  similarReply = { json: [] };
+  const similarEmpty = page.locator('section[aria-labelledby="similar-animals-title"]').getByText('비슷한 동물이 없습니다.');
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 1080 });
+    await page.goto(`${origin}/animals/77`);
+    await similarEmpty.waitFor({ timeout: 10_000 });
+    await shot('similar-empty', width);
+  }
+  // 문구 확인은 캡처를 모두 남긴 뒤에 한다. 변경 전 소스로 돌려도 비교용 캡처는 그대로 나온다.
   check(idleText.includes(pending), 'idle notice missing');
   check(emptyText.includes(pending), 'empty-result notice missing');
   check(alertText.includes('반영까지 시간이 걸릴 수 있어요'), 'similar-animals notice missing');
+  check((await similarEmpty.textContent()).includes('반영까지 시간이 걸릴 수 있어요'), 'similar-animals empty notice missing');
   check(similarCalls >= 1, 'similar animals endpoint was not called');
-  return { similarCalls, screenshots: 6 };
+  return { similarCalls, screenshots: 8 };
 }

@@ -8,7 +8,7 @@ export const relevanceAnimalSearchSort = 'relevance,desc';
 // status는 주소에서 읽지도 쓰지도 않는다. 공공데이터가 공고 기간 중에도 "보호중"으로 보내 상태로 나눌 수 없어 늘 보호중으로 찾는다.
 const textKeys = ['keyword', 'noticeNo', 'species', 'breed', 'gender', 'neuterStatus', 'region', 'city'] as const;
 const numberKeys = ['page', 'size', 'minAge', 'maxAge', 'shelterId'] as const;
-const sorts = [relevanceAnimalSearchSort, 'createdAt,desc', 'happenDate,desc', 'noticeEndDate,asc', 'age,asc'];
+const sorts = [relevanceAnimalSearchSort, 'createdAt,desc', 'happenDate,desc', 'happenDate,asc', 'noticeEndDate,asc', 'age,asc'];
 // API가 받는 값만 주소에서 읽는다. 모르는 값을 보내면 400이 나고, 화면은 다시 시도해도 풀리지 않는 오류 안내를 보인다.
 const allowedTextValues: Partial<Record<(typeof textKeys)[number], readonly string[]>> = {
   species: ['DOG', 'CAT', 'ETC'],

@@ -1,3 +1,5 @@
+import { SUPPORT_EMAIL } from '../lib/contact';
+
 const sectionClass = 'border-t border-gray-200 pt-7 dark:border-gray-700';
 
 export default function Privacy() {
@@ -89,7 +91,7 @@ export default function Privacy() {
 
         <section className={sectionClass}>
           <h2 className="text-xl font-bold text-text-light dark:text-white">개인정보 보호책임자</h2>
-          <p className="mt-4">포우 브릿지 운영자 · <a href="mailto:shyu6370@pawbridge.kr" className="underline underline-offset-4">shyu6370@pawbridge.kr</a></p>
+          <p className="mt-4">포우 브릿지 운영자 · <a href={`mailto:${SUPPORT_EMAIL}`} className="underline underline-offset-4">{SUPPORT_EMAIL}</a></p>
           <p className="mt-4">개인정보 열람·정정·삭제 요청과 문의는 위 메일로 받습니다.</p>
         </section>
 
