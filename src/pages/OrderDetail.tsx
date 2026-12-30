@@ -103,7 +103,7 @@ export default function OrderDetail() {
       </div>
 
       {/* Order Status */}
-      <div className="bg-white dark:bg-stone-800 rounded-xl border border-border-light dark:border-gray-700 p-6 mb-6">
+      <div className="bg-white dark:bg-card-dark rounded-xl border border-border-light dark:border-gray-700 p-6 mb-6">
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm text-text-secondary dark:text-gray-400 mb-1">주문 상태</p>
@@ -119,7 +119,7 @@ export default function OrderDetail() {
       </div>
 
       {/* Delivery Information */}
-      <div className="bg-white dark:bg-stone-800 rounded-xl border border-border-light dark:border-gray-700 p-6 mb-6">
+      <div className="bg-white dark:bg-card-dark rounded-xl border border-border-light dark:border-gray-700 p-6 mb-6">
         <h2 className="text-lg font-bold text-text-main dark:text-white mb-4">배송 정보</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
@@ -144,7 +144,7 @@ export default function OrderDetail() {
       </div>
 
       {/* Order Items */}
-      <div className="bg-white dark:bg-stone-800 rounded-xl border border-border-light dark:border-gray-700 p-6 mb-6">
+      <div className="bg-white dark:bg-card-dark rounded-xl border border-border-light dark:border-gray-700 p-6 mb-6">
         <h2 className="text-lg font-bold text-text-main dark:text-white mb-4">주문 상품</h2>
         <div className="space-y-4">
           {order.items.map((item, index) => (
@@ -168,7 +168,7 @@ export default function OrderDetail() {
       </div>
 
       {/* Payment Summary */}
-      <div className="bg-white dark:bg-stone-800 rounded-xl border border-border-light dark:border-gray-700 p-6">
+      <div className="bg-white dark:bg-card-dark rounded-xl border border-border-light dark:border-gray-700 p-6">
         <h2 className="text-lg font-bold text-text-main dark:text-white mb-4">결제 정보</h2>
         <div className="space-y-3">
           <div className="flex justify-between">

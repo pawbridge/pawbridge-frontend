@@ -56,7 +56,7 @@ async (page, origin) => {
     await page.evaluate(() => document.documentElement.classList.remove('dark'));
   };
   // 고르지 않은 체크박스는 네모로 보이고(둥글기가 크면 하나만 고르는 칸처럼 보인다), 다크에서는 속이 바탕처럼 어둡고 테두리가 3:1 이상이어야 한다.
-  const checkOpenBox = async (label, box) => {
+  const checkOpenBox = async (label, box, square = true) => {
     for (const dark of [false, true]) {
       await page.evaluate(on => document.documentElement.classList.toggle('dark', on), dark);
       await page.waitForTimeout(350);
@@ -70,11 +70,11 @@ async (page, origin) => {
         return { checked: el.checked, round: parseFloat(style.borderTopLeftRadius) / el.offsetWidth, fill: ratio(rgb(style.backgroundColor), back), border: ratio(rgb(style.borderTopColor), back) };
       });
       check(!look.checked, `${label}: box should start unchecked`);
-      check(look.round <= .3, `${label}: checkbox corner is ${look.round.toFixed(2)} of its width, so it looks like a radio button`);
+      check(!square || look.round <= .3, `${label}: checkbox corner is ${look.round.toFixed(2)} of its width, so it looks like a radio button`);
       if (dark) {
         check(look.fill <= 1.5, `${label}: unchecked box fill stands out ${look.fill.toFixed(2)}:1 in dark mode and looks selected`);
         check(look.border >= 3, `${label}: unchecked box border is ${look.border.toFixed(2)}:1 in dark mode`);
-      }
+      } else if (!square) check(look.border >= 3, `${label}: unchecked radio border is ${look.border.toFixed(2)}:1 in light mode`);
     }
     await page.evaluate(() => document.documentElement.classList.remove('dark'));
   };
@@ -95,6 +95,7 @@ async (page, origin) => {
   await page.getByLabel('보호소를 떠난 동물도 포함', { exact: true }).check();
   check(!await deceasedOption.isChecked(), 'deceased option should default to false');
   await checkOpenBox('Lost search scope', deceasedOption);
+  await checkOpenBox('Lost search species', page.getByRole('radio', { name: '고양이' }), false);
 
   // B: 사망 꺼짐. 서버가 사망 기록을 보내도 쓰지 않고, 끝에 두 번째 체크박스 안내가 나온다.
   payload = { candidates: living, deceasedCandidates: deceased };

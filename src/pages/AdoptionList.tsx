@@ -5,6 +5,7 @@ import { getAllPosts } from '../api/community.api';
 import { useAuthStore } from '../store/authStore';
 import Pagination from '../components/common/Pagination';
 import Button from '../components/common/Button';
+import LoadError from '../components/common/LoadError';
 import ImageIcon from '../assets/icons/material-symbols/image.svg?react';
 import LockIcon from '../assets/icons/material-symbols/lock.svg?react';
 
@@ -15,7 +16,7 @@ export default function AdoptionList() {
   const pageSize = 12; // 페이지당 게시글 수
 
   // 입양후기 게시글 조회 (ADOPTION 타입만)
-  const { data: posts = [], isLoading, error } = useQuery({
+  const { data: posts = [], isLoading, isError, isFetching, refetch } = useQuery({
     queryKey: ['posts'],
     queryFn: getAllPosts,
   });
@@ -60,12 +61,8 @@ export default function AdoptionList() {
     );
   }
 
-  if (error) {
-    return (
-      <main className="flex-grow flex items-center justify-center">
-        <p className="text-lg text-red-600 dark:text-red-300">게시글을 불러오는데 실패했습니다.</p>
-      </main>
-    );
+  if (isError) {
+    return <LoadError title="입양후기 목록을 불러오지 못했어요" retrying={isFetching} onRetry={() => void refetch()} />;
   }
 
   return (

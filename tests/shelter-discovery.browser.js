@@ -31,6 +31,27 @@ async (page, origin) => {
     if (url.pathname === '/api/v1/animals') return route.fulfill({ json: paged(sample.animals.map(a => ({ ...a, status: 'PROTECT', shelterId: 1, shelterName: sample.name, apmsNoticeNo: '서울-마포-2026-00001' }))) });
     return route.fulfill({ json: {} });
   });
+  // 고른 버튼의 체크 표시가 라이트와 다크 모두 버튼 바탕에서 3:1 이상으로 보이는지, 화면에 그려진 점의 색으로 잰다.
+  const checkMark = async (label, button) => {
+    for (const dark of [false, true]) {
+      await page.evaluate(on => document.documentElement.classList.toggle('dark', on), dark);
+      await page.waitForTimeout(350); // 색 전환이 끝난 뒤에 잰다.
+      const shot = (await button.locator('img, svg').first().screenshot()).toString('base64');
+      const ratio = await page.evaluate(async data => {
+        const bytes = Uint8Array.from(atob(data), letter => letter.charCodeAt(0));
+        const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+        const canvas = Object.assign(document.createElement('canvas'), { width: bitmap.width, height: bitmap.height });
+        const context = canvas.getContext('2d'); context.drawImage(bitmap, 0, 0);
+        const dots = context.getImageData(0, 0, bitmap.width, bitmap.height).data;
+        const lum = at => [0, 1, 2].map(i => { const v = dots[at + i] / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+        const back = lum(0); let best = 1;
+        for (let at = 0; at < dots.length; at += 4) { const fore = lum(at); best = Math.max(best, (Math.max(fore, back) + .05) / (Math.min(fore, back) + .05)); }
+        return best;
+      }, shot);
+      if (ratio < 3) throw new Error(`${label}: check mark is ${ratio.toFixed(2)}:1 in ${dark ? 'dark' : 'light'} mode`);
+    }
+    await page.evaluate(() => document.documentElement.classList.remove('dark'));
+  };
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(`${origin}/shelters`);
   await page.getByRole('heading', { name: sample.name, exact: true }).waitFor();
@@ -43,6 +64,20 @@ async (page, origin) => {
   if (await zeroCard.getByLabel(/동물 미리보기/).count()) throw Error('Zero shelter still draws the preview area');
   await zeroCard.getByRole('link', { name: '보호소 상세 보기 →' }).waitFor();
   await zeroCard.getByRole('button', { name: '보호 현황 펼치기 +' }).waitFor();
+  // 미리보기 카드가 좁아지는 태블릿 폭에서도 접수일은 숫자 중간에서 꺾이지 않는다.
+  await page.setViewportSize({ width: 820, height: 1180 });
+  const intakeLines = await page.getByText(`접수 ${today}`, { exact: true }).first().evaluate((node, date) => {
+    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const start = walker.currentNode.data.indexOf(date);
+      if (start < 0) continue;
+      const range = document.createRange(); range.setStart(walker.currentNode, start); range.setEnd(walker.currentNode, start + date.length);
+      return new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size;
+    }
+    return 0;
+  }, today);
+  if (intakeLines !== 1) throw Error(`Intake date is split into ${intakeLines} lines at 820px`);
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByRole('button', { name: '보호 현황 펼치기 +' }).first().click();
   await page.getByRole('img', { name: /최근 30일 일별/ }).waitFor();
   // 그래프 위 수치: 처음에는 마지막 기록일(오늘 0마리), 첫날 칸에 마우스를 올리면 그날(12마리)로 바뀐다.
@@ -81,6 +116,7 @@ async (page, origin) => {
   if (new URL(page.url()).search) throw Error(`Return path leaked into URL: ${new URL(page.url()).search}`);
   await page.getByRole('heading', { name: '보호 중인 동물', exact: true }).waitFor();
   await page.getByTestId('shelter-animal-list').waitFor();
+  await checkMark('Shelter animal species', page.getByRole('group', { name: '동물 종류 선택' }).locator('[aria-pressed="true"]'));
   const animalRequest = [...requests].reverse().find(url => url.startsWith('/api/v1/animals?') && !url.includes('size=1&') && !url.endsWith('size=1'));
   const animalParams = Object.fromEntries(animalRequest.split('?')[1].split('&').map(part => part.split('=').map(decodeURIComponent)));
   for (const [key, value] of [['shelterId', '1'], ['status', 'PROTECT']]) if (animalParams[key] !== value) throw Error(`Lost API context: ${key}`);
@@ -144,5 +180,5 @@ async (page, origin) => {
   await page.getByRole('heading', { name: '보호소를 불러오지 못했어요' }).waitFor();
   mode = 'normal'; await page.getByRole('button', { name: '다시 시도', exact: true }).click();
   await page.getByRole('heading', { name: sample.name, exact: true }).waitFor();
-  return { passed: ['desktop', 'zero-shelter-card', 'empty-reset', 'mobile-no-overflow', 'lazy-history', 'chart-text-contrast', 'missing-vs-zero', 'detail-animal-api-context', 'search-animal-api-date-contract', 'list-return', 'shelter-url-without-return', 'animal-shelter-round-trip', 'invalid-range', 'empty', 'error-retry'], requests: requests.length };
+  return { passed: ['desktop', 'zero-shelter-card', 'empty-reset', 'mobile-no-overflow', 'lazy-history', 'intake-date-one-line', 'chart-text-contrast', 'species-check-mark', 'missing-vs-zero', 'detail-animal-api-context', 'search-animal-api-date-contract', 'list-return', 'shelter-url-without-return', 'animal-shelter-round-trip', 'invalid-range', 'empty', 'error-retry'], requests: requests.length };
 }
