@@ -16,6 +16,7 @@ import FemaleIcon from '../assets/icons/material-symbols/female.svg?react';
 import HelpIcon from '../assets/icons/material-symbols/help.svg?react';
 import MaleIcon from '../assets/icons/material-symbols/male.svg?react';
 import Badge from '../components/common/Badge';
+import LoadError from '../components/common/LoadError';
 
 export default function RegisteredAnimals() {
   const userId = useAuthStore(state => state.user?.id);
@@ -23,7 +24,7 @@ export default function RegisteredAnimals() {
   const pageSize = 20;
 
   // 등록한 동물 목록 조회 (페이징)
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, isFetching, refetch } = useQuery({
     queryKey: ['registeredAnimals', userId, currentPage, pageSize],
     queryFn: ({ signal }) => getRegisteredAnimals(currentPage, pageSize, signal),
     enabled: !!userId,
@@ -40,6 +41,10 @@ export default function RegisteredAnimals() {
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-focus"></div>
       </div>
     );
+  }
+
+  if (isError) {
+    return <LoadError title="등록한 동물을 불러오지 못했어요" retrying={isFetching} onRetry={() => void refetch()} />;
   }
 
   const animals = data?.content || [];

@@ -21,6 +21,7 @@ async (page, origin = 'http://127.0.0.1:5186') => {
       catch (error) { if (!route.request().failure() && !/already handled|closed/.test(error.message)) throw error; }
       return;
     }
+    if (url.pathname === '/api/v1/chats') data = { content: [{ roomId, counterpartId: 2, counterpartNickname: '합성 상대', canSend: true, unread: true, updatedAt: '2026-10-11T10:20:30Z', preview: '한 줄에 다 들어가지 않는 긴 미리보기입니다. '.repeat(6) }], nextCursor: null };
     if (url.pathname.includes('ticket')) return route.fulfill({ status: 503, json: { message: 'Synthetic socket disabled' } });
     if (url.pathname === '/api/v1/notes/recipients/2') data = { userId: 2, nickname: '합성 상대', active: true };
     if (url.pathname === `/api/v1/chats/${roomId}`) data = { roomId, counterpartId: 2, counterpartNickname: '합성 상대', canSend: true };
@@ -66,9 +67,19 @@ async (page, origin = 'http://127.0.0.1:5186') => {
     await page.waitForURL(`${origin}/chats/${roomId}`);
     await page.getByText('기존 대화 기록', { exact: true }).waitFor();
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('Mobile overflow');
+    // 휴대폰 목록에서 긴 미리보기가 칸을 밀어 미리보기 끝과 시각이 화면 오른쪽에서 잘리면 안 된다.
+    // 바깥 상자가 넘침을 숨기므로 문서 폭이 아니라 글이 놓인 자리를 잰다.
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${origin}/chats`);
+      const row = page.getByRole('complementary', { name: '대화 목록' }).getByRole('link');
+      await row.waitFor();
+      const cut = await row.evaluate(node => [node, ...node.querySelectorAll('span, time')].map(part => Math.round(part.getBoundingClientRect().right - innerWidth)).filter(over => over > 0));
+      if (cut.length) throw new Error(`Chat list row is cut off at ${width}px by ${Math.max(...cut)}px`);
+    }
     if (errors.length) throw new Error(`Uncaught page errors: ${errors.join('; ')}`);
     await page.screenshot({ path: '/tmp/pawbridge-chat-cache-mobile.png', fullPage: true });
-    return { checks: ['background-refresh-preserves-draft', 'warm-cache-spa-reentry-waits', 'existing-history-after-refresh', 'mobile'], mocked: ['auth', 'all-api-responses'], productionVerified: false };
+    return { checks: ['background-refresh-preserves-draft', 'warm-cache-spa-reentry-waits', 'existing-history-after-refresh', 'mobile', 'mobile-list-not-cut'], mocked: ['auth', 'all-api-responses'], productionVerified: false };
   } finally {
     held = false; release();
     page.off('pageerror', recordError);

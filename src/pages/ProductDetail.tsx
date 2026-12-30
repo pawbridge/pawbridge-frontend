@@ -9,6 +9,7 @@ import ErrorIcon from '../assets/icons/material-symbols/error.svg?react';
 import ImageIcon from '../assets/icons/material-symbols/image.svg?react';
 import { isMissingResponse, useNotFoundNoindex } from '../components/seo/useNotFoundNoindex';
 import Button from '../components/common/Button';
+import LoadError from '../components/common/LoadError';
 
 export default function ProductDetail() {
   const { id } = useParams<{ id: string }>();
@@ -20,7 +21,7 @@ export default function ProductDetail() {
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
   const [mainImage, setMainImage] = useState<string>('');
 
-  const { data: product, isLoading, error } = useQuery({
+  const { data: product, isLoading, error, isFetching, refetch } = useQuery({
     queryKey: ['product', id],
     queryFn: () => getProductById(Number(id)),
     enabled: !!id,
@@ -154,6 +155,14 @@ export default function ProductDetail() {
           <p className="text-gray-500 dark:text-gray-400">상품 정보를 불러오는 중...</p>
         </div>
       </main>
+    );
+  }
+
+  if (error && !isMissingResponse(error)) {
+    return (
+      <LoadError title="상품을 불러오지 못했어요" retrying={isFetching} onRetry={() => void refetch()}>
+        <Button variant="secondary" size="medium" onClick={() => navigate('/products')}>상품 목록으로</Button>
+      </LoadError>
     );
   }
 

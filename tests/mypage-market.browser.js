@@ -186,6 +186,14 @@ async (page, origin) => {
       assert((await page.locator('main').innerText()).includes('무료'), 'Free shipping boundary');
       await button('주문하기').click(); await page.waitForURL('**/checkout');
       assert((await page.evaluate(() => history.state.usr)).totalPrice === 50000, 'Free shipping total');
+      if (width === 390) {
+        // 주문 요약이 한 줄을 다 쓰는 태블릿 폭에서도 주문하기 버튼은 요약 칸을 꽉 채운다.
+        await page.setViewportSize({ width: 820, height: 1180 });
+        await page.goto(`${origin}/cart`); await button('주문하기').waitFor();
+        const [filled, room] = await button('주문하기').evaluate(node => [node.offsetWidth, node.parentElement.clientWidth]);
+        assert(filled === room, `Cart order button is ${filled}px in a ${room}px column at 820`);
+        await page.setViewportSize({ width, height: 844 });
+      }
       checks.push(`cart totals, shipping boundary, checkout state / ${width}`);
       seed(); await open('orders'); await button('상세 보기').first().waitFor();
       layouts.push({ panel: 'orders', width, overflow: await page.evaluate(() => document.documentElement.scrollWidth > innerWidth) });

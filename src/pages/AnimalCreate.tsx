@@ -337,7 +337,7 @@ export default function AnimalCreate() {
                         { value: 'FEMALE', label: '암컷' },
                         { value: 'UNKNOWN', label: '미상' },
                       ]}
-                      placeholder="성별을 선택하세요"
+                      placeholder="선택"
                     />
                   </label>
 
@@ -353,7 +353,7 @@ export default function AnimalCreate() {
                         { value: 'NO', label: '중성화 안 함' },
                         { value: 'UNKNOWN', label: '미상' },
                       ]}
-                      placeholder="중성화 여부를 선택하세요"
+                      placeholder="선택"
                     />
                   </label>
                 </div>

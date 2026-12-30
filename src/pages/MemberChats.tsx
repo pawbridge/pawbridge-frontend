@@ -248,7 +248,7 @@ export default function MemberChats() {
     <h2 className="text-2xl font-bold">{selected ? '1:1 대화' : '채팅'}</h2>
     <p className="mt-3 text-sm text-brand-muted dark:text-gray-400">회원과 주고받은 대화를 이어가세요.</p>
     {selected && <Link className={buttonClass({ variant: 'secondary', className: 'mt-4 lg:hidden' })} to="/chats">대화 목록으로</Link>}
-    <div className="mt-6 grid min-w-0 gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+    <div className="mt-6 grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
       <aside className={selected ? 'hidden lg:block' : ''} aria-label="대화 목록">
         {rooms.isPending && <p role="status" className="p-4">대화를 불러오는 중입니다…</p>}
         {rooms.isError && <p role="alert" className="p-4">목록을 불러오지 못했어요. <Button variant="secondary" onClick={() => void rooms.refetch()}>다시 시도</Button></p>}

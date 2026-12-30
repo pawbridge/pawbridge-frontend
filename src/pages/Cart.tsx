@@ -2,10 +2,9 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getCart, clearCart } from '../api/products.api';
 import { useAuthStore } from '../store/authStore';
-import ErrorIcon from '../assets/icons/material-symbols/error.svg?react';
 import ImageIcon from '../assets/icons/material-symbols/image.svg?react';
 import ShoppingCartOffIcon from '../assets/icons/material-symbols/shopping_cart_off.svg?react';
-import Button from '../components/common/Button';
+import LoadError from '../components/common/LoadError';
 
 const SHIPPING_FEE = 3000;
 const FREE_SHIPPING_THRESHOLD = 50000;
@@ -15,7 +14,7 @@ export default function Cart() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const { data: cartItems = [], isLoading, error } = useQuery({
+  const { data: cartItems = [], isLoading, isError, isFetching, refetch } = useQuery({
     queryKey: ['cart', userId],
     queryFn: ({ signal }) => getCart(signal),
     enabled: !!userId,
@@ -77,21 +76,9 @@ export default function Cart() {
     );
   }
 
-  if (error) {
-    return (
-      <main className="flex-1 flex items-center justify-center">
-        <div className="text-center">
-          <ErrorIcon aria-hidden="true" className="icon text-5xl text-red-500 mb-4 dark:text-red-300" />
-          <p className="text-gray-500 dark:text-gray-400 mb-4">장바구니를 불러오는데 실패했습니다.</p>
-          <p className="text-gray-400 text-sm mb-4">로그인이 필요합니다.</p>
-          <Button
-            onClick={() => navigate('/login')}
-          >
-            로그인하기
-          </Button>
-        </div>
-      </main>
-    );
+  // 로그인이 끝난 401은 apiClient가 로그인 화면으로 보내므로, 여기 오는 오류는 다시 시도할 수 있는 것이다.
+  if (isError) {
+    return <LoadError title="장바구니를 불러오지 못했어요" retrying={isFetching} onRetry={() => void refetch()} />;
   }
 
   // 장바구니가 비어있을 때
@@ -234,7 +221,7 @@ export default function Cart() {
               <div className="mt-8 flex flex-col gap-3">
                 <button
                   onClick={handleOrder}
-                  className="flex w-full min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-14 px-5 bg-brand text-brand-contrast text-base font-bold leading-normal tracking-[0.015em] hover:bg-opacity-90 transition-colors"
+                  className="flex w-full cursor-pointer items-center justify-center overflow-hidden rounded-lg h-14 px-5 bg-brand text-brand-contrast text-base font-bold leading-normal tracking-[0.015em] hover:bg-opacity-90 transition-colors"
                 >
                   주문하기
                 </button>

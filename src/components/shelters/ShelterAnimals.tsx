@@ -5,6 +5,7 @@ import { getAnimals } from '../../api/animals.api';
 import AnimalCardSimple from '../common/AnimalCardSimple';
 import AnimalSearchPagination from '../animals/AnimalSearchPagination';
 import useShelterScroll from '../../hooks/useShelterScroll';
+import CheckIcon from '../../assets/icons/selected-check.svg?react';
 import Button from '../common/Button';
 import DateRangeFields from '../common/DateRangeFields';
 import { koreaToday, shiftDate, validIntakeRange } from '../../lib/shelterDiscovery';
@@ -103,7 +104,7 @@ export default function ShelterAnimals({ shelterId, shelterName }: { shelterId: 
     <h2 ref={heading} id="shelter-animals-heading" tabIndex={-1} className="scroll-mt-24 text-xl font-bold leading-7">보호 중인 동물</h2>
     <p className="text-sm leading-6 text-brand-muted dark:text-gray-300">사진이나 카드를 누르면 동물 상세로 이동합니다.</p>
     <div role="group" aria-label="동물 종류 선택" className="flex flex-wrap gap-2">
-      {shelterSpecies.map(species => <button key={species} type="button" aria-pressed={filters.species === species} onClick={() => change({ species })} className={`inline-flex min-h-11 min-w-[72px] items-center justify-center gap-2 rounded-full border border-brand-border px-4 text-sm font-medium ${filters.species === species ? 'bg-brand-selected text-brand-selected-ink' : 'bg-white dark:bg-card-dark'}`}>{filters.species === species && <img src="/reports/search-period-check.svg" alt="" width="16" height="16" />}{speciesLabels[species]}</button>)}
+      {shelterSpecies.map(species => <button key={species} type="button" aria-pressed={filters.species === species} onClick={() => change({ species })} className={`inline-flex min-h-11 min-w-[72px] items-center justify-center gap-2 rounded-full border border-brand-border px-4 text-sm font-medium ${filters.species === species ? 'bg-brand-selected text-brand-selected-ink' : 'bg-white dark:bg-card-dark'}`}>{filters.species === species && <CheckIcon aria-hidden="true" className="icon text-base" />}{speciesLabels[species]}</button>)}
     </div>
     <div className="grid items-start gap-3 sm:max-w-[532px] sm:grid-cols-2">
       <IntakeFilter key={`${filters.intakeFrom}:${filters.intakeTo}`} filters={filters} onChange={change} />
