@@ -106,6 +106,30 @@ async (page, origin) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(`${origin}/notes`);
   await page.getByRole('heading', { name: '연락 공간', exact: true }).waitFor();
+  // 고르지 않은 체크박스는 네모로 보이고(둥글기가 크면 하나만 고르는 칸처럼 보인다), 다크에서는 속이 바탕처럼 어둡고 테두리가 3:1 이상이어야 한다.
+  const checkOpenBox = async (label, box) => {
+    for (const dark of [false, true]) {
+      await page.evaluate(on => document.documentElement.classList.toggle('dark', on), dark);
+      await page.waitForTimeout(350);
+      const look = await box.evaluate(el => {
+        const rgb = s => (s.match(/[\d.]+/g) || []).map(Number);
+        const lum = a => a.slice(0, 3).map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+        const ratio = (a, b) => (Math.max(lum(a), lum(b)) + .05) / (Math.min(lum(a), lum(b)) + .05);
+        let back = [255, 255, 255]; const chain = []; for (let e = el.parentElement; e; e = e.parentElement) chain.unshift(e);
+        for (const e of chain) { const c = rgb(getComputedStyle(e).backgroundColor), a = c[3] ?? 1; if (c.length >= 3) back = c.slice(0, 3).map((v, i) => v * a + back[i] * (1 - a)); }
+        const style = getComputedStyle(el);
+        return { checked: el.checked, round: parseFloat(style.borderTopLeftRadius) / el.offsetWidth, fill: ratio(rgb(style.backgroundColor), back), border: ratio(rgb(style.borderTopColor), back) };
+      });
+      check(!look.checked, `${label}: box should start unchecked`);
+      check(look.round <= .3, `${label}: checkbox corner is ${look.round.toFixed(2)} of its width, so it looks like a radio button`);
+      if (dark) {
+        check(look.fill <= 1.5, `${label}: unchecked box fill stands out ${look.fill.toFixed(2)}:1 in dark mode and looks selected`);
+        check(look.border >= 3, `${label}: unchecked box border is ${look.border.toFixed(2)}:1 in dark mode`);
+      }
+    }
+    await page.evaluate(() => document.documentElement.classList.remove('dark'));
+  };
+  await checkOpenBox('Notes favorites', page.getByLabel('즐겨찾기만 보기'));
   const bell = page.getByRole('button', { name: /^알림,/ });
   const panel = page.getByRole('region', { name: '알림 목록' });
   const notificationLinks = panel.locator('a[href^="/notes/"]');

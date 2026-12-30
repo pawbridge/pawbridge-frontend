@@ -65,5 +65,39 @@ async (browser, fixture) => {
       await context.close();
     }
   }
+
+  // 사진과 AI 버튼이 마우스를 올리면 커지는 움직임은, 기기에서 움직임 줄이기를 켜면 나오지 않는다.
+  const animal = { id: 1, species: 'DOG', breed: '검수 동물', gender: 'MALE', birthYear: 2025, status: 'PROTECT', shelterName: '검수 보호소', imageUrl: '/favicon.svg' };
+  const post = (id, boardType) => ({ id, postId: id, title: `검수 글 ${id}`, content: '검수 본문', boardType, authorId: 8, authorName: '다른 회원', imageUrls: ['/favicon.svg'], createdAt: '2026-10-01T00:00:00' });
+  Object.assign(fixtures, {
+    '/api/v1/home/videos': { code: 200, data: [] },
+    '/api/v1/animals/stats/today': { date: '2026-12-30', rescuedToday: 0, adoptedToday: 0 },
+    '/api/v1/animals/stats/status': [],
+    '/api/v1/animals': { content: [animal], totalElements: 1, totalPages: 1 },
+    '/api/v1/posts/read': { code: 200, data: [post(1, 'PROTECTION'), post(3, 'ADOPTION')] },
+    '/api/v1/users/me/wishlists': { code: 200, data: { content: [{ wishlistId: 1, skuId: 101, skuCode: 'SKU-1', productId: 201, productName: '검수 상품', productImageUrl: '/favicon.svg', productStatus: 'ACTIVE', price: 1000, options: {}, createdAt: '2026-09-01T00:00:00' }], page: 0, number: 0, size: 20, totalElements: 1, totalPages: 1 } },
+  });
+  const growing = [
+    ['animal-photo', '/animals', false, page => page.getByAltText('검수 동물 사진')],
+    // 커뮤니티는 '보호 동물' 탭에서만 사진 카드로 보인다.
+    ['community-photo', '/community', false, page => page.locator('main a[href="/community/1"] div').first(), page => page.getByText('보호 동물', { exact: true }).click()],
+    ['adoption-photo', '/adoption', false, page => page.locator('main a[href="/adoption/3"] div div').first()],
+    ['wishlist-photo', '/wishlist', true, page => page.getByAltText('검수 상품')],
+    ['ai-button', '/', false, page => page.getByRole('button', { name: 'AI에게 물어보기' })],
+  ];
+  for (const reduced of [false, true]) {
+    for (const [name, path, signedIn, find, before] of growing) {
+      const { page, context } = await open(false, path, signedIn);
+      await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
+      if (before) await before(page);
+      const target = find(page);
+      await target.waitFor().catch(() => { throw new Error(`${name}: not on screen`); });
+      await target.hover();
+      await page.waitForTimeout(600);
+      const scale = await target.evaluate(element => new DOMMatrix(getComputedStyle(element).transform).a);
+      assert(reduced ? scale === 1 : scale > 1, `${name}-${reduced ? 'still-with-reduced-motion' : 'grows-on-hover'}: ${scale}`);
+      await context.close();
+    }
+  }
   return { checks };
 }

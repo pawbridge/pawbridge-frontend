@@ -11,6 +11,7 @@ import { dateProblem } from '../lib/dateField';
 import { koreaToday } from '../lib/shelterDiscovery';
 import Button from '../components/common/Button';
 import { buttonClass } from '../lib/button';
+import { checkboxClass } from '../lib/checkbox';
 
 const statusLabels: Record<string, string> = {
   NOTICE: '공고 중', PROTECT: '보호 중', ADOPTION_PENDING: '입양 대기', ADOPTED: '입양 완료',
@@ -135,7 +136,7 @@ export default function LostAnimalSearch() {
 
   function searchOption(title: string, help: string, checked: boolean, setChecked: (value: boolean) => void) {
     return <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${checked ? 'border-brand-ink dark:border-text-dark' : 'border-border-light dark:border-border-dark'}`}>
-      <input type="checkbox" aria-label={title} checked={checked} onChange={e => { invalidate(); setChecked(e.target.checked); }} className="mt-0.5 rounded border-gray-300 dark:border-gray-700 text-brand-ink dark:text-brand focus:ring-brand-focus" />
+      <input type="checkbox" aria-label={title} checked={checked} onChange={e => { invalidate(); setChecked(e.target.checked); }} className={`${checkboxClass} mt-0.5 text-brand-ink dark:text-brand`} />
       <span><span className="block text-sm font-bold">{title}</span><span className="mt-1 block text-xs leading-5 text-gray-500 dark:text-gray-400">{help}</span></span>
     </label>;
   }

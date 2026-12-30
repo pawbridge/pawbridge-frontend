@@ -58,6 +58,29 @@ async (page, origin) => {
   const names = () => wishCards().locator('h3').allTextContents();
   const alerts = () => page.evaluate(() => window.__marketAlerts);
   const confirm = value => page.evaluate(value => { window.__marketConfirm = value; }, value);
+  // 고르지 않은 체크박스는 네모로 보이고(둥글기가 크면 하나만 고르는 칸처럼 보인다), 다크에서는 속이 바탕처럼 어둡고 테두리가 3:1 이상이어야 한다.
+  const checkOpenBox = async (label, box) => {
+    for (const dark of [false, true]) {
+      await page.evaluate(on => document.documentElement.classList.toggle('dark', on), dark);
+      await page.waitForTimeout(350);
+      const look = await box.evaluate(el => {
+        const rgb = s => (s.match(/[\d.]+/g) || []).map(Number);
+        const lum = a => a.slice(0, 3).map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+        const ratio = (a, b) => (Math.max(lum(a), lum(b)) + .05) / (Math.min(lum(a), lum(b)) + .05);
+        let back = [255, 255, 255]; const chain = []; for (let e = el.parentElement; e; e = e.parentElement) chain.unshift(e);
+        for (const e of chain) { const c = rgb(getComputedStyle(e).backgroundColor), a = c[3] ?? 1; if (c.length >= 3) back = c.slice(0, 3).map((v, i) => v * a + back[i] * (1 - a)); }
+        const style = getComputedStyle(el);
+        return { checked: el.checked, round: parseFloat(style.borderTopLeftRadius) / el.offsetWidth, fill: ratio(rgb(style.backgroundColor), back), border: ratio(rgb(style.borderTopColor), back) };
+      });
+      assert(!look.checked, `${label}: box should start unchecked`);
+      assert(look.round <= .3, `${label}: checkbox corner is ${look.round.toFixed(2)} of its width, so it looks like a radio button`);
+      if (dark) {
+        assert(look.fill <= 1.5, `${label}: unchecked box fill stands out ${look.fill.toFixed(2)}:1 in dark mode and looks selected`);
+        assert(look.border >= 3, `${label}: unchecked box border is ${look.border.toFixed(2)}:1 in dark mode`);
+      }
+    }
+    await page.evaluate(() => document.documentElement.classList.remove('dark'));
+  };
   // 고른 체크박스의 상자 색은 라이트와 다크 모두 바탕과 3:1 이상이어야 한다(WCAG 1.4.11).
   // 상품 사진 위 상자(이름이 '… 선택')는 정해진 바탕색이 없어, 대비 대신 같은 목록의 다른 상자와 색이 같은지 본다.
   const checkCheckedBoxes = async (label, count) => {
@@ -113,6 +136,7 @@ async (page, origin) => {
       await sort.selectOption('priceAsc'); assert((await names())[0] === wish(1).productName, 'Ascending price');
       await sort.selectOption('priceDesc'); assert((await names())[0] === wish(3).productName, 'Descending price');
       await sort.selectOption('nameAsc'); assert((await names()).join('|') === [wish(1), wish(2), wish(3)].sort((a,b)=>a.productName.localeCompare(b.productName)).map(x=>x.productName).join('|'), 'Name sort');
+      await checkOpenBox('Mypage hide sold-out', page.getByLabel('품절 상품 숨기기')); await checkOpenBox('Mypage select all', page.getByLabel(/전체 선택/));
       await page.getByLabel('품절 상품 숨기기').check();
       await wishCards().first().locator('input[type=checkbox]').check();
       await tab('프로필 정보').click(); await tab('나의 위시리스트').click();
@@ -128,7 +152,9 @@ async (page, origin) => {
       await page.mouse.move(0,0); await page.evaluate(() => document.fonts.ready);
       layouts.push({ panel: 'wishlist', width, overflow: await page.evaluate(() => document.documentElement.scrollWidth > innerWidth) });
       await page.screenshot({ path: `/tmp/mypage-market-wishlist-${width}.png`, fullPage: true, animations: 'disabled' });
-      await page.goto(`${origin}/wishlist`); await page.getByLabel('품절 상품 숨기기').check(); await page.getByLabel(/전체 선택/).check();
+      await page.goto(`${origin}/wishlist`);
+      await checkOpenBox('Wishlist hide sold-out', page.getByLabel('품절 상품 숨기기')); await checkOpenBox('Wishlist select all', page.getByLabel(/전체 선택/));
+      await page.getByLabel('품절 상품 숨기기').check(); await page.getByLabel(/전체 선택/).check();
       await checkCheckedBoxes('Wishlist page', 4);
       // 숨김이나 삭제된 상품은 담기 버튼이 막히고 이유를 글자로 보인다.
       wishlist = [wish(4, 'HIDDEN'), wish(5, 'DELETED')]; await open('wishlist'); await wishCards().nth(1).waitFor();
@@ -150,7 +176,7 @@ async (page, origin) => {
       await button('이전').click(); await button('2').click(); await button('1').click();
       checks.push(`wishlist filters, selection, pagination, image fallback / ${width}`);
       seed(); await open('cart'); await button('주문하기').waitFor();
-      assert((await page.locator('main').innerText()).includes('₩52,998'), 'Cart amount with shipping');
+      assert((await page.locator('main').innerText()).includes('52,998원'), 'Cart amount with shipping');
       layouts.push({ panel: 'cart', width, overflow: await page.evaluate(() => document.documentElement.scrollWidth > innerWidth) });
       await page.screenshot({ path: `/tmp/mypage-market-cart-${width}.png`, fullPage: true, animations: 'disabled' });
       await button('주문하기').click(); await page.waitForURL('**/checkout');

@@ -105,7 +105,7 @@ export default function AdoptionList() {
                 {imageUrl ? (
                   <div className="overflow-hidden rounded-lg">
                     <div
-                      className="w-full bg-center bg-no-repeat aspect-video bg-cover transition-transform duration-300 group-hover:scale-105"
+                      className="w-full bg-center bg-no-repeat aspect-video bg-cover transition-transform duration-300 motion-safe:group-hover:scale-105"
                       style={{
                         backgroundImage: `url(${imageUrl})`,
                       }}

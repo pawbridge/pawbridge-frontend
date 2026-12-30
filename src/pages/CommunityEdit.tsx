@@ -212,7 +212,13 @@ export default function CommunityEdit() {
             </div>
 
             {/* Action Buttons */}
-            <div className="flex flex-col sm:flex-row justify-end items-center gap-4 pt-6 border-t border-gray-200 dark:border-gray-700">
+            <div className="flex flex-col-reverse sm:flex-row justify-end items-center gap-4 pt-6 border-t border-gray-200 dark:border-gray-700">
+              <Link
+                to={`/community/${postId}`}
+                className={buttonClass({ variant: 'secondary', size: 'medium', className: 'w-full sm:w-auto min-w-[84px]' })}
+              >
+                취소
+              </Link>
               <Button
                 size="medium"
                 onClick={handleSubmit}
@@ -221,12 +227,6 @@ export default function CommunityEdit() {
               >
                 {updatePostMutation.isPending ? '수정 중...' : '수정완료'}
               </Button>
-              <Link
-                to={`/community/${postId}`}
-                className={buttonClass({ variant: 'secondary', size: 'medium', className: 'w-full sm:w-auto min-w-[84px]' })}
-              >
-                취소
-              </Link>
             </div>
           </div>
         </div>

@@ -143,7 +143,7 @@ export default function Products() {
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400">
               {totalCount > 0 
-                ? `${currentPage * 12 + 1}-${Math.min((currentPage + 1) * 12, totalCount)} of ${totalCount} results`
+                ? `전체 ${totalCount}개 중 ${currentPage * 12 + 1}–${Math.min((currentPage + 1) * 12, totalCount)}개`
                 : '결과 없음'
               }
             </p>
@@ -227,7 +227,7 @@ export default function Products() {
                 aria-label="이전 페이지"
                 className={`flex h-9 w-9 items-center justify-center rounded-full ${
                   currentPage === 0
-                    ? 'bg-gray-100 text-gray-300 cursor-not-allowed'
+                    ? 'bg-gray-100 text-gray-300 cursor-not-allowed dark:bg-brand-disabled dark:text-brand-disabled-ink'
                     : 'bg-secondary-light dark:bg-gray-700 text-gray-500 dark:text-gray-300 hover:bg-brand-selected hover:text-brand-accent'
                 }`}
               >
@@ -269,7 +269,7 @@ export default function Products() {
                 aria-label="다음 페이지"
                 className={`flex h-9 w-9 items-center justify-center rounded-full ${
                   !data?.hasNext
-                    ? 'bg-gray-100 text-gray-300 cursor-not-allowed'
+                    ? 'bg-gray-100 text-gray-300 cursor-not-allowed dark:bg-brand-disabled dark:text-brand-disabled-ink'
                     : 'bg-secondary-light dark:bg-gray-700 text-gray-500 dark:text-gray-300 hover:bg-brand-selected hover:text-brand-accent'
                 }`}
               >

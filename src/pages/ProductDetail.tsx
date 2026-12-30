@@ -311,7 +311,7 @@ export default function ProductDetail() {
                 <div className="flex justify-between items-center">
                   <span className="text-base font-medium">총 상품 금액</span>
                   <span className="text-2xl font-bold text-brand-accent">
-                    ₩{formatPrice(selectedSku.price * quantity)}
+                    {formatPrice(selectedSku.price * quantity)}원
                   </span>
                 </div>
               </div>

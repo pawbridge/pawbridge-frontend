@@ -4,7 +4,7 @@ async (page, origin) => {
   const checks = [], pageErrors = [], cartRequests = [], dialogs = [];
   const assert = (condition, name) => { if (!condition) throw new Error(name); checks.push(name); };
   const item = (id, totalStock) => ({ id, skuId: 100 + id, name: `검수 상품 ${id}`, optionName: '기본', price: 12000 * id, totalStock, imageUrl: '', status: 'ACTIVE' });
-  const products = { items: [item(1, 5), item(2, 0)], totalCount: 2, currentPage: 0, totalPages: 1, hasNext: false };
+  const products = { items: [item(1, 5), item(2, 0)], totalCount: 24, currentPage: 0, totalPages: 2, hasNext: true };
   page.on('pageerror', error => pageErrors.push(error.message));
   page.on('dialog', dialog => { dialogs.push(dialog.message()); return dialog.accept(); });
   await page.route('**/*', async route => {
@@ -38,6 +38,29 @@ async (page, origin) => {
         return (Math.max(lum(fore), lum(back)) + .05) / (Math.min(lum(fore), lum(back)) + .05);
       }));
       assert(ratios.every(r => r >= 3), `${label}: checked box contrast ${ratios.map(r => r.toFixed(2)).join(', ')} is below 3:1 in ${dark ? 'dark' : 'light'} mode`);
+    }
+    await page.evaluate(() => document.documentElement.classList.remove('dark'));
+  };
+  // 고르지 않은 체크박스는 네모로 보이고(둥글기가 크면 하나만 고르는 칸처럼 보인다), 다크에서는 속이 바탕처럼 어둡고 테두리가 3:1 이상이어야 한다.
+  const checkOpenBox = async (label, box) => {
+    for (const dark of [false, true]) {
+      await page.evaluate(on => document.documentElement.classList.toggle('dark', on), dark);
+      await page.waitForTimeout(350);
+      const look = await box.evaluate(el => {
+        const rgb = s => (s.match(/[\d.]+/g) || []).map(Number);
+        const lum = a => a.slice(0, 3).map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+        const ratio = (a, b) => (Math.max(lum(a), lum(b)) + .05) / (Math.min(lum(a), lum(b)) + .05);
+        let back = [255, 255, 255]; const chain = []; for (let e = el.parentElement; e; e = e.parentElement) chain.unshift(e);
+        for (const e of chain) { const c = rgb(getComputedStyle(e).backgroundColor), a = c[3] ?? 1; if (c.length >= 3) back = c.slice(0, 3).map((v, i) => v * a + back[i] * (1 - a)); }
+        const style = getComputedStyle(el);
+        return { checked: el.checked, round: parseFloat(style.borderTopLeftRadius) / el.offsetWidth, fill: ratio(rgb(style.backgroundColor), back), border: ratio(rgb(style.borderTopColor), back) };
+      });
+      assert(!look.checked, `${label}: box should start unchecked`);
+      assert(look.round <= .3, `${label}: checkbox corner is ${look.round.toFixed(2)} of its width, so it looks like a radio button`);
+      if (dark) {
+        assert(look.fill <= 1.5, `${label}: unchecked box fill stands out ${look.fill.toFixed(2)}:1 in dark mode and looks selected`);
+        assert(look.border >= 3, `${label}: unchecked box border is ${look.border.toFixed(2)}:1 in dark mode`);
+      }
     }
     await page.evaluate(() => document.documentElement.classList.remove('dark'));
   };
@@ -84,6 +107,16 @@ async (page, origin) => {
   }
   await page.setViewportSize({ width: 1920, height: 1080 });
   await openList();
+  assert(await page.getByText('전체 24개 중 1–12개', { exact: true }).count() === 1, 'result-count-in-korean');
+  assert(await card('검수 상품 1').getByText('12,000원', { exact: true }).count() === 1, 'price-in-won');
+  // 누를 수 없는 이전 버튼은 다크에서 바탕보다 튀지 않는다(라이트용 밝은 회색이 남으면 흰 원으로 보인다).
+  await page.evaluate(() => document.documentElement.classList.add('dark'));
+  const previous = page.getByRole('button', { name: '이전 페이지', exact: true });
+  assert(await previous.isDisabled(), 'first-page-previous-disabled');
+  const fill = await previous.evaluate(element => getComputedStyle(element).backgroundColor);
+  assert(Math.max(...fill.match(/\d+/g).slice(0, 3).map(Number)) <= 64, `disabled-previous-stays-dark: ${fill}`);
+  await page.evaluate(() => document.documentElement.classList.remove('dark'));
+  await checkOpenBox('Product stock filter', page.getByLabel('재고 있는 상품만', { exact: true }));
   await page.getByLabel('재고 있는 상품만', { exact: true }).check();
   await checkCheckedBoxes('Product stock filter', 1);
   assert(dialogs.every(message => message === '장바구니에 추가되었습니다!'), 'cart-dialog-message');

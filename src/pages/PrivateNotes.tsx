@@ -6,6 +6,7 @@ import { favoriteNote, getNotes } from '../api/privateNotes.api';
 import ContactLayout, { contactButton } from '../components/contact/ContactLayout';
 import Button from '../components/common/Button';
 import Pagination from '../components/common/Pagination';
+import { checkboxClass } from '../lib/checkbox';
 
 export default function PrivateNotes() {
   const [params, setParams] = useSearchParams();
@@ -73,7 +74,7 @@ export default function PrivateNotes() {
             type="checkbox"
             checked={favorites}
             onChange={(event) => navigate(box, event.target.checked)}
-            className="rounded border-brand-border text-brand-focus focus:ring-brand-focus"
+            className={`${checkboxClass} text-brand-focus`}
           />
           즐겨찾기만 보기
         </label>
