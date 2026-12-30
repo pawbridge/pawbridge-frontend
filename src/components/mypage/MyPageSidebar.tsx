@@ -37,10 +37,10 @@ export default function MyPageSidebar({
       <div className="flex flex-col gap-6 p-4 bg-white dark:bg-gray-800/20 rounded-xl shadow-sm sticky top-24">
         {/* 프로필 정보 */}
         <div className="flex gap-4 items-center pb-6 border-b border-gray-200 dark:border-gray-700">
-          <div className="size-12 rounded-full bg-brand-selected flex items-center justify-center text-brand-accent font-bold text-xl">
+          <div className="size-12 shrink-0 rounded-full bg-brand-selected flex items-center justify-center text-brand-accent font-bold text-xl">
             {userInfo.name.charAt(0).toUpperCase()}
           </div>
-          <div className="flex flex-col">
+          <div className="flex min-w-0 flex-col [overflow-wrap:anywhere]">
             <p className="text-text-main dark:text-gray-100 text-base font-bold leading-normal">
               {userInfo.name}
             </p>

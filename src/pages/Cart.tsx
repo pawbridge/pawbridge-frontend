@@ -177,7 +177,7 @@ export default function Cart() {
                     {/* 단가 */}
                     <div className="text-left md:text-center text-gray-500 dark:text-gray-400">
                       <span className="md:hidden font-medium text-text-light dark:text-text-dark">단가: </span>
-                      ₩{formatPrice(item.price)}
+                      {formatPrice(item.price)}원
                     </div>
 
                     {/* 수량 */}
@@ -189,7 +189,7 @@ export default function Cart() {
                     {/* 소계 */}
                     <div className="text-left md:text-center font-bold text-text-light dark:text-text-dark">
                       <span className="md:hidden font-medium">소계: </span>
-                      ₩{formatPrice(item.price * item.quantity)}
+                      {formatPrice(item.price * item.quantity)}원
                     </div>
                   </div>
                 ))}
@@ -207,18 +207,18 @@ export default function Cart() {
                 <div className="flex justify-between gap-x-6 py-2">
                   <p className="text-gray-500 dark:text-gray-400 text-sm font-normal leading-normal">총 상품 금액</p>
                   <p className="text-text-light dark:text-text-dark text-sm font-normal leading-normal text-right">
-                    ₩{formatPrice(totalProductPrice)}
+                    {formatPrice(totalProductPrice)}원
                   </p>
                 </div>
                 <div className="flex justify-between gap-x-6 py-2">
                   <p className="text-gray-500 dark:text-gray-400 text-sm font-normal leading-normal">배송비</p>
                   <p className="text-text-light dark:text-text-dark text-sm font-normal leading-normal text-right">
-                    {shippingFee === 0 ? '무료' : `₩${formatPrice(shippingFee)}`}
+                    {shippingFee === 0 ? '무료' : `${formatPrice(shippingFee)}원`}
                   </p>
                 </div>
                 {totalProductPrice < FREE_SHIPPING_THRESHOLD && (
                   <p className="text-xs text-brand-accent">
-                    ₩{formatPrice(FREE_SHIPPING_THRESHOLD - totalProductPrice)} 더 구매 시 무료배송!
+                    {formatPrice(FREE_SHIPPING_THRESHOLD - totalProductPrice)}원 더 구매 시 무료배송!
                   </p>
                 )}
                 <div className="border-t border-gray-200 dark:border-gray-700 my-4"></div>
@@ -227,7 +227,7 @@ export default function Cart() {
                     총 결제 예정 금액
                   </p>
                   <p className="text-brand-accent text-xl font-bold leading-normal text-right">
-                    ₩{formatPrice(totalPrice)}
+                    {formatPrice(totalPrice)}원
                   </p>
                 </div>
               </div>

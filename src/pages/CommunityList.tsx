@@ -256,7 +256,7 @@ export default function CommunityList() {
                 <div className="flex flex-col gap-3 group"><Link to={`/community/${post.id}`}>
                   {imageUrl ? (
                     <div
-                      className="w-full bg-center bg-no-repeat aspect-square bg-cover rounded-lg overflow-hidden transform transition-transform duration-300 group-hover:scale-105"
+                      className="w-full bg-center bg-no-repeat aspect-square bg-cover rounded-lg overflow-hidden transform transition-transform duration-300 motion-safe:group-hover:scale-105"
                       style={{ backgroundImage: `url(${imageUrl})` }}
                     />
                   ) : (

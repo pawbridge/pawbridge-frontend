@@ -86,7 +86,7 @@ export default function MyCartPanel({
                     <p className="font-bold text-text-light dark:text-text-dark truncate">{item.productName}</p>
                     <p className="text-sm text-gray-500 dark:text-gray-400">SKU: {item.skuCode}</p>
                     <div className="mt-2 flex items-center gap-4 text-sm">
-                      <span className="text-gray-500 dark:text-gray-400">단가: ₩{formatPrice(item.price)}</span>
+                      <span className="text-gray-500 dark:text-gray-400">단가: {formatPrice(item.price)}원</span>
                       <span className="text-gray-500 dark:text-gray-400">수량: {item.quantity}</span>
                     </div>
                   </div>
@@ -94,7 +94,7 @@ export default function MyCartPanel({
                   {/* 소계 */}
                   <div className="text-right">
                     <p className="font-bold text-text-light dark:text-text-dark">
-                      ₩{formatPrice(item.price * item.quantity)}
+                      {formatPrice(item.price * item.quantity)}원
                     </p>
                   </div>
                 </div>
@@ -107,23 +107,23 @@ export default function MyCartPanel({
               <div className="space-y-3">
                 <div className="flex justify-between">
                   <p className="text-gray-500 dark:text-gray-400 text-sm">총 상품 금액</p>
-                  <p className="text-text-light dark:text-text-dark text-sm">₩{formatPrice(totalProductPrice)}</p>
+                  <p className="text-text-light dark:text-text-dark text-sm">{formatPrice(totalProductPrice)}원</p>
                 </div>
                 <div className="flex justify-between">
                   <p className="text-gray-500 dark:text-gray-400 text-sm">배송비</p>
                   <p className="text-text-light dark:text-text-dark text-sm">
-                    {shippingFee === 0 ? '무료' : `₩${formatPrice(shippingFee)}`}
+                    {shippingFee === 0 ? '무료' : `${formatPrice(shippingFee)}원`}
                   </p>
                 </div>
                 {totalProductPrice < freeShippingThreshold && (
                   <p className="text-xs text-brand-accent">
-                    ₩{formatPrice(freeShippingThreshold - totalProductPrice)} 더 구매 시 무료배송!
+                    {formatPrice(freeShippingThreshold - totalProductPrice)}원 더 구매 시 무료배송!
                   </p>
                 )}
                 <div className="border-t border-gray-200 dark:border-gray-700 my-3"></div>
                 <div className="flex justify-between items-center">
                   <p className="text-text-light dark:text-text-dark text-base font-bold">총 결제 예정 금액</p>
-                  <p className="text-brand-accent text-xl font-bold">₩{formatPrice(totalPrice)}</p>
+                  <p className="text-brand-accent text-xl font-bold">{formatPrice(totalPrice)}원</p>
                 </div>
               </div>
               <button

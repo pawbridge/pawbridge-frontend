@@ -278,7 +278,7 @@ export default function AnimalChatbot({ animalId, animalName, hideOpenButton = f
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-5 right-5 z-40 inline-flex h-14 items-center gap-2 rounded-full bg-brand px-5 font-bold text-brand-contrast shadow-xl transition-transform hover:scale-[1.02] hover:bg-brand-hover sm:bottom-6 sm:right-6"
+          className="fixed bottom-5 right-5 z-40 inline-flex h-14 items-center gap-2 rounded-full bg-brand px-5 font-bold text-brand-contrast shadow-xl transition-transform motion-safe:hover:scale-[1.02] hover:bg-brand-hover sm:bottom-6 sm:right-6"
           aria-expanded={false}
         >
           <ChatIcon aria-hidden="true" className="icon" />

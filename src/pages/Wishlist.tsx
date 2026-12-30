@@ -15,6 +15,7 @@ import FavoriteIcon from '../assets/icons/material-symbols/favorite.svg?react';
 import RefreshIcon from '../assets/icons/material-symbols/refresh.svg?react';
 import Badge from '../components/common/Badge';
 import { getCartAvailability, getStatusBadge } from '../components/mypage/marketPresentation';
+import { checkboxClass } from '../lib/checkbox';
 
 type SortOption = 'latest' | 'priceAsc' | 'priceDesc' | 'nameAsc';
 
@@ -205,7 +206,7 @@ export default function Wishlist() {
                   type="checkbox"
                   checked={isAllSelected}
                   onChange={(e) => handleSelectAll(e.target.checked)}
-                  className="rounded text-brand-ink dark:text-brand border-gray-300 dark:border-gray-700 focus:ring-brand-focus h-5 w-5"
+                  className={`${checkboxClass} h-5 w-5 text-brand-ink dark:text-brand`}
                 />
                 <span className="text-sm font-medium text-text-light dark:text-text-dark group-hover:text-brand-accent transition-colors">
                   전체 선택 ({selectedItems.length})
@@ -234,7 +235,7 @@ export default function Wishlist() {
                   type="checkbox"
                   checked={hideSoldOut}
                   onChange={(e) => setHideSoldOut(e.target.checked)}
-                  className="rounded text-brand-ink dark:text-brand border-gray-300 dark:border-gray-700 focus:ring-brand-focus h-4 w-4"
+                  className={`${checkboxClass} h-4 w-4 text-brand-ink dark:text-brand`}
                 />
                 <span>품절 상품 숨기기</span>
               </label>
@@ -298,7 +299,7 @@ export default function Wishlist() {
                         <img
                           alt={item.productName}
                           src={item.productImageUrl || placeholderImg}
-                          className="h-full w-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                          className="h-full w-full object-cover object-center motion-safe:group-hover:scale-105 transition-transform duration-500"
                           onError={(e) => {
                             (e.target as HTMLImageElement).src = placeholderImg;
                           }}

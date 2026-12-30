@@ -47,7 +47,7 @@ export default function AnimalSearchCard({ animal, searchReturnTo }: AnimalSearc
     >
       <div className="h-[150px] overflow-hidden rounded-xl bg-stone-100 dark:bg-stone-800 md:h-[220px]">
         {animal.imageUrl && !imageFailed ? (
-          <img src={animal.imageUrl} alt={`${animal.breed || '동물'} 사진`} loading="lazy" onError={() => setImageFailed(true)} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+          <img src={animal.imageUrl} alt={`${animal.breed || '동물'} 사진`} loading="lazy" onError={() => setImageFailed(true)} className="h-full w-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-[1.03]" />
         ) : (
           <div className="flex h-full items-center justify-center break-keep px-2 text-center text-xs font-medium text-brand-muted dark:text-gray-300">등록된 사진이 없습니다</div>
         )}

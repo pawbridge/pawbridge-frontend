@@ -75,7 +75,7 @@ export default function OrderDetail() {
       {/* Breadcrumbs */}
       <nav className="flex flex-wrap gap-2 mb-6 text-sm">
         <button onClick={() => navigate('/')} className="text-text-secondary dark:text-gray-400 hover:underline">
-          Home
+          홈
         </button>
         <span className="text-text-secondary dark:text-gray-400">/</span>
         <button onClick={() => navigate('/orders')} className="text-text-secondary dark:text-gray-400 hover:underline">
