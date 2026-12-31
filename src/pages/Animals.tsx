@@ -5,6 +5,7 @@ import { publicShelterById } from '../api/publicShelters.api';
 import { shelterListReturnTo } from '../lib/shelterDiscovery';
 import { getAnimals } from '../api/animals.api';
 import { recordAnimalSearch } from '../lib/usageCollector';
+import { hasConditions } from '../lib/usageRecords';
 import type { AnimalSearchParams } from '../types/api.types';
 import {
   applyAnimalSearchFilters,
@@ -52,8 +53,8 @@ export default function Animals() {
   });
 
   useEffect(() => {
-    if (data) recordAnimalSearch(filters, data.totalElements);
-  }, [data, filters]);
+    if (data && hasConditions(searchParams)) recordAnimalSearch(filters, data.totalElements);
+  }, [data, filters, searchParams]);
 
   const handleFilterChange = (next: AnimalSearchParams) => setFilters(applyAnimalSearchFilters(filters, next));
   const handlePageChange = (page: number) => {

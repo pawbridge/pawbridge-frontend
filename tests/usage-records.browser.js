@@ -66,6 +66,7 @@ async (browser, fixture) => {
     await until(() => batches.length > before, '떠날 때 전송');
     assert(batches.at(-1).items.some(item => item.action === 'PAGE_LEAVE' && item.page === '/animals/:id'), '페이지를 떠나는 순간에도 머문 시간을 보낸다');
     assert(batches.every(batch => batch.automation === true), '자동 조종 브라우저라고 밝힌다');
+    assert(batches.every(batch => batch.headers.referer === fixture.origin + '/' && batch.headers.origin === fixture.origin), '보던 주소(검색어, 번호)를 요청에 싣지 않는다');
     await ctx.close();
   }
   {

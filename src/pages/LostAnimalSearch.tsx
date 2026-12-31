@@ -123,7 +123,7 @@ export default function LostAnimalSearch() {
       if (version !== revision.current || controller.signal.aborted) return;
       setResults(found.candidates); setDeceasedResults(found.deceasedCandidates); setPhase('success');
       // 사진과 적은 설명은 남기지 않는다.
-      usageSession.search(undefined, { species, region, category: 'photo', resultCount: found.candidates.length });
+      usageSession.search(undefined, { species, region, category: 'photo', resultCount: found.candidates.length }, true);
       requestAnimationFrame(() => {
         if (version !== revision.current || controller.signal.aborted) return;
         // 기다리는 동안 다른 칸으로 옮겼으면 그대로 둔다. 초점을 빼앗으면 이어서 쓰는 글자가 사라진다.

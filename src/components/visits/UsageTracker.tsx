@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { sendUsageRecords, sendUsageRecordsOnLeave } from '../../api/usageRecords.api';
+import { sendUsageRecords } from '../../api/usageRecords.api';
 import { initializeVisit } from '../../api/visits.api';
 import { usageSession } from '../../lib/usageCollector';
 import { withVisitLock } from '../../lib/visitBootstrap';
@@ -50,8 +50,7 @@ export default function UsageTracker() {
     const moved = () => usageSession.moved();
     const leave = () => {
       usageSession.hide();
-      const items = usageSession.take();
-      if (items.length && !unavailable) sendUsageRecordsOnLeave(items);
+      void send();
     };
     // pageshow는 뒤로 가기로 되살아난 화면뿐 아니라 보이지 않는 탭이 처음 열릴 때도 온다.
     const show = () => { if (document.visibilityState !== 'hidden') usageSession.show(); };

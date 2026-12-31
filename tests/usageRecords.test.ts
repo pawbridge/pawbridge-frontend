@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { describePress, pageKind, pageTarget, UsageSession } from '../src/lib/usageRecords.ts';
+import { describePress, hasConditions, pageKind, pageTarget, UsageSession } from '../src/lib/usageRecords.ts';
 import { forwardSiteApi, isSiteApiPath } from '../worker/siteApi.ts';
 
 const SITE = 'https://www.pawbridge.kr';
 
 test('화면 주소를 번호 없는 화면 종류로 바꾼다', () => {
   const kinds = { '/': '/', '/animals': '/animals', '/animals/1187': '/animals/:id', '/animals/1187/': '/animals/:id',
-    '/animals/1187/edit': '/animals/:id/edit', '/shelters/448540202600123': '/shelters/:id', '/reports/missing': '/reports/missing' };
+    '/animals/1187/edit': '/animals/:id/edit', '/shelters/448540202600123': '/shelters/:id', '/reports/missing': '/reports/missing',
+    '/chats/3f2b8c1e-5d4a-4b6c-9e7f-0a1b2c3d4e5f': '/chats/:id', '/order-complete': '/order-complete', '/%EA%B9%80%EC%B2%A0%EC%88%98/a_b': '/:id/:id' };
   for (const [path, kind] of Object.entries(kinds)) assert.equal(pageKind(path), kind, path);
 });
 
@@ -124,13 +125,32 @@ test('검색은 같은 조건으로 다시 그려져도 한 번만 남기고 빈
     { searchText: undefined, detail: { species: 'CAT', resultCount: 0 } }]);
 });
 
-test('화면을 열기 전의 누름은 버리고, 보내지 못해 쌓여도 200줄을 넘기지 않는다', () => {
+test('목록과 상세를 오가거나 결과 수만 바뀌면 새 검색이 아니고, 조건을 바꾸거나 사진으로 다시 찾으면 새 검색이다', () => {
+  const { value } = session();
+  const count = () => value.take().filter(item => item.action === 'SEARCH').length;
+  value.open('/animals'); value.search('푸들', { resultCount: 42 });
+  value.open('/animals/1'); value.open('/animals'); value.search('푸들', { resultCount: 43 });
+  assert.equal(count(), 1);
+  value.search('푸들', { species: 'DOG', resultCount: 40 });
+  assert.equal(count(), 1);
+  value.open('/animals/lost');
+  value.search(undefined, { category: 'photo', resultCount: 5 }, true); value.search(undefined, { category: 'photo', resultCount: 5 }, true);
+  assert.equal(count(), 2);
+});
+
+test('조건 없이 목록을 열거나 쪽만 넘긴 것은 검색이 아니다', () => {
+  assert.equal(hasConditions(new URLSearchParams('')), false);
+  assert.equal(hasConditions(new URLSearchParams('page=2&size=20')), false);
+  assert.equal(hasConditions(new URLSearchParams('page=2&species=DOG')), true);
+});
+
+test('화면을 열기 전의 누름은 버리고, 보내지 못해 쌓여도 서버가 한 번에 받는 50줄을 넘기지 않는다', () => {
   const { value } = session();
   value.press({ logName: 'early' }, SITE + '/');
   value.open('/');
   for (let count = 0; count < 300; count++) value.press({ logName: 'again' }, SITE + '/');
   const items = value.take();
-  assert.equal(items.length, 200);
+  assert.equal(items.length, 50);
   assert.equal(items.some(item => item.name === 'early'), false);
 });
 
@@ -170,6 +190,9 @@ test('화면 서버는 다른 사이트, 다른 방식, 없는 주소, 너무 �
   assert.equal((await forwardSiteApi(new Request(SITE + path, { headers: { origin: SITE } }), false, never)).status, 405);
   assert.equal((await forwardSiteApi(siteRequest('/site-api/users/me'), false, never)).status, 404);
   assert.equal((await forwardSiteApi(siteRequest(path, { body: 'x'.repeat(65_537) }), false, never)).status, 413);
+  const unread = siteRequest(path, { headers: { 'content-length': '65537' } });
+  assert.equal((await forwardSiteApi(unread, false, never)).status, 413);
+  assert.equal(unread.bodyUsed, false, '크다고 밝힌 본문은 읽지 않는다');
   assert.equal((await forwardSiteApi(siteRequest(path), true, never)).status, 404);
   assert.equal(isSiteApiPath('/animals'), false);
 });

@@ -16,7 +16,8 @@ export interface UsageItem extends Partial<UsageTarget> {
 export interface Pressed { logName?: string | null; href?: string | null }
 type PressedItem = Pick<UsageItem, 'name' | 'targetType' | 'targetId' | 'detail'>;
 
-const MAX_WAITING_ITEMS = 200;
+// 서버가 한 번에 받는 수와 같다. 5초마다 보내므로 사람이 쓰는 동안에는 닿지 않는다.
+const MAX_WAITING_ITEMS = 50;
 // 켜 둔 채 자리를 비운 시간은 알 수 없어서, 한 화면에 이만큼까지만 센다.
 const MAX_PAGE_SECONDS = 30 * 60;
 
@@ -24,8 +25,9 @@ const targetTypes: Record<string, string> = {
   animals: 'animal', shelters: 'shelter', travel: 'place', community: 'post', adoption: 'post', reports: 'report', products: 'product',
 };
 
+/** 우리가 정한 화면 이름(영문 소문자)만 남긴다. 번호, 채팅방 UUID, 없는 주소에 적힌 글자는 모두 :id가 된다. */
 export function pageKind(pathname: string): string {
-  return pathname.replace(/\/\d+(?=\/|$)/g, '/:id').replace(/\/+$/, '') || '/';
+  return '/' + pathname.split('/').filter(Boolean).map(part => /^[a-z-]+$/.test(part) ? part : ':id').join('/');
 }
 
 // 누구나 볼 수 있는 상세 화면만 번호를 남긴다. 쪽지, 채팅, 주문은 여기에 없어서 번호가 만들어지지 않는다.
@@ -47,13 +49,15 @@ export function describePress({ logName, href }: Pressed, location: string): Pre
   return { ...named, ...pageTarget(url.pathname), detail: { to: pageKind(url.pathname) } };
 }
 
+/** 조건 없이 목록을 열거나 쪽만 넘긴 것은 검색이 아니다. */
+export const hasConditions = (params: URLSearchParams): boolean => [...params.keys()].some(key => key !== 'page' && key !== 'size');
+
 interface OpenPage {
   pathname: string;
   pageId: string;
   shownAt: number | null;
   countedSeconds: number;
   moved: boolean;
-  lastSearch: string;
 }
 
 /** 화면 하나를 열고 떠날 때까지를 묶는다. 화면 이름은 들어올 때 정한 것을 끝까지 쓴다. */
@@ -61,6 +65,7 @@ export class UsageSession {
   private readonly now: () => number;
   private readonly newId: () => string;
   private page: OpenPage | null = null;
+  private lastSearch = '';
   private waiting: (Omit<UsageItem, 'agoMillis'> & { at: number })[] = [];
 
   constructor(now: () => number, newId: () => string) {
@@ -73,13 +78,14 @@ export class UsageSession {
     const previous = this.page;
     if (previous?.pathname === pathname) return;
     this.hide();
-    this.page = { pathname, pageId: this.newId(), shownAt: visible ? this.now() : null, countedSeconds: 0, moved: false, lastSearch: '' };
+    this.page = { pathname, pageId: this.newId(), shownAt: visible ? this.now() : null, countedSeconds: 0, moved: false };
     this.add('PAGE_VIEW', { ...pageTarget(pathname), ...(previous && { detail: { from: pageKind(previous.pathname) } }) });
   }
 
   /** 꺼지거나 관리자 화면으로 갔다. 아직 보내지 않은 것도 버린다. */
   stop(): void {
     this.page = null;
+    this.lastSearch = '';
     this.waiting = [];
   }
 
@@ -87,12 +93,13 @@ export class UsageSession {
     this.add('CLICK', describePress(pressed, location));
   }
 
-  search(searchText: string | undefined, conditions: Record<string, unknown>): void {
+  /** 목록은 다시 그려질 때마다, 상세를 보고 돌아올 때마다 부른다. 바로 앞과 같은 검색이면 결과 수가 달라도 다시 남기지 않는다. */
+  search(searchText: string | undefined, conditions: Record<string, unknown>, repeatable = false): void {
     if (!this.page) return;
     const detail = Object.fromEntries(Object.entries(conditions).filter(([, value]) => value !== undefined && value !== ''));
-    const signature = JSON.stringify([searchText, detail]);
-    if (this.page.lastSearch === signature) return;
-    this.page.lastSearch = signature;
+    const signature = JSON.stringify([searchText, { ...detail, resultCount: undefined }]);
+    if (!repeatable && this.lastSearch === signature) return;
+    this.lastSearch = signature;
     this.add('SEARCH', { searchText, detail });
   }
 

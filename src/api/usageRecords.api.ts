@@ -14,8 +14,3 @@ export async function sendUsageRecords(items: UsageItem[]): Promise<SendResult> 
   if (response.status === 409) return 'cookie-required';
   return UNAVAILABLE.includes(response.status) ? 'unavailable' : 'sent';
 }
-
-/** 화면을 떠나는 순간에도 보내지는 방식. 답은 받을 수 없다. */
-export function sendUsageRecordsOnLeave(items: UsageItem[]): void {
-  navigator.sendBeacon(RECORDS, new Blob([batch(items)], { type: 'application/json' }));
-}

@@ -1,6 +1,7 @@
 // 방문자 쿠키가 화면과 같은 주소(www)에 남도록, 이용 기록과 방문 집계 요청을 받아 백엔드로 넘긴다.
 // api에서 준 쿠키는 Safari가 7일로 줄일 수 있다(화면과 IP 대역이 다를 때).
-// 정한 주소와 방식만 넘기고, 로그인 토큰이나 다른 쿠키, 방문자 IP는 전하지 않는다.
+// 정한 주소와 방식만 넘기고, 로그인 토큰이나 다른 쿠키는 전하지 않는다.
+// 방문자 IP는 같은 도메인 안의 요청이라 Cloudflare가 붙여 보낸다. 백엔드는 이용 기록에 저장하지 않는다.
 
 const API_ORIGIN = 'https://api.pawbridge.kr';
 const PREFIX = '/site-api/';
@@ -26,6 +27,7 @@ export async function forwardSiteApi(request: Request, development: boolean, fet
   if (request.method !== 'POST') return answer(405, { Allow: 'POST' });
   if (request.headers.get('origin') !== url.origin) return answer(403);
 
+  if (Number(request.headers.get('content-length') ?? '0') > MAX_BODY_BYTES) return answer(413);
   const body = await request.arrayBuffer();
   if (body.byteLength > MAX_BODY_BYTES) return answer(413);
 
