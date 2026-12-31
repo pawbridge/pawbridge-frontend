@@ -115,6 +115,7 @@ export default function LostAnimalSearch() {
     invalidate();
     const version = revision.current;
     const controller = new AbortController(); request.current = controller;
+    const searchedFrom = document.activeElement;
     setPhase('loading');
     try {
       const found = await findLostCandidates({ image: photo, species, lostDate, region, description, includeAdoptedOrReturned, includeDeceased }, controller.signal);
@@ -122,6 +123,10 @@ export default function LostAnimalSearch() {
       setResults(found.candidates); setDeceasedResults(found.deceasedCandidates); setPhase('success');
       requestAnimationFrame(() => {
         if (version !== revision.current || controller.signal.aborted) return;
+        // 기다리는 동안 다른 칸으로 옮겼으면 그대로 둔다. 초점을 빼앗으면 이어서 쓰는 글자가 사라진다.
+        // 누른 찾기 버튼은 화면에서 사라지므로, 옮기지 않았으면 초점은 body나 찾기를 누른 칸(Enter)에 있다.
+        const current = document.activeElement;
+        if (current && current !== document.body && current !== searchedFrom) return;
         resultHeading.current?.focus({ preventScroll: true });
         if (window.matchMedia('(max-width: 1023px)').matches) resultHeading.current?.scrollIntoView({ block: 'start' });
       });

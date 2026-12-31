@@ -5,10 +5,10 @@ async (page, origin) => {
   const endpoint = '**/api/v1/animals/lost-candidates';
   const protectedCard = { animal: { id: 77, species: 'DOG', breed: '믹스견', gender: 'MALE', status: 'PROTECT', happenDate: '2026-09-10', happenPlace: '상주시 동문동', shelterName: '테스트 동물보호센터', imageUrl: '/src/assets/image-placeholder.svg' }, shelterPhone: '02-000-0000', matchedEvidence: ['DISCOVERY_PLACE_TEXT_MATCH'] };
   const adoptedCard = { ...protectedCard, animal: { ...protectedCard.animal, status: 'ADOPTED' } };
-  let status = 200, payload = { candidates: [protectedCard] }, delay = false, requests = [];
+  let status = 200, payload = { candidates: [protectedCard] }, delay = 0, requests = [];
   await page.route(endpoint, async route => {
     requests.push(route.request().postData());
-    if (delay) await page.waitForTimeout(3000);
+    if (delay) await page.waitForTimeout(delay);
     await route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(payload) }).catch(() => {});
   });
   await page.goto(`${origin}/animals/lost`);
@@ -77,7 +77,7 @@ async (page, origin) => {
   status = 200; payload = { candidates: [] };
   await page.getByRole('button', { name: '다시 시도하기' }).click();
   await page.getByText('이번 검색에서는 후보를 찾지 못했어요').waitFor();
-  payload = { candidates: [adoptedCard] }; delay = true;
+  payload = { candidates: [adoptedCard] }; delay = 3000;
   const beforeCancel = requests.length;
   await page.getByRole('button', { name: '사진으로 후보 찾기' }).click();
   await page.getByRole('button', { name: '검색 취소' }).click();
@@ -88,5 +88,25 @@ async (page, origin) => {
   await page.getByLabel('실종 지역', { exact: true }).fill('다른 지역');
   await page.waitForTimeout(3500);
   check(await page.getByRole('heading', { name: '확인할 후보 1마리' }).count() === 0, 'old condition response overwrote state');
-  return { result: 'PASS', layouts, requests: requests.length, checked: ['required photo', '4 responsive widths', 'column alignment', 'multipart conditions', 'default and expanded status policy', 'status option invalidation', 'phone link', 'delete invalidation', 'oversized file', '503 retry', '401 stays public', 'empty result', 'cancel race', 'condition race'] };
+  // 결과가 오면 결과 제목으로 초점을 옮긴다. 칸에서 Enter로 찾았을 때도 같다.
+  const region = page.getByLabel('실종 지역', { exact: true }), found = page.getByRole('heading', { name: '확인할 후보 1마리' });
+  const focused = () => page.evaluate(() => document.activeElement.id || document.activeElement.tagName);
+  const painted = () => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+  delay = 300;
+  await page.getByRole('button', { name: '사진으로 후보 찾기' }).click();
+  await found.waitFor(); await painted();
+  check(await focused() === 'result-heading', `focus did not move to results after button: ${await focused()}`);
+  await region.fill('상주시'); await region.press('Enter');
+  await found.waitFor(); await painted();
+  check(await focused() === 'result-heading', `focus did not move to results after Enter: ${await focused()}`);
+  // 기다리는 동안 다른 칸으로 옮겼으면 그 칸에 둔다. 빼앗으면 이어서 쓰는 글자가 사라지고, 휴대폰에서는 화면도 결과로 끌려간다.
+  await region.fill('문경시');
+  await page.getByRole('button', { name: '사진으로 후보 찾기' }).click();
+  await region.click();
+  const scrolled = await page.evaluate(() => scrollY);
+  await found.waitFor(); await painted();
+  check(await page.evaluate(() => scrollY) === scrolled, 'results scrolled the page away from the field in use');
+  await page.keyboard.press('End'); await page.keyboard.type(' 모전동');
+  check(await region.inputValue() === '문경시 모전동', `typing was lost when results arrived: ${await region.inputValue()}`);
+  return { result: 'PASS', layouts, requests: requests.length, checked: ['required photo', '4 responsive widths', 'column alignment', 'multipart conditions', 'default and expanded status policy', 'status option invalidation', 'phone link', 'delete invalidation', 'oversized file', '503 retry', '401 stays public', 'empty result', 'cancel race', 'condition race', 'result focus'] };
 }
