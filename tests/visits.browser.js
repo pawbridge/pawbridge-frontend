@@ -13,10 +13,11 @@ async (browser, fixture) => {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 },
       userAgent: 'Mozilla/5.0 Chrome/140.0.0.0 Safari/537.36', ...options });
     ctx.on('page', item => item.on('pageerror', error => console.error('Local page error: ' + error.message.slice(0, 300))));
-    await ctx.route(fixture.origin + '/api/v1/**', async route => {
+    await ctx.route(url => url.origin === fixture.origin && /^\/(api\/v1|site-api)\//.test(url.pathname), async route => {
       const req = route.request(), url = new URL(req.url()), path = url.pathname, method = req.method();
       const reply = (data, status = 200) => route.fulfill({ status, json: { code: status, data } });
-      if (path.startsWith('/api/v1/visits/')) {
+      if (path.startsWith('/site-api/usage-records')) return route.fulfill({ status: 403 });
+      if (/^\/(api\/v1|site-api)\/visits\//.test(path)) {
         const headers = await req.allHeaders();
         publicHeaders.push(headers);
         const id = (headers.cookie || '').match(/(?:^|;\s*)__Host-pb_visit=([^;]+)/)?.[1];

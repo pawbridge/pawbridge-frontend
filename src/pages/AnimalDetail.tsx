@@ -191,10 +191,10 @@ export default function AnimalDetail() {
             <h1 className="break-words text-[28px] font-bold leading-tight tracking-tight sm:text-4xl">{animal.breed || '품종 정보 없음'}</h1>
             {noticeNo && <p className="mt-3 break-all text-sm text-gray-600 dark:text-gray-300">공고번호 {noticeNo}</p>}
             <div className="mt-7 flex flex-wrap gap-3">
-              <Button variant="secondary" size="medium" onClick={handleFavorite} disabled={favoriteMutation.isPending || (!!user && favoriteQuery.isLoading)} aria-pressed={!!favoriteQuery.data} className="flex-1 sm:flex-none">
+              <Button variant="secondary" size="medium" data-log="favorite" onClick={handleFavorite} disabled={favoriteMutation.isPending || (!!user && favoriteQuery.isLoading)} aria-pressed={!!favoriteQuery.data} className="flex-1 sm:flex-none">
                 {favoriteMutation.isPending ? '변경 중…' : favoriteQuery.isError ? '관심 상태 다시 확인' : favoriteQuery.data ? '관심 동물에서 삭제' : '관심 동물에 추가'}
               </Button>
-              <Button variant="secondary" size="medium" onClick={() => void handleShare()} className="flex-1 sm:flex-none">공유하기</Button>
+              <Button variant="secondary" size="medium" data-log="share" onClick={() => void handleShare()} className="flex-1 sm:flex-none">공유하기</Button>
             </div>
             {actionMessage && <p role="status" className="mt-3 text-sm">{actionMessage}</p>}
             {isMyAnimal && <Link to={`/animals/${id}/edit`} state={{ from: fromMyPage ? 'mypage' : undefined, tab: previousTab }} className={buttonClass({ variant: 'secondary', className: 'mt-3' })}>등록 정보 수정</Link>}

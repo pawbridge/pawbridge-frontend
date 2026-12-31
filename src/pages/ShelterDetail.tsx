@@ -28,7 +28,7 @@ function AddressActions({ name, address }: { name: string; address?: string }) {
         className={buttonClass({ variant: 'secondary' })}>
         네이버 지도에서 보기 ↗<span className="sr-only"> (새 창)</span>
       </a>
-      {address && <Button variant="secondary" onClick={() => void copyAddress()}>주소 복사</Button>}
+      {address && <Button variant="secondary" data-log="copy_address" onClick={() => void copyAddress()}>주소 복사</Button>}
     </div>
     <p role="status" className="text-sm leading-6 text-gray-600 dark:text-gray-400">
       {copyState === 'copied' ? '주소를 복사했어요.' : copyState === 'failed' ? '자동으로 복사하지 못했어요. 위 주소를 선택해 복사해 주세요.' : null}
