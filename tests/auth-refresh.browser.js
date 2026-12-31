@@ -71,6 +71,8 @@ async page => {
   const countRefresh = () => requests.filter(item => item.path === '/api/v1/auth/refresh').length;
   const storedState = () => page.evaluate(() => JSON.parse(localStorage.getItem('auth-storage') ?? 'null')?.state ?? null);
   const reset = async () => {
+    // 앞 단계의 만료 토큰이 남아 있으면 아래 이동에서 시작 재발급이 일어나 다음 단계의 횟수에 섞인다.
+    if (page.url().startsWith(origin)) await page.evaluate(() => localStorage.clear());
     requests.length = 0;
     refreshMode = 'ok';
     refreshDelay = 0;
@@ -240,6 +242,7 @@ async page => {
       const response = await apiClient.get('/api/v1/test/protected');
       return response.status;
     });
+    assert(countRefresh() === 0, 'Refresh happened before the cross-tab calls');
     const statuses = await Promise.all([tabCall(page), tabCall(secondTab)]);
     await secondTab.close();
     assert(statuses.every(status => status === 200), 'Cross-tab retries failed');
