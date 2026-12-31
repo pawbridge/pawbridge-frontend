@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { sendUsageRecords, sendUsageRecordsOnLeave } from '../../api/usageRecords.api';
 import { initializeVisit } from '../../api/visits.api';
-import { usageSession, useUsageOff } from '../../lib/usageCollector';
+import { usageSession } from '../../lib/usageCollector';
 import { withVisitLock } from '../../lib/visitBootstrap';
 import { visitsEnabled } from '../../lib/visitConfig';
 import { useAuthStore } from '../../store/authStore';
@@ -22,7 +22,8 @@ async function send(): Promise<void> {
       await withVisitLock(initializeVisit);
       result = await sendUsageRecords(items);
     }
-    unavailable = result === 'unavailable';
+    // 쿠키를 받고도 없다고 하면 쿠키를 막은 브라우저다. 이용 기록을 원하지 않는 것이므로 그만 보낸다.
+    unavailable = result !== 'sent';
   } catch {
     // 이용 기록은 빠져도 되고, 화면은 그대로 움직여야 한다.
   }
@@ -37,8 +38,7 @@ function recordPress(event: MouseEvent): void {
 export default function UsageTracker() {
   const { pathname } = useLocation();
   const isAdmin = useAuthStore(state => state.user?.role === 'ROLE_ADMIN');
-  const usageOff = useUsageOff();
-  const active = visitsEnabled && !usageOff && !isAdmin && !/^\/admin(\/|$)/.test(pathname);
+  const active = visitsEnabled && !isAdmin && !/^\/admin(\/|$)/.test(pathname);
 
   useEffect(() => {
     if (active) usageSession.open(pathname);

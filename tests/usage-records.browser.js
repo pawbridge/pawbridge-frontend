@@ -5,12 +5,10 @@ async (browser, fixture) => {
   const assert = (ok, name) => { if (!ok) throw new Error(name); checks.push(name); console.log('PASS: ' + name); };
   const animal = { id: 1187, breed: '푸들', name: '누름시험', species: 'DOG', status: 'PROTECT', shelter: { name: '시험보호소', phone: '02-123-4567' } };
 
-  async function open(path, { status = () => 204, cookies = [], storage, init } = {}) {
+  async function open(path, { status = () => 204, storage } = {}) {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 }, userAgent: 'Mozilla/5.0 Chrome/159.0.0.0 Safari/537.36' });
     const batches = [], calls = [];
-    if (cookies.length) await ctx.addCookies(cookies.map(name => ({ name, value: '1', url: fixture.origin.replace('http:', 'https:'), secure: true })));
     if (storage) await ctx.addInitScript(value => localStorage.setItem('auth-storage', JSON.stringify(value)), storage);
-    if (init) await ctx.addInitScript(init);
     await ctx.route(url => url.origin === fixture.origin && /^\/(api\/v1|site-api)\//.test(url.pathname), async route => {
       const request = route.request(), { pathname } = new URL(request.url());
       if (pathname.startsWith('/site-api/')) {
@@ -87,12 +85,12 @@ async (browser, fixture) => {
     await ctx.close();
   }
   const admin = { state: { user: { userId: 1, role: 'ROLE_ADMIN', nickname: '관리자' }, accessToken: 'synthetic-token' }, version: 0 };
-  const off = () => { Object.defineProperty(Document.prototype, 'cookie', { configurable: true, get: () => 'x=1; __Host-pb_usage_off=1', set: () => {} }); };
-  const [asAdmin, turnedOff] = await Promise.all([open('/animals', { storage: admin }), open('/animals', { init: off })]);
-  await Promise.all([asAdmin, turnedOff].map(({ page }) => page.locator('a[href="/shelters"]').first().click()));
+  const [asAdmin, blocked] = await Promise.all([open('/animals', { storage: admin }), open('/animals', { status: () => 409 })]);
+  await blocked.until(() => blocked.batches.length === 2, '쿠키를 받은 뒤 다시 전송');
+  await Promise.all([asAdmin, blocked].map(({ page }) => page.locator('a[href="/shelters"]').first().click()));
   await asAdmin.page.waitForTimeout(6000);
   assert(asAdmin.batches.length === 0, '관리자로 로그인하면 남기지 않는다');
-  assert(turnedOff.batches.length === 0 && turnedOff.calls.length === 0, '이용 기록을 끄면 방문자 쿠키도 요청하지 않는다');
-  await Promise.all([asAdmin.ctx.close(), turnedOff.ctx.close()]);
+  assert(blocked.batches.length === 2, '쿠키를 막은 브라우저에서는 한 번 더 해 보고 그만 보낸다');
+  await Promise.all([asAdmin.ctx.close(), blocked.ctx.close()]);
   return checks;
 };

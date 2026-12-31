@@ -6,12 +6,10 @@ const API_ORIGIN = 'https://api.pawbridge.kr';
 const PREFIX = '/site-api/';
 const MAX_BODY_BYTES = 64 * 1024;
 const TIMEOUT_MS = 8_000;
-const FORWARDED_COOKIES = ['__Host-pb_visit', '__Host-pb_usage_off'];
+const VISITOR_COOKIE = '__Host-pb_visit';
 
 const targets: Record<string, string> = {
   '/site-api/usage-records': '/api/v1/usage-records',
-  '/site-api/usage-records/opt-out': '/api/v1/usage-records/opt-out',
-  '/site-api/usage-records/opt-in': '/api/v1/usage-records/opt-in',
   '/site-api/visits/identity': '/api/v1/visits/identity',
   '/site-api/visits/today': '/api/v1/visits/today',
 };
@@ -51,9 +49,9 @@ function forwardedHeaders(request: Request): Headers {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
-  const cookies = (request.headers.get('cookie') ?? '').split(';').map(part => part.trim())
-    .filter(part => FORWARDED_COOKIES.includes(part.split('=')[0]));
-  if (cookies.length) headers.set('cookie', cookies.join('; '));
+  const visitor = (request.headers.get('cookie') ?? '').split(';').map(part => part.trim())
+    .filter(part => part.startsWith(VISITOR_COOKIE + '='));
+  if (visitor.length) headers.set('cookie', visitor.join('; '));
   return headers;
 }
 

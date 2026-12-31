@@ -19,9 +19,3 @@ export async function sendUsageRecords(items: UsageItem[]): Promise<SendResult> 
 export function sendUsageRecordsOnLeave(items: UsageItem[]): void {
   navigator.sendBeacon(RECORDS, new Blob([batch(items)], { type: 'application/json' }));
 }
-
-/** 서버가 이 브라우저의 기록을 지운 뒤에만 성공한다. */
-export async function changeUsageChoice(choice: 'opt-out' | 'opt-in'): Promise<void> {
-  const response = await siteApi(`${RECORDS}/${choice}`);
-  if (!response.ok) throw new Error('이용 기록 설정 변경 실패');
-}

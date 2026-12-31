@@ -125,7 +125,7 @@ test('화면을 열기 전의 누름은 버리고, 보내지 못해 쌓여도 20
 
 function siteRequest(path: string, init: RequestInit = {}) {
   return new Request(SITE + path, { method: 'POST', body: '{"items":[]}', ...init,
-    headers: { origin: SITE, 'content-type': 'application/json', cookie: 'a=1; __Host-pb_visit=v; __Host-pb_usage_off=1; auth=secret',
+    headers: { origin: SITE, 'content-type': 'application/json', cookie: 'a=1; __Host-pb_visit=v; auth=secret',
       'user-agent': 'Phone', authorization: 'Bearer secret', 'cf-connecting-ip': '203.0.113.9', ...(init.headers as Record<string, string>) } });
 }
 
@@ -135,8 +135,7 @@ test('화면 서버는 정한 주소만 백엔드로 넘기고, 방문자 쿠키
     sent.push({ url, init });
     return new Response(null, { status: 204, headers: { 'set-cookie': '__Host-pb_visit=n; Path=/; Secure; HttpOnly', 'x-internal': 'hidden' } });
   }) as unknown as typeof fetch;
-  const paths = { '/site-api/usage-records': '/api/v1/usage-records', '/site-api/usage-records/opt-out': '/api/v1/usage-records/opt-out',
-    '/site-api/usage-records/opt-in': '/api/v1/usage-records/opt-in', '/site-api/visits/identity': '/api/v1/visits/identity',
+  const paths = { '/site-api/usage-records': '/api/v1/usage-records', '/site-api/visits/identity': '/api/v1/visits/identity',
     '/site-api/visits/today': '/api/v1/visits/today' };
   for (const [path, target] of Object.entries(paths)) {
     assert.equal(isSiteApiPath(path), true);
@@ -149,7 +148,7 @@ test('화면 서버는 정한 주소만 백엔드로 넘기고, 방문자 쿠키
   }
   const headers = new Headers(sent[0].init.headers);
   assert.deepEqual([...headers.keys()].sort(), ['content-type', 'cookie', 'origin', 'user-agent']);
-  assert.equal(headers.get('cookie'), '__Host-pb_visit=v; __Host-pb_usage_off=1');
+  assert.equal(headers.get('cookie'), '__Host-pb_visit=v');
   assert.equal(new TextDecoder().decode(sent[0].init.body as ArrayBuffer), '{"items":[]}');
 });
 

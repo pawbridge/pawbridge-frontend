@@ -3,7 +3,6 @@ import { useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { countVisit, initializeVisit } from '../../api/visits.api';
 import { kstToday } from '../../lib/adminStatistics';
-import { useUsageOff } from '../../lib/usageCollector';
 import { isPublicVisitPath, withVisitLock } from '../../lib/visitBootstrap';
 import { visitsEnabled, todayVisitKey } from '../../lib/visitConfig';
 let pending: Promise<void> | undefined;
@@ -12,10 +11,8 @@ let countedDay: string | undefined;
 export default function VisitTracker() {
   const { pathname } = useLocation();
   const queryClient = useQueryClient();
-  const usageOff = useUsageOff();
   useEffect(() => {
-    // 이용 기록을 끄면 방문자 쿠키를 쓰지 않으므로 오늘 방문자 수에도 세지 않는다.
-    if (!visitsEnabled || usageOff || !isPublicVisitPath(pathname)) return;
+    if (!visitsEnabled || !isPublicVisitPath(pathname)) return;
     let active = true;
     const count = () => {
       if (document.visibilityState === 'hidden' || countedDay === kstToday()) return;
@@ -37,6 +34,6 @@ export default function VisitTracker() {
       document.removeEventListener('visibilitychange', count);
       window.removeEventListener('pageshow', count);
     };
-  }, [pathname, queryClient, usageOff]);
+  }, [pathname, queryClient]);
   return null;
 }
