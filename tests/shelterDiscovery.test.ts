@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { koreaToday, readShelterDiscovery, writeShelterDiscovery, validIntakeRange, shelterAnimalUrl, shelterListReturnTo, observationDays, protectedCountRange } from '../src/lib/shelterDiscovery.ts';
+import { isShelterSearch, koreaToday, readShelterDiscovery, writeShelterDiscovery, validIntakeRange, shelterAnimalUrl, shelterListReturnTo, observationDays, protectedCountRange } from '../src/lib/shelterDiscovery.ts';
 import { readAnimalSearch, writeAnimalSearch } from '../src/lib/animalSearch.ts';
 import { isPublicShelterRequest } from '../src/lib/shelters.ts';
 
@@ -59,4 +59,12 @@ test('보호중 꺾은선 세로축은 흐름이 보이되 작은 흔들림을 �
   // 모두 같은 값이어도 폭이 생긴다
   const flat = protectedCountRange([3, 3]);
   assert.ok(flat.high > flat.low);
+});
+
+test('쪽만 넘기면 기본 접수일이 주소에 붙어도 검색이 아니고, 이름·지역·접수일을 고르면 검색이다', () => {
+  const read = (query: string) => readShelterDiscovery(new URLSearchParams(query), '2027-01-01');
+  const secondPage = writeShelterDiscovery({ ...read(''), page: 1 }).toString();
+  const searched = (query: string) => isShelterSearch(read(query), '2027-01-01');
+  assert.deepEqual([searched(''), searched(secondPage)], [false, false]);
+  assert.deepEqual([searched('keyword=행복'), searched('address=경기도'), searched('intakeFrom=2026-12-25&intakeTo=2027-01-01')], [true, true, true]);
 });

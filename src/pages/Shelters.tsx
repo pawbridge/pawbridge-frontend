@@ -9,8 +9,7 @@ import useShelterScroll from '../hooks/useShelterScroll';
 import Button from '../components/common/Button';
 import DateRangeFields from '../components/common/DateRangeFields';
 import { usageSession } from '../lib/usageCollector';
-import { hasConditions } from '../lib/usageRecords';
-import { koreaToday, readShelterDiscovery, shiftDate, validIntakeRange, writeShelterDiscovery, type ShelterDiscoveryFilters } from '../lib/shelterDiscovery';
+import { isShelterSearch, koreaToday, readShelterDiscovery, shiftDate, validIntakeRange, writeShelterDiscovery, type ShelterDiscoveryFilters } from '../lib/shelterDiscovery';
 
 const inputClass = 'mt-2 block h-11 w-full rounded-lg border-brand-border bg-white text-base text-brand-ink dark:bg-gray-800 dark:text-gray-200 focus:border-brand-focus focus:ring-brand-focus';
 function SearchForm({ filters, onSearch }: { filters: ShelterDiscoveryFilters; onSearch: (next: ShelterDiscoveryFilters) => void }) {
@@ -44,7 +43,7 @@ export default function Shelters() {
   useShelterScroll(!result.isPending, true);
   const { address, keyword, intakeFrom, intakeTo } = filters;
   const resultCount = result.data?.totalElements;
-  const searched = hasConditions(params);
+  const searched = isShelterSearch(filters);
   useEffect(() => {
     if (searched && resultCount !== undefined) usageSession.search(keyword, { region: address, intakeFrom, intakeTo, category: 'shelter', resultCount });
   }, [searched, address, keyword, intakeFrom, intakeTo, resultCount]);
