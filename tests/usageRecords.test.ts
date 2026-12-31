@@ -79,6 +79,17 @@ test('다른 탭에 가 있던 시간은 빼고, 돌아오면 이어서 센다',
     ['page-1', { seconds: 20, moved: false }], ['page-1', { seconds: 10, moved: false }]]);
 });
 
+test('보이지 않는 탭에서 열린 화면은 볼 때부터 세고, 끝까지 보지 않으면 머문 시간이 없다', () => {
+  const { value, after } = session();
+  value.open('/animals/1187', false);
+  after(300); value.show();
+  after(7); value.hide();
+  value.open('/animals', false);
+  after(300); value.hide();
+  const leaves = value.take().filter(item => item.action === 'PAGE_LEAVE');
+  assert.deepEqual(leaves.map(item => [item.page, item.detail?.seconds]), [['/animals/:id', 7]]);
+});
+
 test('가려진 채 닫거나 두 번 가려져도 시간을 다시 세지 않는다', () => {
   const { value, after } = session();
   value.open('/animals');

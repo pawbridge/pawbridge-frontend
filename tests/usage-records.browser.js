@@ -5,10 +5,11 @@ async (browser, fixture) => {
   const assert = (ok, name) => { if (!ok) throw new Error(name); checks.push(name); console.log('PASS: ' + name); };
   const animal = { id: 1187, breed: '푸들', name: '누름시험', species: 'DOG', status: 'PROTECT', shelter: { name: '시험보호소', phone: '02-123-4567' } };
 
-  async function open(path, { status = () => 204, storage } = {}) {
+  async function open(path, { status = () => 204, storage, hidden } = {}) {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 }, userAgent: 'Mozilla/5.0 Chrome/159.0.0.0 Safari/537.36' });
     const batches = [], calls = [];
     if (storage) await ctx.addInitScript(value => localStorage.setItem('auth-storage', JSON.stringify(value)), storage);
+    if (hidden) await ctx.addInitScript(() => Object.defineProperty(document, 'visibilityState', { get: () => 'hidden' }));
     await ctx.route(url => url.origin === fixture.origin && /^\/(api\/v1|site-api)\//.test(url.pathname), async route => {
       const request = route.request(), { pathname } = new URL(request.url());
       if (pathname.startsWith('/site-api/')) {
@@ -85,12 +86,19 @@ async (browser, fixture) => {
     await ctx.close();
   }
   const admin = { state: { user: { userId: 1, role: 'ROLE_ADMIN', nickname: '관리자' }, accessToken: 'synthetic-token' }, version: 0 };
-  const [asAdmin, blocked] = await Promise.all([open('/animals', { storage: admin }), open('/animals', { status: () => 409 })]);
+  const [asAdmin, blocked, behind] = await Promise.all([open('/animals', { storage: admin }), open('/animals', { status: () => 409 }), open('/animals', { hidden: true })]);
+  await behind.page.waitForTimeout(1500);
+  // 그림이 늦게 뜨는 화면에서는 pageshow가 수집을 시작한 뒤에 온다.
+  await behind.page.evaluate(() => window.dispatchEvent(new Event('pageshow')));
+  await behind.page.waitForTimeout(1200);
+  await behind.page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+  await behind.until(() => behind.items().length > 0, '보이지 않는 탭의 전송');
   await blocked.until(() => blocked.batches.length === 2, '쿠키를 받은 뒤 다시 전송');
   await Promise.all([asAdmin, blocked].map(({ page }) => page.locator('a[href="/shelters"]').first().click()));
   await asAdmin.page.waitForTimeout(6000);
   assert(asAdmin.batches.length === 0, '관리자로 로그인하면 남기지 않는다');
   assert(blocked.batches.length === 2, '쿠키를 막은 브라우저에서는 한 번 더 해 보고 그만 보낸다');
-  await Promise.all([asAdmin.ctx.close(), blocked.ctx.close()]);
+  assert(!behind.items().some(item => item.action === 'PAGE_LEAVE'), '보이지 않는 탭에 열어만 둔 화면은 머문 시간을 남기지 않는다');
+  await Promise.all([asAdmin.ctx.close(), blocked.ctx.close(), behind.ctx.close()]);
   return checks;
 };

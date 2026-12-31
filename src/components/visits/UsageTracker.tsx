@@ -41,7 +41,7 @@ export default function UsageTracker() {
   const active = visitsEnabled && !isAdmin && !/^\/admin(\/|$)/.test(pathname);
 
   useEffect(() => {
-    if (active) usageSession.open(pathname);
+    if (active) usageSession.open(pathname, document.visibilityState !== 'hidden');
     else usageSession.stop();
   }, [active, pathname]);
 
@@ -53,8 +53,9 @@ export default function UsageTracker() {
       const items = usageSession.take();
       if (items.length && !unavailable) sendUsageRecordsOnLeave(items);
     };
-    const visibility = () => { if (document.visibilityState === 'hidden') leave(); else usageSession.show(); };
-    const show = () => usageSession.show();
+    // pageshow는 뒤로 가기로 되살아난 화면뿐 아니라 보이지 않는 탭이 처음 열릴 때도 온다.
+    const show = () => { if (document.visibilityState !== 'hidden') usageSession.show(); };
+    const visibility = () => { if (document.visibilityState === 'hidden') leave(); else show(); };
 
     const timer = window.setInterval(() => void send(), SEND_EVERY_MS);
     // 누름은 화면이 먼저 처리하고 막더라도(stopPropagation) 남도록 맨 위에서 먼저 받는다.

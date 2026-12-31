@@ -68,11 +68,12 @@ export class UsageSession {
     this.newId = newId;
   }
 
-  open(pathname: string): void {
+  /** 새 탭으로 뒤에 열어 둔 화면은 아직 보고 있지 않다. 보이면 show()부터 센다. */
+  open(pathname: string, visible = true): void {
     const previous = this.page;
     if (previous?.pathname === pathname) return;
     this.hide();
-    this.page = { pathname, pageId: this.newId(), shownAt: this.now(), countedSeconds: 0, moved: false, lastSearch: '' };
+    this.page = { pathname, pageId: this.newId(), shownAt: visible ? this.now() : null, countedSeconds: 0, moved: false, lastSearch: '' };
     this.add('PAGE_VIEW', { ...pageTarget(pathname), ...(previous && { detail: { from: pageKind(previous.pathname) } }) });
   }
 
