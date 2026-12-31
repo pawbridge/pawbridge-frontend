@@ -2,6 +2,7 @@
 // Inside SiteLayout and AdminLayout the surrounding frame stays and moving to another address draws again;
 // anything outside them (here the site header) reaches the top-level boundary, which shows the same card on its own.
 // A screen file that fails to download (an old name after a deploy) reloads the page once; the top-level card reloads on browser Back.
+// If the start file itself fails, the app never runs: the page says so, tries again by itself, and stops after a while with a button.
 async (page, origin) => {
   const checks = [], pageErrors = [];
   const assert = (condition, name) => { if (!condition) throw new Error(name); checks.push(name); };
@@ -117,6 +118,55 @@ async (page, origin) => {
   await page.waitForURL(origin + '/');
   await page.getByRole('banner').waitFor();
   assert(await card().count() === 0, 'home-link-leaves-error');
+  // The start file (assets/index-*.js) is missing right after a deploy. The server answers a missing file with an HTML 404.
+  await page.evaluate(() => sessionStorage.clear());
+  let missing = 0, requests = 0;
+  await page.route('**/assets/index-*.js', route => {
+    requests += 1;
+    return missing-- > 0 ? route.fulfill({ status: 404, contentType: 'text/html', body: '<!doctype html>' }) : route.continue();
+  });
+  const terms = () => page.getByRole('heading', { level: 1, name: '이용약관' });
+  const waiting = () => page.getByRole('status').filter({ hasText: '화면을 불러오고 있습니다' });
+  for (const width of [1920, 390]) {
+    await page.setViewportSize({ width, height: 1080 });
+    missing = 2; // Still missing after the first reload: new files take a while to reach every server.
+    await page.goto(origin + '/terms');
+    await waiting().waitFor({ timeout: 5000 }).catch(() => { throw new Error(`start-file-failure-blank-${width}: the page stays blank`); });
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `start-file-failure-no-overflow-${width}`);
+    await terms().waitFor({ timeout: 15000 });
+    assert(await waiting().count() === 0 && await card().count() === 0, `start-file-failure-recovers-${width}`);
+  }
+  // It gives up when the file never comes, instead of reloading forever. The button starts over.
+  await page.clock.install();
+  missing = Infinity;
+  await page.goto(origin + '/terms');
+  let reloads = 0;
+  for (; reloads < 20; reloads += 1) {
+    await waiting().or(card()).waitFor();
+    if (await card().count()) break;
+    const seen = requests;
+    await page.clock.fastForward(60_000);
+    for (let tick = 0; requests === seen && tick < 100; tick += 1) await new Promise(resolve => setTimeout(resolve, 50));
+  }
+  // The attempts used before the app last started must not count here.
+  assert(reloads >= 5 && reloads < 20, `start-file-failure-gives-up: ${reloads} reloads`);
+  const stopped = requests;
+  await page.clock.fastForward(600_000);
+  await page.waitForTimeout(300);
+  assert(requests === stopped, 'start-file-failure-no-reload-loop');
+  missing = 1;
+  await card().getByRole('button', { name: '새로고침', exact: true }).click();
+  await terms().waitFor({ timeout: 15000 }).catch(async () => { await page.clock.fastForward(60_000); await terms().waitFor(); });
+  assert(await card().count() === 0, 'start-file-failure-button-starts-over');
+  // Without a place to count attempts it cannot stop a loop, so it only offers the button.
+  await page.addInitScript(() => Object.defineProperty(window, 'sessionStorage', { get() { throw new Error('blocked'); } }));
+  missing = Infinity;
+  await page.goto(origin + '/terms');
+  await card().waitFor();
+  const blocked = requests;
+  await page.clock.fastForward(600_000);
+  await page.waitForTimeout(300);
+  assert(requests === blocked, 'start-file-failure-no-storage-no-reload');
   // Caught errors are logged by React with console.error, not thrown to the page.
   assert(pageErrors.length === 0, 'no-page-errors: ' + pageErrors.join(' | '));
   return checks;
