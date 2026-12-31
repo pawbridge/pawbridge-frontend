@@ -17,6 +17,7 @@ async (page, origin) => {
     if (path === '/api/v1/notes/stream') return route.fulfill({ status: 429, body: '' });
     if (path === '/api/v1/notes/notifications') return route.fulfill({ json: { data: { content: [], nextCursor: null, unreadCount: 0 } } });
     if (path === '/api/v1/users/me') return route.fulfill({ json: { code: 200, data: user } });
+    if (path === '/api/v1/orders/1') return route.fulfill({ json: order(1, 'PAID') });
     if (path === '/api/v1/orders') return route.fulfill({ json: orders });
     return route.fulfill({ status: 503, json: { message: '모의 응답 없음' } });
   });
@@ -45,9 +46,23 @@ async (page, origin) => {
   assert(!await main.locator('table').isVisible(), 'mobile-table-hidden');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert(overflow <= 0, 'mobile-no-horizontal-scroll: ' + overflow);
+  assert(await main.getByRole('button', { name: '홈', exact: true }).count() === 1, 'orders-breadcrumb-home-in-korean');
+  // 상태 선택 칸의 화살표는 하나다. 폼 기본 화살표(배경 그림)와 직접 넣은 아이콘이 함께 나오면 겹쳐 보인다.
+  const arrows = await page.getByLabel('주문 상태 필터').evaluate(select => (getComputedStyle(select).backgroundImage === 'none' ? 0 : 1) + select.parentElement.querySelectorAll('svg').length);
+  assert(arrows === 1, `status-filter-one-arrow: ${arrows}`);
   await cards.first().getByRole('button', { name: '상세 보기' }).click();
   await page.waitForURL(url => url.pathname === '/orders/1');
   assert(true, 'mobile-detail-navigates');
+  await page.getByRole('heading', { level: 1, name: '주문 상세' }).waitFor();
+  assert(await main.getByRole('button', { name: '홈', exact: true }).count() === 1, 'order-detail-breadcrumb-home-in-korean');
+
+  // 결제 완료 화면의 버튼은 390에서 위아래로 쌓여도 누를 수 있는 높이를 지킨다.
+  await page.goto(origin + '/order-complete?internalOrderId=1');
+  await page.getByRole('heading', { level: 1, name: '결제 완료' }).waitFor();
+  for (const target of [main.getByRole('link', { name: '홈으로', exact: true }), main.getByRole('button', { name: '주문내역 보기', exact: true })]) {
+    const box = await target.boundingBox();
+    assert(box.height >= 44, `order-complete-button-height: ${box.height}`);
+  }
 
   await page.setViewportSize({ width: 1920, height: 900 });
   await page.goto(origin + '/orders');

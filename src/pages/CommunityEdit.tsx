@@ -6,6 +6,8 @@ import { useAuthStore } from '../store/authStore';
 import { getApiErrorMessage } from '../lib/apiError';
 import { buttonClass } from '../lib/button';
 import Button from '../components/common/Button';
+import LoadError from '../components/common/LoadError';
+import { isMissingResponse } from '../components/seo/useNotFoundNoindex';
 import AddPhotoAlternateIcon from '../assets/icons/material-symbols/add_photo_alternate.svg?react';
 import CloseIcon from '../assets/icons/material-symbols/close.svg?react';
 
@@ -23,7 +25,7 @@ export default function CommunityEdit() {
   });
 
   // 기존 게시글 조회
-  const { data: post, isLoading, error } = useQuery({
+  const { data: post, isLoading, error, isFetching, refetch } = useQuery({
     queryKey: ['post', postId],
     queryFn: () => getPost(postId),
     enabled: !!postId,
@@ -93,6 +95,14 @@ export default function CommunityEdit() {
       <main className="flex-grow flex items-center justify-center">
         <p className="text-lg text-gray-600 dark:text-gray-400">게시글을 불러오는 중...</p>
       </main>
+    );
+  }
+
+  if (error && !isMissingResponse(error)) {
+    return (
+      <LoadError title="게시글을 불러오지 못했어요" retrying={isFetching} onRetry={() => void refetch()}>
+        <Link to="/community" className={buttonClass({ variant: 'secondary', size: 'medium' })}>목록으로</Link>
+      </LoadError>
     );
   }
 
@@ -212,7 +222,13 @@ export default function CommunityEdit() {
             </div>
 
             {/* Action Buttons */}
-            <div className="flex flex-col sm:flex-row justify-end items-center gap-4 pt-6 border-t border-gray-200 dark:border-gray-700">
+            <div className="flex flex-col-reverse sm:flex-row justify-end items-center gap-4 pt-6 border-t border-gray-200 dark:border-gray-700">
+              <Link
+                to={`/community/${postId}`}
+                className={buttonClass({ variant: 'secondary', size: 'medium', className: 'w-full sm:w-auto min-w-[84px]' })}
+              >
+                취소
+              </Link>
               <Button
                 size="medium"
                 onClick={handleSubmit}
@@ -221,12 +237,6 @@ export default function CommunityEdit() {
               >
                 {updatePostMutation.isPending ? '수정 중...' : '수정완료'}
               </Button>
-              <Link
-                to={`/community/${postId}`}
-                className={buttonClass({ variant: 'secondary', size: 'medium', className: 'w-full sm:w-auto min-w-[84px]' })}
-              >
-                취소
-              </Link>
             </div>
           </div>
         </div>

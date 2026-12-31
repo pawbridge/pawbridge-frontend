@@ -20,6 +20,7 @@ import { isMissingResponse, useNotFoundNoindex } from '../components/seo/useNotF
 import { usePageText } from '../components/seo/usePageText';
 import { postPageText } from '../lib/seoDetail';
 import Button from '../components/common/Button';
+import LoadError from '../components/common/LoadError';
 import { buttonClass } from '../lib/button';
 
 const boardLabel: Record<string, string> = {
@@ -40,7 +41,7 @@ export default function CommunityDetail() {
   const [newComment, setNewComment] = useState('');
 
   // 게시글 조회
-  const { data: post, isLoading: postLoading, error: postError } = useQuery({
+  const { data: post, isLoading: postLoading, error: postError, isFetching: postFetching, refetch: refetchPost } = useQuery({
     queryKey: ['post', postId],
     queryFn: () => getPost(postId),
     enabled: !!postId,
@@ -127,6 +128,14 @@ export default function CommunityDetail() {
       <main className="flex-grow flex items-center justify-center">
         <p className="text-lg text-gray-600 dark:text-gray-400">게시글을 불러오는 중...</p>
       </main>
+    );
+  }
+
+  if (postError && !isMissingResponse(postError)) {
+    return (
+      <LoadError title="게시글을 불러오지 못했어요" retrying={postFetching} onRetry={() => void refetchPost()}>
+        <Link to="/community" className={buttonClass({ variant: 'secondary', size: 'medium' })}>목록으로</Link>
+      </LoadError>
     );
   }
 

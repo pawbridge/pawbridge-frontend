@@ -87,6 +87,20 @@ async (page, origin) => {
   try {
     await page.goto(`${origin}/login`);
     await setUser();
+    // 이메일이 길어도 프로필 원은 눌리지 않고, 이메일은 옆 칸 밖으로 나가지 않는다.
+    await page.setViewportSize({ width: 1024, height: 900 });
+    user = { ...user, email: 'very-long-member-address-for-check@example.invalid' };
+    await page.reload();
+    const email = page.locator('aside').getByText(user.email, { exact: true });
+    await email.waitFor();
+    const row = await email.evaluate(element => {
+      const line = element.parentElement.parentElement, mark = line.firstElementChild.getBoundingClientRect();
+      return { width: mark.width, height: mark.height, spill: element.getBoundingClientRect().left + element.scrollWidth - line.getBoundingClientRect().right };
+    });
+    assert(Math.abs(row.width - row.height) < 1, `Profile mark is squeezed to ${row.width}x${row.height}`);
+    assert(row.spill <= 1, `Long email spills ${row.spill}px out of the profile box`);
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await setUser();
     const info = await page.locator('main input[readonly]').evaluateAll(inputs => inputs.map(input => input.value));
     assert(info.slice(0, 5).join('|') === 'member@example.invalid|테스트회원|기존별명|이메일 가입|일반 회원', 'Profile metadata changed');
     // Every field is named by its visible label, and the browser can offer saved values for the editable ones.

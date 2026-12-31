@@ -15,7 +15,7 @@ function Preview({ animal, returnTo }: { animal: ShelterAnimalPreview; returnTo:
       : <div className="flex h-36 w-full shrink-0 items-center justify-center bg-stone-100 text-xs text-brand-muted dark:bg-gray-700 md:w-32">사진 준비 중</div>}
     <div className="min-w-0 space-y-1 p-3"><p className="break-words text-sm font-bold">{animal.breed || ({ DOG: '개', CAT: '고양이', ETC: '기타 동물' }[animal.species] || '동물')}</p>
       <p className="text-xs text-brand-muted">{animal.birthYear ? `${animal.birthYear}년생` : '연령 미상'} · {animal.gender === 'MALE' ? '수컷' : animal.gender === 'FEMALE' ? '암컷' : '성별 미상'}</p>
-      <p className="text-xs text-brand-muted">접수 {animal.happenDate}</p><p className="text-xs font-medium">보호중</p>
+      <p className="text-xs text-brand-muted">접수 <span className="whitespace-nowrap">{animal.happenDate}</span></p><p className="text-xs font-medium">보호중</p>
     </div>
   </Link>;
 }

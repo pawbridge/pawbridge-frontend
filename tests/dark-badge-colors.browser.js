@@ -19,6 +19,8 @@ async (page, origin) => {
     if (path === '/api/v1/notes/stream') return route.fulfill({ status: 429, body: '' });
     if (path === '/api/v1/notes/notifications') return route.fulfill({ json: { data: { content: [], nextCursor: null, unreadCount: 0 } } });
     if (path === '/api/v1/users/me') return route.fulfill({ json: { code: 200, data: user } });
+    if (path === '/api/v1/orders/2') return route.fulfill({ json: order(2, 'PAID') });
+    if (path === '/api/v1/admin/users/shelter-applications') return route.fulfill({ json: { code: 200, data: { content: [{ application: { id: 42, userId: 2, shelterName: '검수 보호소', status: 'PENDING', requestedAt: '2026-11-01T10:00:00', reviewedAt: null, careRegNo: null }, applicantName: '검수 신청자' }], totalElements: 1, totalPages: 1, number: 0, size: 20 } } });
     if (path === '/api/v1/orders') return route.fulfill({ json: orders });
     if (path === '/api/v1/users/me/registered-animals') return route.fulfill({ json: { code: 200, data: animals } });
     return route.fulfill({ status: 503, json: { message: '모의 응답 없음' } });
@@ -51,6 +53,28 @@ async (page, origin) => {
 
   await page.goto(origin + '/registered-animals');
   await expectChips(['보호 중', '입양 완료', '수컷', '암컷', '중성화 완료'].map(label => [label, ...neutral]), 'registered');
+
+  // 상태 배지는 놓인 칸과 바탕색이 달라야 다크에서도 배지로 보인다.
+  const standsOut = async (name, badge) => {
+    await badge.waitFor();
+    for (const dark of [false, true]) {
+      await setDark(dark);
+      await page.waitForTimeout(350); // 색 전환이 끝난 뒤에 잰다.
+      const [own, behind] = await badge.evaluate(element => {
+        const fill = node => getComputedStyle(node).backgroundColor;
+        let box = element.parentElement;
+        while (box && fill(box) === 'rgba(0, 0, 0, 0)') box = box.parentElement;
+        return [fill(element), box ? fill(box) : 'none'];
+      });
+      assert(own !== behind, `${name}-badge-stands-out-${dark ? 'dark' : 'light'}: ${own} on ${behind}`);
+    }
+    await setDark(false);
+  };
+  await page.goto(origin + '/orders/2');
+  await standsOut('order-detail', page.locator('main span', { hasText: '결제 완료' }).first());
+  await page.evaluate(state => localStorage.setItem('auth-storage', state), JSON.stringify({ state: { user: { ...user, role: 'ROLE_ADMIN' }, accessToken: 'test-only-token', refreshToken: null }, version: 0 }));
+  await page.goto(origin + '/admin/shelter-applications');
+  await standsOut('shelter-application', page.locator('main li span', { hasText: '검토 대기' }).last());
 
   assert(pageErrors.length === 0, 'no-page-errors: ' + pageErrors.join(' | '));
   return checks;

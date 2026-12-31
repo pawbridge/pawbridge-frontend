@@ -87,7 +87,7 @@ export default function Orders() {
       {/* Breadcrumbs */}
       <nav className="flex flex-wrap gap-2 mb-6 text-sm">
         <button onClick={() => navigate('/')} className="text-text-secondary dark:text-gray-400 hover:underline">
-          Home
+          홈
         </button>
         <span className="text-text-secondary dark:text-gray-400">/</span>
         <span className="text-text-main dark:text-white font-semibold">주문 내역</span>
@@ -115,7 +115,7 @@ export default function Orders() {
                 setStatusFilter(e.target.value as OrderStatus | 'ALL');
                 setCurrentPage(0);
               }}
-              className="appearance-none w-full bg-surface dark:bg-surface-dark border border-gray-200 dark:border-gray-700 text-background-dark dark:text-white rounded-xl px-4 py-3 pr-10 focus:outline-none focus:ring-2 focus:ring-brand-focus focus:border-transparent cursor-pointer font-medium text-sm shadow-sm"
+              className="appearance-none w-full bg-surface bg-none dark:bg-surface-dark border border-gray-200 dark:border-gray-700 text-background-dark dark:text-white rounded-xl px-4 py-3 pr-10 focus:outline-none focus:ring-2 focus:ring-brand-focus focus:border-transparent cursor-pointer font-medium text-sm shadow-sm"
             >
               <option value="ALL">전체 상태</option>
               <option value="PENDING">주문 대기</option>

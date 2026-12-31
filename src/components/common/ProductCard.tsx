@@ -84,7 +84,7 @@ export default function ProductCard({ product, onAddToCart }: ProductCardProps) 
         
         <div className="flex items-center mt-auto">
           <p className="text-lg font-bold text-text-light dark:text-text-dark">
-            ₩{formatPrice(product.price)}
+            {formatPrice(product.price)}원
           </p>
           <button
             type="button"

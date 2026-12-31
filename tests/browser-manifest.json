@@ -736,6 +736,24 @@
       "call": "page-origin",
       "preNavigate": false,
       "group": "mock"
+    },
+    {
+      "name": "post-form-buttons",
+      "origin": "http://127.0.0.1:5198",
+      "server": "preview",
+      "profile": "preview-local",
+      "call": "page-origin",
+      "preNavigate": false,
+      "group": "mock"
+    },
+    {
+      "name": "page-load-errors",
+      "origin": "http://127.0.0.1:5198",
+      "server": "preview",
+      "profile": "preview-local",
+      "call": "page-origin",
+      "preNavigate": false,
+      "group": "mock"
     }
   ]
 }

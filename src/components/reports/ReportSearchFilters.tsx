@@ -4,6 +4,7 @@ import ReportClassificationFields from './ReportClassificationFields';
 import { reportFieldClass } from '../../lib/reportFields';
 import Button from '../common/Button';
 import DateRangeFields from '../common/DateRangeFields';
+import CheckIcon from '../../assets/icons/selected-check.svg?react';
 
 export default function ReportSearchFilters({ filters, onSearch }: { filters: ReportSearch; onSearch: (filters: ReportSearch) => void }) {
   const [draft, setDraft] = useState(filters);
@@ -28,7 +29,7 @@ export default function ReportSearchFilters({ filters, onSearch }: { filters: Re
             onClick={() => { setDraft({ ...draft, period: option.value,
               ...(option.value === '7' || option.value === '30' ? reportPeriodRange(Number(option.value) as 7 | 30)
                 : option.value === 'all' ? { from: '', to: '' } : { from: draft.from, to: draft.to }) }); setError(''); }}>
-            {draft.period === option.value && <img src="/reports/search-period-check.svg" alt="" />}
+            {draft.period === option.value && <CheckIcon aria-hidden="true" className="icon text-base" />}
             {option.label}
           </button>)}
       </div>

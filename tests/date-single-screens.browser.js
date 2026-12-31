@@ -133,8 +133,8 @@ async (page, origin) => {
     await view.field('공고 시작일').click(); await view.day('공고 시작일', '12월 10일').click();
     // 공고는 오늘 이후에 끝나므로 앞날도 고를 수 있다.
     await view.field('공고 종료일').click(); await view.day('공고 종료일', '12월 24일').click();
-    for (const [label, option] of [['성별을 선택하세요', '수컷'], ['중성화 여부를 선택하세요', '중성화 완료']]) {
-      await view.tab.getByText(label, { exact: true }).click(); await view.tab.getByText(option, { exact: true }).last().click();
+    for (const [label, option] of [['성별', '수컷'], ['중성화 여부', '중성화 완료']]) {
+      await view.tab.getByRole('button', { name: new RegExp(`^${label} \\*`) }).click(); await view.tab.getByText(option, { exact: true }).last().click();
     }
     await view.field('발견 일자').fill('2026. 12.'); await submit.click();
     same(view.alerts.at(-1), '발견 일자를 확인해 주세요. 2026. 12. 08.처럼 써 주세요.', 'create-half-typed-explained');
@@ -150,6 +150,10 @@ async (page, origin) => {
     same([body.happenDate, body.noticeStartDate, body.noticeEndDate].join(), '2026-12-08,2026-12-10,2026-12-24', 'create-dates-sent');
     await view.tab.waitForURL(/\/animals\/1$/);
     await view.context.close();
+    // 휴대폰에서 두 칸이 나란해도 고르기 전 안내가 꺾이지 않아 두 칸의 높이가 한 줄로 같다.
+    const m = await open('/animals/new', phone);
+    const heights = []; for (const label of ['성별', '중성화 여부']) heights.push((await m.tab.getByRole('button', { name: new RegExp(`^${label} \\*`) }).boundingBox()).height);
+    assert(heights.every(height => height <= 52), `create-phone-selects-one-line: ${heights}`); await m.context.close();
     await layout('/animals/new', 'create');
   };
 

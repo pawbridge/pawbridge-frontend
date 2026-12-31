@@ -11,6 +11,7 @@ import { dateProblem } from '../lib/dateField';
 import { koreaToday } from '../lib/shelterDiscovery';
 import Button from '../components/common/Button';
 import { buttonClass } from '../lib/button';
+import { checkboxClass, radioClass } from '../lib/checkbox';
 
 const statusLabels: Record<string, string> = {
   NOTICE: '공고 중', PROTECT: '보호 중', ADOPTION_PENDING: '입양 대기', ADOPTED: '입양 완료',
@@ -135,7 +136,7 @@ export default function LostAnimalSearch() {
 
   function searchOption(title: string, help: string, checked: boolean, setChecked: (value: boolean) => void) {
     return <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${checked ? 'border-brand-ink dark:border-text-dark' : 'border-border-light dark:border-border-dark'}`}>
-      <input type="checkbox" aria-label={title} checked={checked} onChange={e => { invalidate(); setChecked(e.target.checked); }} className="mt-0.5 rounded border-gray-300 dark:border-gray-700 text-brand-ink dark:text-brand focus:ring-brand-focus" />
+      <input type="checkbox" aria-label={title} checked={checked} onChange={e => { invalidate(); setChecked(e.target.checked); }} className={`${checkboxClass} mt-0.5 text-brand-ink dark:text-brand`} />
       <span><span className="block text-sm font-bold">{title}</span><span className="mt-1 block text-xs leading-5 text-gray-500 dark:text-gray-400">{help}</span></span>
     </label>;
   }
@@ -164,7 +165,7 @@ export default function LostAnimalSearch() {
     <p className="mb-6 mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">사진이 닮아도 다른 동물일 수 있어요. 발견일·장소와 몸의 무늬를 확인한 뒤 보호소에 문의해 주세요.</p>
           <fieldset className="mb-8 max-w-[400px]"><legend className="mb-3 text-sm font-bold">어떤 동물을 찾고 계세요?</legend>
             <div className="grid grid-cols-2 gap-3">{(['DOG', 'CAT'] as const).map(value => <label key={value} className={`flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border text-sm font-bold ${species === value ? 'border-brand-focus bg-brand-selected text-brand-selected-ink' : 'border-border-light dark:border-border-dark'}`}>
-              <input type="radio" name="species" value={value} checked={species === value} onChange={() => { invalidate(); setSpecies(value); }} className="accent-brand-ink" />
+              <input type="radio" name="species" value={value} checked={species === value} onChange={() => { invalidate(); setSpecies(value); }} className={radioClass} />
               {value === 'DOG' ? '강아지' : '고양이'}
             </label>)}</div>
           </fieldset>

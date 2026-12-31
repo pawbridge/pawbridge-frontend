@@ -9,6 +9,7 @@ import type { BoardType, PostResponse } from '../types/api.types';
 import { useAuthStore } from '../store/authStore';
 import Pagination from '../components/common/Pagination';
 import Button from '../components/common/Button';
+import LoadError from '../components/common/LoadError';
 import EditIcon from '../assets/icons/material-symbols/edit.svg?react';
 import ImageIcon from '../assets/icons/material-symbols/image.svg?react';
 import LockIcon from '../assets/icons/material-symbols/lock.svg?react';
@@ -49,7 +50,7 @@ export default function CommunityList() {
   const pageSize = 12; // 페이지당 게시글 수
 
   // 게시글 목록 조회 (검색어가 있으면 검색, 없으면 전체 조회)
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, isError, isFetching, refetch } = useQuery({
     queryKey: ['posts', activeTab, searchKeyword, 'all'],
     queryFn: async (): Promise<{ items: ListPost[]; totalPages: number }> => {
       const posts = searchKeyword.trim() ? await searchPosts(searchKeyword.trim()) : await getAllPosts();
@@ -125,15 +126,8 @@ export default function CommunityList() {
   }
 
   // 에러 상태
-  if (error) {
-    return (
-      <main className="flex-grow flex items-center justify-center text-gray-800 dark:text-gray-200">
-        <div className="text-center">
-          <p role="alert" className="text-lg text-red-600 dark:text-red-300">목록을 불러오지 못했습니다.</p>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">{(error as Error).message}</p>
-        </div>
-      </main>
-    );
+  if (isError) {
+    return <LoadError title="게시글 목록을 불러오지 못했어요" retrying={isFetching} onRetry={() => void refetch()} />;
   }
 
   return (
@@ -256,7 +250,7 @@ export default function CommunityList() {
                 <div className="flex flex-col gap-3 group"><Link to={`/community/${post.id}`}>
                   {imageUrl ? (
                     <div
-                      className="w-full bg-center bg-no-repeat aspect-square bg-cover rounded-lg overflow-hidden transform transition-transform duration-300 group-hover:scale-105"
+                      className="w-full bg-center bg-no-repeat aspect-square bg-cover rounded-lg overflow-hidden transform transition-transform duration-300 motion-safe:group-hover:scale-105"
                       style={{ backgroundImage: `url(${imageUrl})` }}
                     />
                   ) : (

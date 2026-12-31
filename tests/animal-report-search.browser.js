@@ -37,6 +37,27 @@ async page => {
     return route.fulfill({ json: { data: [] } });
   });
   const check = (condition, message) => { if (!condition) throw new Error(message); };
+  // 고른 버튼의 체크 표시가 라이트와 다크 모두 버튼 바탕에서 3:1 이상으로 보이는지, 화면에 그려진 점의 색으로 잰다.
+  const checkMark = async (label, button) => {
+    for (const dark of [false, true]) {
+      await page.evaluate(on => document.documentElement.classList.toggle('dark', on), dark);
+      await page.waitForTimeout(350); // 색 전환이 끝난 뒤에 잰다.
+      const shot = (await button.locator('img, svg').first().screenshot()).toString('base64');
+      const ratio = await page.evaluate(async data => {
+        const bytes = Uint8Array.from(atob(data), letter => letter.charCodeAt(0));
+        const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+        const canvas = Object.assign(document.createElement('canvas'), { width: bitmap.width, height: bitmap.height });
+        const context = canvas.getContext('2d'); context.drawImage(bitmap, 0, 0);
+        const dots = context.getImageData(0, 0, bitmap.width, bitmap.height).data;
+        const lum = at => [0, 1, 2].map(i => { const v = dots[at + i] / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+        const back = lum(0); let best = 1;
+        for (let at = 0; at < dots.length; at += 4) { const fore = lum(at); best = Math.max(best, (Math.max(fore, back) + .05) / (Math.min(fore, back) + .05)); }
+        return best;
+      }, shot);
+      if (ratio < 3) throw new Error(`${label}: check mark is ${ratio.toFixed(2)}:1 in ${dark ? 'dark' : 'light'} mode`);
+    }
+    await page.evaluate(() => document.documentElement.classList.remove('dark'));
+  };
   const param = async name => page.evaluate(name => new URLSearchParams(location.search).get(name), name);
   await page.goto('http://127.0.0.1:15174/reports/missing');
   await page.getByRole('heading', { name: fixture.title, exact: true }).waitFor();
@@ -48,6 +69,7 @@ async page => {
   await page.keyboard.press('Tab');
   check(await search.getByRole('combobox', { name: '시·군·구', exact: true }).evaluate(el => el === document.activeElement), '키보드 지역 이동 실패');
   await search.getByRole('button', { name: '최근 7일', exact: true }).click();
+  await checkMark('Report period', search.getByRole('button', { name: '최근 7일', exact: true }));
   await search.getByRole('searchbox').fill('파란 목줄');
   const filteredResponse = page.waitForResponse(response => response.url().startsWith('http://127.0.0.1:15174/api/v1/reports?')
     && response.url().includes('animalType=DOG') && response.url().includes('district='));

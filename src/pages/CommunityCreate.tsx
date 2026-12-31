@@ -153,7 +153,7 @@ export default function CommunityCreate() {
               </div>
 
               {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row justify-end items-center gap-4 pt-6 border-t border-gray-200 dark:border-gray-700">
+              <div className="flex flex-col-reverse sm:flex-row justify-end items-center gap-4 pt-6 border-t border-gray-200 dark:border-gray-700">
                 <Link
                   to="/community"
                   className={buttonClass({ variant: 'secondary', size: 'medium', className: 'w-full sm:w-auto min-w-[84px]' })}
@@ -286,21 +286,21 @@ export default function CommunityCreate() {
             </div>
 
             {/* Action Buttons */}
-            <div className="flex justify-end gap-4 pt-6">
+            <div className="flex flex-col-reverse sm:flex-row justify-end items-center gap-4 pt-6">
+              <Link
+                to="/community"
+                className={buttonClass({ variant: 'secondary', size: 'medium', className: 'w-full sm:w-auto min-w-[120px]' })}
+              >
+                취소
+              </Link>
               <Button
                 size="medium"
                 onClick={handleSubmit}
                 disabled={createPostMutation.isPending}
-                className="min-w-[120px]"
+                className="w-full sm:w-auto min-w-[120px]"
               >
                 {createPostMutation.isPending ? '등록 중...' : '등록하기'}
               </Button>
-              <Link
-                to="/community"
-                className={buttonClass({ variant: 'secondary', size: 'medium', className: 'min-w-[120px]' })}
-              >
-                취소
-              </Link>
             </div>
           </div>
         </div>

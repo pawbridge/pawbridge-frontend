@@ -320,13 +320,13 @@ export default function OrderComplete() {
         <div className="flex flex-col sm:flex-row gap-4 pt-4">
           <Link
             to="/"
-            className="flex flex-1 min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-6 bg-brand text-brand-contrast text-base font-bold leading-normal tracking-[0.015em] hover:opacity-90"
+            className="flex sm:flex-1 min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-6 bg-brand text-brand-contrast text-base font-bold leading-normal tracking-[0.015em] hover:opacity-90"
           >
             홈으로
           </Link>
           <button
             onClick={() => alert('주문내역 페이지는 준비 중입니다.')}
-            className="flex flex-1 min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-6 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-text-light dark:text-text-dark text-base font-bold leading-normal tracking-[0.015em] hover:bg-gray-50 dark:hover:bg-gray-600"
+            className="flex sm:flex-1 min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-6 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-text-light dark:text-text-dark text-base font-bold leading-normal tracking-[0.015em] hover:bg-gray-50 dark:hover:bg-gray-600"
           >
             주문내역 보기
           </button>

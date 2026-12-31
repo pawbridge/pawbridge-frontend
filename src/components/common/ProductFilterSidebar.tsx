@@ -11,6 +11,7 @@ import SkeletonIcon from '../../assets/icons/material-symbols/skeleton.svg?react
 import SoapIcon from '../../assets/icons/material-symbols/soap.svg?react';
 import StadiaControllerIcon from '../../assets/icons/material-symbols/stadia_controller.svg?react';
 import StorefrontIcon from '../../assets/icons/material-symbols/storefront.svg?react';
+import { checkboxClass } from '../../lib/checkbox';
 
 interface ProductFilterSidebarProps {
   filters: ProductSearchParams;
@@ -188,7 +189,7 @@ export default function ProductFilterSidebar({
               type="checkbox"
               checked={filters.inStockOnly || false}
               onChange={(e) => handleStockFilter(e.target.checked)}
-              className="w-4 h-4 rounded border-gray-300 dark:border-gray-700 text-brand-ink dark:text-brand focus:ring-brand-focus"
+              className={`${checkboxClass} h-4 w-4 text-brand-ink dark:text-brand`}
             />
             <span className="text-sm">재고 있는 상품만</span>
           </label>
