@@ -2,6 +2,7 @@ import { Routes, Route, useLocation, Link, Navigate } from 'react-router-dom';
 import { lazy, Suspense, type ReactElement } from 'react';
 import { useAuthStore } from './store/authStore.ts';
 import Home from './pages/Home.tsx';
+import UsageTracker from './components/visits/UsageTracker';
 import VisitTracker from './components/visits/VisitTracker';
 import SiteLayout from './components/layout/SiteLayout';
 import AdminLayout from './components/layout/AdminLayout';
@@ -159,6 +160,7 @@ function App() {
   return (
     <>
     <VisitTracker />
+    <UsageTracker />
     {/* 공통 틀 밖 화면(로그인, 동물 등록 등)을 받아 오는 동안. 틀 안 화면은 각 틀이 따로 기다린다. */}
     <Suspense fallback={<PageLoading fullScreen />}>
     <Routes>

@@ -1,6 +1,7 @@
 import { resolveSeoMetadata, SITE_NAME, type SeoMetadata } from '../src/lib/seo';
 import { CSP_REPORT_PATH, receiveCspReport } from './cspReport';
 import { resolveDetailMetadata, type DetailMetadata } from './detailMetadata';
+import { forwardSiteApi, isSiteApiPath } from './siteApi';
 import { isSitemapPath, serveSitemap } from './sitemap';
 
 function shellRequest(request: Request): Request {
@@ -68,6 +69,9 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === CSP_REPORT_PATH) {
       return receiveCspReport(request, env.DEPLOYMENT_ENVIRONMENT);
+    }
+    if (isSiteApiPath(url.pathname)) {
+      return forwardSiteApi(request, env.DEPLOYMENT_ENVIRONMENT === 'dev');
     }
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return new Response('Method Not Allowed', {

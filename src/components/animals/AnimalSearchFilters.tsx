@@ -134,7 +134,7 @@ export default function AnimalSearchFilters({ filters, onApply, onReset }: Anima
           placeholder={desktop ? searchPlaceholder.desktop : searchPlaceholder.mobile}
           className="h-12 min-w-0 flex-1 rounded-xl border border-brand-border bg-white px-4 text-sm text-brand-ink placeholder:text-brand-muted focus:border-brand-focus focus:outline-none focus:ring-2 focus:ring-brand-focus dark:bg-card-dark dark:text-text-dark dark:placeholder:text-gray-400 md:h-14 md:text-base"
         />
-        <button type="submit" className={`h-12 w-[72px] shrink-0 rounded-xl bg-brand text-sm font-bold text-brand-contrast hover:bg-brand-hover md:h-14 md:w-[120px] md:text-base ${focusRing}`}>
+        <button type="submit" data-log="animal_search" className={`h-12 w-[72px] shrink-0 rounded-xl bg-brand text-sm font-bold text-brand-contrast hover:bg-brand-hover md:h-14 md:w-[120px] md:text-base ${focusRing}`}>
           검색
         </button>
       </form>
@@ -219,6 +219,7 @@ export default function AnimalSearchFilters({ filters, onApply, onReset }: Anima
             type="button"
             aria-haspopup="dialog"
             aria-expanded={sheetOpen}
+            data-log="filter_open"
             onClick={() => setSheetOpen(true)}
             className={`inline-flex h-10 shrink-0 items-center rounded-full border px-4 text-sm font-bold ${filterLabels.length
               ? 'border-brand-focus bg-brand-selected text-brand-selected-ink'
@@ -415,8 +416,8 @@ function ConditionDropdown({ title, label, active, open, onOpenChange, panelClas
 function PanelButtons({ onReset, onApply }: { onReset: () => void; onApply: () => void }) {
   return (
     <div className="mt-4 flex gap-2">
-      <button type="button" onClick={onReset} className={secondaryButton}>초기화</button>
-      <button type="button" onClick={onApply} className={primaryButton}>적용</button>
+      <button type="button" data-log="filter_reset" onClick={onReset} className={secondaryButton}>초기화</button>
+      <button type="button" data-log="filter_apply" onClick={onApply} className={primaryButton}>적용</button>
     </div>
   );
 }
@@ -715,8 +716,8 @@ function FilterSheet({ filters, onClose, onApply }: {
         </div>
 
         <div className="flex shrink-0 gap-3 border-t border-brand-border px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3">
-          <button type="button" onClick={resetDraft} className={`${secondaryButton} h-12 max-w-[40%]`}>초기화</button>
-          <button type="button" onClick={() => onApply(draft)} className={`${primaryButton} h-12`}>{applyLabel}</button>
+          <button type="button" data-log="filter_reset" onClick={resetDraft} className={`${secondaryButton} h-12 max-w-[40%]`}>초기화</button>
+          <button type="button" data-log="filter_apply" onClick={() => onApply(draft)} className={`${primaryButton} h-12`}>{applyLabel}</button>
         </div>
       </div>
     </div>

@@ -33,6 +33,12 @@ export function readShelterDiscovery(params: URLSearchParams, today = koreaToday
 
 export type ShelterDiscoveryFilters = ReturnType<typeof readShelterDiscovery>;
 
+/** 쪽을 넘기면 고르지 않은 기본 접수일도 주소에 붙으므로, 기본값과 다른 조건이 있을 때만 검색으로 본다. */
+export function isShelterSearch({ keyword, address, intakeFrom, intakeTo }: ShelterDiscoveryFilters, today = koreaToday()): boolean {
+  const initial = readShelterDiscovery(new URLSearchParams(), today);
+  return Boolean(keyword || address) || intakeFrom !== initial.intakeFrom || intakeTo !== initial.intakeTo;
+}
+
 export function writeShelterDiscovery(filters: ShelterDiscoveryFilters): URLSearchParams {
   const params = shelterSearchParams(filters.keyword, filters.address, filters.page);
   params.set('intakeFrom', filters.intakeFrom);

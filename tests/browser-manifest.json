@@ -513,6 +513,18 @@
       }
     },
     {
+      "name": "usage-records",
+      "origin": "http://127.0.0.1:5192",
+      "server": "dev",
+      "profile": "dev-visits",
+      "call": "browser-fixture",
+      "preNavigate": false,
+      "group": "mock",
+      "fixture": {
+        "evidence": "temporary-directory"
+      }
+    },
+    {
       "name": "blocked-author-visibility",
       "origin": "http://127.0.0.1:5187",
       "server": "dev",

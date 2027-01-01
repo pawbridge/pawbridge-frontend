@@ -18,7 +18,7 @@ export default function HealthNoteChips({ expressions, openText, onOpen }: Healt
         {expressions.map(({ text }) => {
           const open = text === openText;
           return <li key={text} className="min-w-0">
-            <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => onOpen(text)}
+            <button type="button" data-log="health_note" aria-haspopup="dialog" aria-expanded={open} onClick={() => onOpen(text)}
               className={`inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full py-2 pl-3 pr-2.5 text-left text-sm transition-colors sm:min-h-9 sm:py-1.5 ${open ? 'bg-brand-selected font-bold text-brand-selected-ink hover:bg-brand-selected-hover' : 'bg-brand-soft font-medium text-brand-ink hover:bg-brand-selected dark:text-gray-200'}`}>
               <InfoIcon aria-hidden="true" className="icon shrink-0 text-[18px] text-brand-accent" />
               <span className="min-w-0 [overflow-wrap:anywhere]">{text}</span>

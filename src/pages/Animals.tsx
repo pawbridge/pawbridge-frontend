@@ -1,9 +1,11 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { publicShelterById } from '../api/publicShelters.api';
 import { shelterListReturnTo } from '../lib/shelterDiscovery';
 import { getAnimals } from '../api/animals.api';
+import { recordAnimalSearch } from '../lib/usageCollector';
+import { hasConditions } from '../lib/usageRecords';
 import type { AnimalSearchParams } from '../types/api.types';
 import {
   applyAnimalSearchFilters,
@@ -49,6 +51,10 @@ export default function Animals() {
     queryKey: ['animals', filters],
     queryFn: () => getAnimals(filters),
   });
+
+  useEffect(() => {
+    if (data && hasConditions(searchParams)) recordAnimalSearch(filters, data.totalElements);
+  }, [data, filters, searchParams]);
 
   const handleFilterChange = (next: AnimalSearchParams) => setFilters(applyAnimalSearchFilters(filters, next));
   const handlePageChange = (page: number) => {

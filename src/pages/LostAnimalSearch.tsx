@@ -12,6 +12,7 @@ import { koreaToday } from '../lib/shelterDiscovery';
 import Button from '../components/common/Button';
 import { buttonClass } from '../lib/button';
 import { checkboxClass, radioClass } from '../lib/checkbox';
+import { usageSession } from '../lib/usageCollector';
 
 const statusLabels: Record<string, string> = {
   NOTICE: '공고 중', PROTECT: '보호 중', ADOPTION_PENDING: '입양 대기', ADOPTED: '입양 완료',
@@ -142,6 +143,8 @@ export default function LostAnimalSearch() {
       const found = await findLostCandidates({ image: photo, species, lostDate, region, description, includeAdoptedOrReturned, includeDeceased }, controller.signal);
       if (version !== revision.current || controller.signal.aborted) return;
       setResults(found.candidates); setDeceasedResults(found.deceasedCandidates); setPhase('success');
+      // 사진과 적은 설명은 남기지 않는다.
+      usageSession.search(undefined, { species, region, category: 'photo', resultCount: found.candidates.length }, true);
     } catch (cause) {
       if (version !== revision.current || controller.signal.aborted) return;
       setError(cause instanceof Error ? cause.message : '검색을 완료하지 못했어요. 다시 시도해 주세요.');
@@ -218,7 +221,7 @@ export default function LostAnimalSearch() {
             {searchOption('보호 중 사망한 기록도 확인', '보호소에서 자연사하거나 안락사된 동물의 기록을 살아 있는 후보와 섞지 않고 아래에 따로 보여드려요.', includeDeceased, setIncludeDeceased)}
           </fieldset>
           {error && <p id="lost-search-error" role="alert" className="rounded-xl bg-red-50 p-3 text-sm leading-6 text-red-700 dark:bg-red-950/30 dark:text-red-300">{error}</p>}
-          {phase === 'loading' ? <Button key="cancel" variant="secondary" size="medium" onClick={event => { event.preventDefault(); cancelSearch('nearest'); }} className="w-full">검색 취소</Button> : <Button key="submit" ref={searchButton} type="submit" size="medium" disabled={!photo || validating} className="w-full">{phase === 'error' ? '다시 시도하기' : '사진으로 후보 찾기'}</Button>}
+          {phase === 'loading' ? <Button key="cancel" variant="secondary" size="medium" onClick={event => { event.preventDefault(); cancelSearch('nearest'); }} className="w-full">검색 취소</Button> : <Button key="submit" ref={searchButton} type="submit" data-log="photo_search" size="medium" disabled={!photo || validating} className="w-full">{phase === 'error' ? '다시 시도하기' : '사진으로 후보 찾기'}</Button>}
           <p className="text-xs leading-5 text-gray-500 dark:text-gray-400">사진은 검색에만 사용하며 저장하지 않아요.</p>
         </form>
       </section>

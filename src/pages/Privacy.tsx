@@ -8,7 +8,7 @@ export default function Privacy() {
       <header>
         <p className="text-sm font-bold text-brand-accent dark:text-brand-accent">개인정보 안내</p>
         <h1 className="mt-2 text-3xl font-bold tracking-[-0.02em] sm:text-4xl">개인정보처리방침</h1>
-        <p className="mt-4 text-sm leading-6 text-gray-600 dark:text-gray-300">시행일: 2026년 11월 29일</p>
+        <p className="mt-4 text-sm leading-6 text-gray-600 dark:text-gray-300">시행일: 2026년 12월 31일</p>
       </header>
 
       <div className="mt-10 space-y-8 text-sm leading-7 text-gray-700 dark:text-gray-200">
@@ -28,8 +28,13 @@ export default function Privacy() {
         </section>
 
         <section className={sectionClass}>
+          <h2 className="text-xl font-bold text-text-light dark:text-white">이용 기록</h2>
+          <p className="mt-4">서비스를 개선하기 위해 본 화면과 머문 시간, 클릭, 검색어 등 이용 내역과 이용 시각, 기기 종류를 저장하고 1년 뒤 삭제합니다. 로그인한 경우 회원 번호를 함께 저장하며, 탈퇴하면 회원 번호를 지웁니다. IP 주소는 저장하지 않습니다. (근거: 개인정보 보호법 제15조 제1항 제6호)</p>
+          <p className="mt-4">같은 브라우저를 구분하고 오늘 방문자 수를 세기 위해 무작위 번호 쿠키를 180일 동안 씁니다. 원하지 않으면 브라우저 설정에서 쿠키를 차단할 수 있습니다.</p>
+        </section>
+
+        <section className={sectionClass}>
           <h2 className="text-xl font-bold text-text-light dark:text-white">웹사이트 이용 통계</h2>
-          <p className="mt-4">일일 방문 표시가 활성화된 경우, 같은 브라우저의 당일 중복을 제외하기 위해 무작위 방문 쿠키를 사용합니다. 쿠키는 다음 한국 시간 자정에 만료됩니다. 서버에는 방문 날짜와 식별번호의 해시만 보관하고, 지난 식별 기록은 자정 이후 짧은 정리 유예를 거쳐 삭제합니다. 일별 숫자는 방문 추이를 확인하는 데 사용합니다. 이 기능은 회원 계정, IP 주소, 기기 지문, 페이지 이동이나 클릭 기록으로 방문자를 식별하지 않습니다. 브라우저에서 이 쿠키를 차단하거나 삭제할 수 있으며 방문 쿠키를 차단해도 다른 서비스 기능을 제한하지 않습니다.</p>
           <p className="mt-4">
             포우브릿지는 공개 화면의 페이지 조회와 성능을 집계하기 위해 Cloudflare Web Analytics를 사용합니다.
             이 도구는 쿠키로 이용자를 추적하지 않으며, Cloudflare 설명에 따르면 방문자의 개인정보를 수집하거나

@@ -252,6 +252,7 @@ export default function AnimalChatbot({ animalId, animalName, hideOpenButton = f
               />
               <button
                 type="submit"
+                data-log="chat_ask"
                 disabled={isSending || !question.trim()}
                 className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand text-brand-contrast transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
                 aria-label="질문 보내기"
@@ -277,6 +278,7 @@ export default function AnimalChatbot({ animalId, animalName, hideOpenButton = f
       {!isOpen && !hideOpenButton && (
         <button
           type="button"
+          data-log="chat_open"
           onClick={() => setIsOpen(true)}
           className="fixed bottom-5 right-5 z-40 inline-flex h-14 items-center gap-2 rounded-full bg-brand px-5 font-bold text-brand-contrast shadow-xl transition-transform motion-safe:hover:scale-[1.02] hover:bg-brand-hover sm:bottom-6 sm:right-6"
           aria-expanded={false}

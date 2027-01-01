@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { discoverShelters } from '../api/publicShelters.api';
@@ -8,7 +8,8 @@ import AnimalSearchPagination from '../components/animals/AnimalSearchPagination
 import useShelterScroll from '../hooks/useShelterScroll';
 import Button from '../components/common/Button';
 import DateRangeFields from '../components/common/DateRangeFields';
-import { koreaToday, readShelterDiscovery, shiftDate, validIntakeRange, writeShelterDiscovery, type ShelterDiscoveryFilters } from '../lib/shelterDiscovery';
+import { usageSession } from '../lib/usageCollector';
+import { isShelterSearch, koreaToday, readShelterDiscovery, shiftDate, validIntakeRange, writeShelterDiscovery, type ShelterDiscoveryFilters } from '../lib/shelterDiscovery';
 
 const inputClass = 'mt-2 block h-11 w-full rounded-lg border-brand-border bg-white text-base text-brand-ink dark:bg-gray-800 dark:text-gray-200 focus:border-brand-focus focus:ring-brand-focus';
 function SearchForm({ filters, onSearch }: { filters: ShelterDiscoveryFilters; onSearch: (next: ShelterDiscoveryFilters) => void }) {
@@ -20,7 +21,7 @@ function SearchForm({ filters, onSearch }: { filters: ShelterDiscoveryFilters; o
     <div className="grid items-end gap-4 sm:grid-cols-[1fr_2fr_auto]">
       <label className="text-sm font-semibold">지역<input className={inputClass} value={draft.address} onChange={e => setDraft({ ...draft, address: e.target.value })} maxLength={100} placeholder="시·도 또는 시·군·구" /></label>
       <label className="text-sm font-semibold">보호소 이름 또는 주소<input className={inputClass} value={draft.keyword} onChange={e => setDraft({ ...draft, keyword: e.target.value })} maxLength={100} placeholder="보호소 이름을 입력하세요" /></label>
-      <Button type="submit">검색</Button>
+      <Button type="submit" data-log="shelter_search">검색</Button>
     </div>
     <fieldset><legend className="text-sm font-semibold">동물 접수일</legend><div className="mt-3 flex flex-wrap gap-2">
       {[7, 30, 90].map(days => { const selected = !custom && draft.intakeTo === koreaToday() && draft.intakeFrom === shiftDate(draft.intakeTo, 1 - days); return <button key={days} type="button" aria-pressed={selected} onClick={() => { setCustom(false); setDraft({ ...draft, intakeFrom: shiftDate(koreaToday(), 1 - days), intakeTo: koreaToday() }); }} className={`min-h-11 rounded-lg border border-brand-border px-5 text-sm font-medium ${selected ? 'bg-brand-selected text-brand-selected-ink ' : 'bg-white dark:bg-gray-800'}`}>{days}일</button>; })}
@@ -40,6 +41,12 @@ export default function Shelters() {
   const filters = readShelterDiscovery(params);
   const result = useQuery({ queryKey: ['shelter-discovery', filters], queryFn: ({ signal }) => discoverShelters(filters, signal), retry: false });
   useShelterScroll(!result.isPending, true);
+  const { address, keyword, intakeFrom, intakeTo } = filters;
+  const resultCount = result.data?.totalElements;
+  const searched = isShelterSearch(filters);
+  useEffect(() => {
+    if (searched && resultCount !== undefined) usageSession.search(keyword, { region: address, intakeFrom, intakeTo, category: 'shelter', resultCount });
+  }, [searched, address, keyword, intakeFrom, intakeTo, resultCount]);
   const reset = () => setParams({});
   return <ShelterLayout><div className="mx-auto max-w-[1216px]">
     <p className="mb-4 text-xs text-brand-muted dark:text-gray-300"><Link to="/">홈</Link> / 보호소 찾기</p>
