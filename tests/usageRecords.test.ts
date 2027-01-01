@@ -160,7 +160,7 @@ function siteRequest(path: string, init: RequestInit = {}) {
       'user-agent': 'Phone', authorization: 'Bearer secret', 'cf-connecting-ip': '203.0.113.9', ...(init.headers as Record<string, string>) } });
 }
 
-test('화면 서버는 정한 주소만 백엔드로 넘기고, 방문자 쿠키 말고는 아무것도 전하지 않는다', async () => {
+test('화면 서버는 정한 주소만 백엔드로 넘기고, 방문자 쿠키와 이용 기록의 로그인 토큰 말고는 전하지 않는다', async () => {
   const sent: { url: string; init: RequestInit }[] = [];
   const upstream = (async (url: string, init: RequestInit) => {
     sent.push({ url, init });
@@ -178,7 +178,8 @@ test('화면 서버는 정한 주소만 백엔드로 넘기고, 방문자 쿠키
     assert.equal(sent.at(-1)?.url, 'https://api.pawbridge.kr' + target);
   }
   const headers = new Headers(sent[0].init.headers);
-  assert.deepEqual([...headers.keys()].sort(), ['content-type', 'cookie', 'origin', 'user-agent']);
+  assert.deepEqual([...headers.keys()].sort(), ['authorization', 'content-type', 'cookie', 'origin', 'user-agent']);
+  for (const visit of sent.slice(1)) assert.equal(new Headers(visit.init.headers).has('authorization'), false, '방문 집계에는 로그인 토큰을 전하지 않는다');
   assert.equal(headers.get('cookie'), '__Host-pb_visit=v');
   assert.equal(new TextDecoder().decode(sent[0].init.body as ArrayBuffer), '{"items":[]}');
 });

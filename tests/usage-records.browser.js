@@ -67,6 +67,7 @@ async (browser, fixture) => {
     assert(batches.at(-1).items.some(item => item.action === 'PAGE_LEAVE' && item.page === '/animals/:id'), '페이지를 떠나는 순간에도 머문 시간을 보낸다');
     assert(batches.every(batch => batch.automation === true), '자동 조종 브라우저라고 밝힌다');
     assert(batches.every(batch => batch.headers.referer === fixture.origin + '/' && batch.headers.origin === fixture.origin), '보던 주소(검색어, 번호)를 요청에 싣지 않는다');
+    assert(batches.every(batch => !batch.headers.authorization), '로그인하지 않으면 토큰이 없다');
     await ctx.close();
   }
   {
@@ -75,7 +76,7 @@ async (browser, fixture) => {
     await until(() => batches.length >= 2, '쿠키를 받은 뒤 다시 전송');
     assert(calls.includes('/site-api/visits/identity') && JSON.stringify(batches[0].items) === JSON.stringify(batches[1].items),
       '쿠키가 없다고 하면 받은 뒤 같은 기록을 한 번 더 보낸다');
-    assert(batches.every(batch => !batch.headers.authorization) && !JSON.stringify(batches[1].items).includes('회원'), '로그인 토큰과 회원 정보는 보내지 않는다');
+    assert(batches.every(batch => batch.headers.authorization === 'Bearer synthetic-token') && !JSON.stringify(batches[1].items).includes('회원'), '로그인하면 토큰만 붙이고 본문에 회원 정보를 넣지 않는다');
     await ctx.close();
   }
   {

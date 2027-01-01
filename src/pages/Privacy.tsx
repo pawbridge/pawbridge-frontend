@@ -29,7 +29,7 @@ export default function Privacy() {
 
         <section className={sectionClass}>
           <h2 className="text-xl font-bold text-text-light dark:text-white">이용 기록</h2>
-          <p className="mt-4">서비스를 개선하기 위해 본 화면과 머문 시간, 클릭, 검색어 등 이용 내역과 이용 시각, 기기 종류를 저장하고 1년 뒤 삭제합니다. 회원 정보와 IP 주소는 함께 저장하지 않습니다. (근거: 개인정보 보호법 제15조 제1항 제6호)</p>
+          <p className="mt-4">서비스를 개선하기 위해 본 화면과 머문 시간, 클릭, 검색어 등 이용 내역과 이용 시각, 기기 종류를 저장하고 1년 뒤 삭제합니다. 로그인한 경우 회원 번호를 함께 저장하며, 탈퇴하면 회원 번호를 지웁니다. IP 주소는 저장하지 않습니다. (근거: 개인정보 보호법 제15조 제1항 제6호)</p>
           <p className="mt-4">같은 브라우저를 구분하고 오늘 방문자 수를 세기 위해 무작위 번호 쿠키를 180일 동안 씁니다. 원하지 않으면 브라우저 설정에서 쿠키를 차단할 수 있습니다.</p>
         </section>
 

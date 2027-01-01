@@ -1,6 +1,6 @@
 // 방문자 쿠키가 화면과 같은 주소(www)에 남도록, 이용 기록과 방문 집계 요청을 받아 백엔드로 넘긴다.
 // api에서 준 쿠키는 Safari가 7일로 줄일 수 있다(화면과 IP 대역이 다를 때).
-// 정한 주소와 방식만 넘기고, 로그인 토큰이나 다른 쿠키는 전하지 않는다.
+// 정한 주소와 방식만 넘기고, 다른 쿠키는 전하지 않는다. 로그인 토큰은 회원 번호를 남기는 이용 기록에만 전한다.
 // 방문자 IP는 같은 도메인 안의 요청이라 Cloudflare가 붙여 보낸다. 백엔드는 이용 기록에 저장하지 않는다.
 
 const API_ORIGIN = 'https://api.pawbridge.kr';
@@ -9,8 +9,10 @@ const MAX_BODY_BYTES = 64 * 1024;
 const TIMEOUT_MS = 8_000;
 const VISITOR_COOKIE = '__Host-pb_visit';
 
+const USAGE_RECORDS = '/site-api/usage-records';
+
 const targets: Record<string, string> = {
-  '/site-api/usage-records': '/api/v1/usage-records',
+  [USAGE_RECORDS]: '/api/v1/usage-records',
   '/site-api/visits/identity': '/api/v1/visits/identity',
   '/site-api/visits/today': '/api/v1/visits/today',
 };
@@ -33,7 +35,7 @@ export async function forwardSiteApi(request: Request, development: boolean, fet
 
   try {
     const response = await fetcher(API_ORIGIN + target, {
-      method: 'POST', headers: forwardedHeaders(request), body, redirect: 'manual', signal: AbortSignal.timeout(TIMEOUT_MS),
+      method: 'POST', headers: forwardedHeaders(request, url.pathname === USAGE_RECORDS), body, redirect: 'manual', signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     const headers = new Headers({ 'Cache-Control': 'no-store' });
     const type = response.headers.get('content-type');
@@ -45,9 +47,9 @@ export async function forwardSiteApi(request: Request, development: boolean, fet
   }
 }
 
-function forwardedHeaders(request: Request): Headers {
+function forwardedHeaders(request: Request, withMember: boolean): Headers {
   const headers = new Headers();
-  for (const name of ['origin', 'user-agent', 'content-type']) {
+  for (const name of ['origin', 'user-agent', 'content-type', ...(withMember ? ['authorization'] : [])]) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
