@@ -23,6 +23,14 @@ const evidenceLabels: Record<string, string> = {
   REGISTERED_DESCRIPTION_TEXT_MATCH: '등록된 특징에 일치하는 표현',
 };
 const fieldClass = 'w-full rounded-xl border border-border-light bg-white p-3 text-sm text-text-light focus:outline-none focus:ring-2 focus:ring-brand-focus dark:border-border-dark dark:bg-card-dark dark:text-text-dark';
+// 기다리는 동안과 실패했을 때 결과 자리에 놓는 카드
+const waitCardClass = 'flex min-h-80 flex-col items-center justify-center rounded-2xl border border-border-light px-6 py-8 text-center lg:min-h-[360px] dark:border-border-dark';
+
+// 움직임 줄이기를 켠 기기에서는 미끄러지지 않고 바로 옮긴다.
+function moveTo(target: HTMLElement | null, block: ScrollLogicalPosition) {
+  target?.focus({ preventScroll: true });
+  target?.scrollIntoView({ block, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+}
 
 export default function LostAnimalSearch() {
   const routeLocation = useLocation();
@@ -47,7 +55,9 @@ export default function LostAnimalSearch() {
   const revision = useRef(0);
   const photoRevision = useRef(0);
   const resultHeading = useRef<HTMLHeadingElement>(null);
+  const searchButton = useRef<HTMLButtonElement>(null);
   const scrollRestored = useRef(false);
+  const waited = useRef(false);
 
   useEffect(() => () => {
     request.current?.abort();
@@ -67,6 +77,18 @@ export default function LostAnimalSearch() {
     setPreview(url);
     return () => URL.revokeObjectURL(url);
   }, [photo]);
+
+  useEffect(() => {
+    if (phase === 'loading') {
+      // 찾기 버튼은 결과와 멀리 떨어져 있어, 누를 때 결과 자리로 옮긴다. 결과가 올 때는 화면을 움직이지 않는다.
+      moveTo(resultHeading.current, 'start');
+    } else if (waited.current && phase !== 'idle' && document.activeElement === document.body) {
+      // 초점을 둔 검색 취소 버튼이 검색이 끝나며 사라졌으면 결과 제목으로 되돌린다.
+      // 다른 칸으로 옮겼으면 그대로 둔다. 초점을 빼앗으면 이어서 쓰는 글자가 사라진다.
+      resultHeading.current?.focus({ preventScroll: true });
+    }
+    waited.current = phase === 'loading';
+  }, [phase]);
 
   function rememberSearch() {
     saveLostSearchSession(routeLocation.key, { photo, species, lostDate, region, description, includeAdoptedOrReturned,
@@ -115,21 +137,11 @@ export default function LostAnimalSearch() {
     invalidate();
     const version = revision.current;
     const controller = new AbortController(); request.current = controller;
-    const searchedFrom = document.activeElement;
     setPhase('loading');
     try {
       const found = await findLostCandidates({ image: photo, species, lostDate, region, description, includeAdoptedOrReturned, includeDeceased }, controller.signal);
       if (version !== revision.current || controller.signal.aborted) return;
       setResults(found.candidates); setDeceasedResults(found.deceasedCandidates); setPhase('success');
-      requestAnimationFrame(() => {
-        if (version !== revision.current || controller.signal.aborted) return;
-        // 기다리는 동안 다른 칸으로 옮겼으면 그대로 둔다. 초점을 빼앗으면 이어서 쓰는 글자가 사라진다.
-        // 누른 찾기 버튼은 화면에서 사라지므로, 옮기지 않았으면 초점은 body나 찾기를 누른 칸(Enter)에 있다.
-        const current = document.activeElement;
-        if (current && current !== document.body && current !== searchedFrom) return;
-        resultHeading.current?.focus({ preventScroll: true });
-        if (window.matchMedia('(max-width: 1023px)').matches) resultHeading.current?.scrollIntoView({ block: 'start' });
-      });
     } catch (cause) {
       if (version !== revision.current || controller.signal.aborted) return;
       setError(cause instanceof Error ? cause.message : '검색을 완료하지 못했어요. 다시 시도해 주세요.');
@@ -137,6 +149,11 @@ export default function LostAnimalSearch() {
     } finally {
       if (version === revision.current) request.current = null;
     }
+  }
+
+  function cancelSearch(block: ScrollLogicalPosition) {
+    invalidate();
+    requestAnimationFrame(() => moveTo(searchButton.current, block));
   }
 
   function searchOption(title: string, help: string, checked: boolean, setChecked: (value: boolean) => void) {
@@ -177,7 +194,7 @@ export default function LostAnimalSearch() {
     <div className="grid items-start gap-8 lg:grid-cols-[360px_minmax(0,1fr)] xl:grid-cols-[400px_minmax(0,1fr)] xl:gap-10">
       <section aria-labelledby="input-heading" className="min-w-0">
         <h2 id="input-heading" className="mb-5 text-xl font-bold">찾는 동물 정보</h2>
-        <form onSubmit={search} className="space-y-5">
+        <form id="lost-search-form" onSubmit={search} className="space-y-5">
 
           <div className="rounded-2xl border border-border-light bg-brand-soft p-4 dark:border-accent-border-dark">
             {photo ? <img src={preview || undefined} alt="선택한 실종동물 사진" className="mb-4 h-56 w-full rounded-xl bg-white object-contain dark:bg-black/20" /> : <>
@@ -201,16 +218,26 @@ export default function LostAnimalSearch() {
             {searchOption('보호 중 사망한 기록도 확인', '보호소에서 자연사하거나 안락사된 동물의 기록을 살아 있는 후보와 섞지 않고 아래에 따로 보여드려요.', includeDeceased, setIncludeDeceased)}
           </fieldset>
           {error && <p id="lost-search-error" role="alert" className="rounded-xl bg-red-50 p-3 text-sm leading-6 text-red-700 dark:bg-red-950/30 dark:text-red-300">{error}</p>}
-          {phase === 'loading' ? <Button key="cancel" variant="secondary" onClick={event => { event.preventDefault(); invalidate(); }} className="w-full">검색 취소</Button> : <Button key="submit" type="submit" size="medium" disabled={!photo || validating} className="w-full">{phase === 'error' ? '다시 시도하기' : '사진으로 후보 찾기'}</Button>}
+          {phase === 'loading' ? <Button key="cancel" variant="secondary" size="medium" onClick={event => { event.preventDefault(); cancelSearch('nearest'); }} className="w-full">검색 취소</Button> : <Button key="submit" ref={searchButton} type="submit" size="medium" disabled={!photo || validating} className="w-full">{phase === 'error' ? '다시 시도하기' : '사진으로 후보 찾기'}</Button>}
           <p className="text-xs leading-5 text-gray-500 dark:text-gray-400">사진은 검색에만 사용하며 저장하지 않아요.</p>
         </form>
       </section>
       <section aria-labelledby="result-heading" aria-busy={phase === 'loading'} className="min-w-0">
-        <h2 ref={resultHeading} tabIndex={-1} id="result-heading" className="scroll-mt-24 mb-5 text-xl font-bold focus:outline-none">{phase === 'success' ? `확인할 후보 ${results.length}마리` : '함께 확인할 후보'}</h2>
+        <h2 ref={resultHeading} tabIndex={-1} id="result-heading" className="scroll-mt-6 mb-5 text-xl font-bold focus:outline-none">{phase === 'success' ? `확인할 후보 ${results.length}마리` : '함께 확인할 후보'}</h2>
         <div aria-live="polite">
-          {phase === 'loading' && <div className="rounded-2xl border border-border-light p-8 text-center dark:border-border-dark"><span className="mx-auto mb-4 block h-9 w-9 animate-spin rounded-full border-4 border-brand-focus border-t-brand-focus motion-reduce:animate-none" /><p className="font-bold">닮은 동물을 찾고 있어요</p><p className="mt-2 text-sm text-gray-500 dark:text-gray-400">사진과 공고 정보를 확인하고 있어요. 잠시만 기다려 주세요.</p></div>}
+          {phase === 'loading' && <div className={waitCardClass}>
+            <span className="mb-6 h-12 w-12 animate-spin rounded-full border-4 border-border-light border-t-brand motion-reduce:animate-none dark:border-border-dark dark:border-t-brand" />
+            <p className="font-bold">닮은 동물을 찾고 있어요</p>
+            <p className="mb-6 mt-2 text-sm text-gray-500 dark:text-gray-400">사진과 공고 정보를 확인하고 있어요. <br className="sm:hidden" />보통 3~5초 걸려요.</p>
+            <Button variant="secondary" onClick={() => cancelSearch('center')}>검색 취소</Button>
+          </div>}
           {phase === 'idle' && <div className="rounded-2xl border border-dashed border-brand-focus bg-brand-soft p-8 text-center dark:border-accent-border-dark"><p className="font-bold">사진을 선택하고 후보를 찾아보세요</p><p className="mt-3 text-sm leading-6 text-gray-600 dark:text-gray-300">기본 검색은 현재 공고·보호 중인 동물을 확인해요.<br />사진이 닮아도 다른 동물일 수 있어요.<br />막 등록된 공고는 검색에 반영되기까지 시간이 걸릴 수 있어요. 최근 공고는 동물 목록에서도 확인해 주세요.</p></div>}
-          {phase === 'error' && <p className="rounded-2xl border border-border-light p-6 text-sm dark:border-border-dark">검색이 완료되지 않았어요. 조건과 사진을 유지했으니 다시 시도해 주세요.</p>}
+          {phase === 'error' && <div className={waitCardClass}>
+            <p className="font-bold">검색이 완료되지 않았어요</p>
+            <p className="mb-6 mt-2 break-keep text-sm text-gray-500 dark:text-gray-400">{error}<br />조건과 사진은 그대로 있어요.</p>
+            <Button type="submit" form="lost-search-form" variant="secondary">다시 시도하기</Button>
+          </div>}
+          {phase === 'success' && results.length > 0 && <p className="sr-only">확인할 후보 {results.length}마리를 찾았어요</p>}
           {phase === 'success' && results.length === 0 && <div className="rounded-2xl border border-border-light p-8 dark:border-border-dark"><p className="font-bold">이번 검색에서는 후보를 찾지 못했어요</p><p className="mt-3 text-sm leading-6 text-gray-600 dark:text-gray-300">수집되지 않았거나 검색 가능한 사진이 없는 공고도 있어요. 막 등록된 공고는 검색에 반영되기까지 시간이 걸릴 수 있어요.<br />다른 사진으로 다시 확인하거나 보호소에 문의해 주세요. 최근 공고는 동물 목록에서도 확인해 주세요.</p></div>}
         </div>
         {phase === 'success' && results.length > 0 && <>
